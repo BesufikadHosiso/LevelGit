@@ -1,0 +1,85 @@
+# Build Plan — Rebuild LevelGit from Scratch
+
+Work top to bottom. Each phase ends with something demoable and (after phase 1) merged to `main`. Keep docs as source of truth; update them when a decision changes.
+
+## Phase 0 — Foundation (design tokens + shell) — ✅ DONE
+
+- [x] Install deps: `@supabase/supabase-js @tanstack/react-query react-hook-form zod date-fns sonner html-to-image @fontsource/instrument-serif @fontsource/geist-sans @fontsource/geist-mono`
+- [x] Add Fontsource imports in `src/main.jsx`; remove Syne/DM Sans/JetBrains/Google Fonts links from `index.html`.
+- [x] Replace `src/index.css` with semantic tokens from `docs/DESIGN_SYSTEM.md` (light + dark via `[data-theme="dark"]`), Tailwind v4 `@theme` mapping, base styles, focus ring, reduced-motion rules, graph-paper utility.
+- [x] Add `ThemeProvider` (light default, toggle, persist in localStorage, `data-theme` on `<html>`) + `public/theme-init.js` to avoid flash.
+- [x] Rebuild `ui/` primitives: Button, Input, Textarea, Card, Badge, Pill, Modal, EmptyState, Skeleton, Spinner — tokens only.
+- [x] New `AppShell` (desktop side rail + mobile top bar/tab bar) replacing v1 Layout/SideBar/MobileHeader.
+- [x] Delete/replace v1 neon scrollbar and hardcoded color classes (new shell + primitives; legacy v1 pages remain unused until their phase).
+
+**Done when:** app boots with new tokens, empty placeholder routes render in light + dark, Lighthouse a11y passes on shell.
+
+**Notes:** public landing is `/`; dashboard is `/today`; app routes (`/today`, `/commits`, `/focus`, `/paths`, `/skills`, `/stats`, `/wrapped`, `/settings`) share `AppShell`; `/login`, `/onboarding`, `/u/:username` use `PublicShell`. Landing and placeholders verified in headless Chrome light/dark desktop + mobile.
+
+## Phase 1 — Backend (Supabase) — code complete, schema + edge deploy pending
+
+- [x] Supabase project configured: `.env.local` has project URL + publishable key (`ovkwkyhffkxdpygqrrmb`).
+- [ ] Run updated `supabase/schema.sql` in SQL Editor (the project had legacy empty `profiles`/`skills` tables; the schema now drops/rebuilds them and adds `profiles.onboarded`).
+- [ ] Configure Auth redirect URLs: `http://localhost:5173/auth/callback` (+ production URL later). Email provider is on by default; GitHub OAuth optional.
+- [ ] Generate TS types — deferred: codebase is JS/JSX; reintroduce when migrating to TS.
+- [x] `src/lib/supabase.js`, `AuthProvider`, `QueryClientProvider`, `RequireAuth`, `RequireOnboarding`, `RedirectIfAuthed`, `/auth/callback` route.
+- [x] Login page: email magic link + GitHub OAuth button (`/login`).
+- [x] Onboarding flow (`/onboarding`): username, display name, goal, skills, visibility, timezone -> updates profile + inserts skills, sets `onboarded = true`.
+- [x] Protected route guards + sign out in sidebar.
+- [x] Edge function written at `supabase/functions/sync-github/index.ts` — deploy with `supabase functions deploy sync-github --project-ref ovkwkyhffkxdpygqrrmb` (see `supabase/functions/README.md`).
+
+**Done when:** can sign up, onboard, refresh, and see persisted profile; sync-github populates activity rows for a test username.
+
+## Phase 2 — Core Loop (commit composer + timeline)
+
+- [ ] Commit composer modal/page: title, insight, built, evidence URL/label, duration, energy, skill tag picker (create-new inline), backdate (≤ 30 days).
+- [ ] Zod schema + react-hook-form; optimistic insert via TanStack Query; commit stamp success state.
+- [ ] Timeline page `/commits`: commit rows, infinite/paginated load, filters (skill, date, search), edit/delete with confirm.
+- [ ] Dashboard `/today`: greeting, momentum bar, resume card, today's commits, quick-start timer, contribution heatmap (from GitHub rows + manual commit days).
+- [ ] Momentum/freeze util + tests (active day, freeze earn/consume, timezone).
+- [ ] Empty states with serif headlines.
+
+**Done when:** a new user can log a commit, see it in timeline and dashboard, edit/delete it, and revisit after reload.
+
+## Phase 3 — Focus, Paths, Skills
+
+- [ ] Focus page: 10/25/50 timer, energy-adaptive suggestion, distraction-free running state, completion -> `focus_sessions` row + commit composer prefilled with duration.
+- [ ] Timer state survives tab backgrounding (timestamp-based, not interval counting).
+- [ ] Paths page: create path, add/reorder/check steps, link a commit to a completed step; dashboard resume card shows next step.
+- [ ] Skills page: skill cards with level/XP/progress, commit count, recent commits; skill create/rename/delete (merge duplicates? defer).
+- [ ] Stats page: totals, focus minutes chart, top skills (SVG/Recharts), momentum calendar.
+- [ ] Persist timer draft/prefs locally.
+
+**Done when:** focus -> commit flow works end to end; path step completion shows on dashboard; skill levels update after commit.
+
+## Phase 4 — Public Proof (profile, wrapped, widget)
+
+- [ ] Public profile route `/u/:username` (unauthenticated, RLS public reads): header, graph-paper hero, heatmap, momentum, skill levels, recent commits, links to wrapped.
+- [ ] Settings page: edit profile, avatar (Supabase Storage bucket `avatars`), visibility toggle, GitHub username + "Sync now", sign out, delete account.
+- [ ] Wrapped page `/wrapped`: week/month toggle, poster card 4:5, PNG download (`html-to-image`), copy share link; public view `/u/:username/wrapped/:period`.
+- [ ] Embeddable README widget: `/api/widget/:username.svg` or static SVG route showing level, momentum, top 3 skills; "Copy README snippet" in settings.
+- [ ] Per-profile OG meta tags (title/description/image) via Vercel edge or static fallback.
+- [ ] Share/referral: `?ref=username` stored in localStorage and attached at onboarding.
+
+**Done when:** a logged-out visitor can open a public profile, see live data, download a wrapped card; toggling private hides everything.
+
+## Phase 5 — Polish, testing, launch
+
+- [ ] Responsive audit 360 / 768 / 1024 / 1440; public profile + wrapped at 360px.
+- [ ] Keyboard + screen reader pass; aria-live for timer; focus trap in modals.
+- [ ] Unit tests: momentum, XP/levels, date/timezone utils, zod schemas. E2E: signup -> onboard -> commit -> public profile -> wrapped export.
+- [ ] Error/empty/loading states everywhere; offline-friendly error toast.
+- [ ] Performance: lazy routes, image sizes, bundle check (< 200 KB gz initial).
+- [ ] Update README with new screenshots, product story, setup; update docs if anything changed.
+- [ ] Deploy to Vercel + set env vars; run production smoke test.
+
+## Later (do not build in v1)
+
+Follows, likes, comments, leaderboards, teams/study groups, AI summaries/auto-tagging, native app, job board, public API.
+
+## Guardrails for the rebuild
+
+- Never reintroduce old dark-neon tokens or hardcoded colors; all visuals through tokens in `docs/DESIGN_SYSTEM.md`.
+- Every table has RLS + tests for public vs private reads.
+- The core loop is: **capture (timer/GitHub) -> commit (meaning + evidence) -> level/momentum -> share**. Anything that doesn't strengthen this loop is out of scope.
+- If a feature needs a new table or public read, update `DATA_MODEL.md` + `schema.sql` in the same change.

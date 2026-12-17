@@ -1,38 +1,26 @@
-import AnimatedEntrance from './AnimatedEntrance';
+import { cn } from '../../lib/utils'
 
-const EmptyState = ({ 
-    icon: Icon, 
-    title, 
-    description, 
-    action, 
-    className = "",
-    showBox = true 
-}) => {
-    return (
-        <AnimatedEntrance 
-            type="card" 
-            className={`
-                w-full flex flex-col items-center justify-center p-12 text-center rounded-3xl
-                ${showBox ? 'bg-surface/50 border-2 border-dashed border-border/20 backdrop-blur-sm shadow-xl' : ''}
-                ${className}
-            `}
-        >
-            {Icon && (
-                <div className="p-4 rounded-full bg-streak/5 text-streak/60 mb-6 border border-streak/10">
-                    <Icon size={32} strokeWidth={1.5} />
-                </div>
-            )}
-            <h3 className="text-xl font-bold text-white mb-2">{title}</h3>
-            <p className="text-muted-foreground text-sm max-w-md mx-auto mb-8 leading-relaxed text-center">
-                {description}
-            </p>
-            {action && (
-                <div className="w-full max-w-60">
-                    {action}
-                </div>
-            )}
-        </AnimatedEntrance>
-    );
-};
+const EmptyState = ({ icon: Icon, title, description, action, className = '', showBox = true }) => {
+  return (
+    <div
+      className={cn(
+        'flex w-full flex-col items-center justify-center px-6 py-10 text-center',
+        showBox && 'rounded-card border border-dashed border-border-strong bg-surface/60',
+        className,
+      )}
+    >
+      {Icon && (
+        <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-card border border-border bg-surface-2 text-accent">
+          <Icon className="h-6 w-6" strokeWidth={1.75} aria-hidden="true" />
+        </div>
+      )}
+      <h3 className="font-display text-3xl leading-tight tracking-tight text-ink">{title}</h3>
+      {description && (
+        <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted">{description}</p>
+      )}
+      {action && <div className="mt-6 w-full max-w-56">{action}</div>}
+    </div>
+  )
+}
 
-export default EmptyState;
+export default EmptyState

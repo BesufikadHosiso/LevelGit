@@ -1,0 +1,97 @@
+# Data Model (Supabase / Postgres)
+
+SQL source of truth: [`supabase/schema.sql`](../supabase/schema.sql). This doc explains intent.
+
+## 1. Entity Overview
+
+```text
+auth.users 1──1 profiles
+profiles 1──* skills
+profiles 1──* commits
+commits *──* skills            (commit_skills)
+profiles 1──* focus_sessions   (optionally linked to a commit)
+profiles 1──* paths 1──* path_steps (optionally linked to a commit)
+profiles 1──* github_daily_activity
+```
+
+## 2. Tables
+
+### `profiles`
+One row per auth user. `id` = `auth.users.id`.
+- `username` (unique, lowercase, 3–24 chars `[a-z0-9_]`) — public handle.
+- `display_name`, `avatar_url`, `bio`, `goal`.
+- `github_username` — used for activity import.
+- `is_public` (default false) — gates public reads of commits, skills, GitHub activity.
+- `onboarded` (default false) — set true when the user finishes `/onboarding`; route guards use it to choose between `/onboarding` and `/today`.
+- `timezone` (IANA string, default `UTC`) — day boundary for heatmap/momentum.
+- `github_synced_at` — rate-limit marker for sync edge function.
+- `created_at`, `updated_at`.
+
+Created automatically by trigger `handle_new_user` on `auth.users` insert with a generated username (email prefix + 4-char suffix). User customizes in onboarding.
+
+### `skills`
+Per-user tags. `name` unique per user (case-insensitive), `slug`, optional `color_key` from a fixed palette enum (`accent|indigo|moss|amber|ink`) for future use. XP/level derived from linked commits (see `xp = sum(15 + duration_minutes/5)` per commit, level thresholds 0/60/150/300/600/1000/...; can be computed in SQL view or client util).
+
+### `commits`
+The atomic learning entry.
+- `id`, `user_id`, `short_hash` (6 hex chars from uuid, set by trigger).
+- `title` (required, ≤ 140 chars), `insight` (what I learned), `built` (what I shipped).
+- `evidence_url`, `evidence_label` (nullable; https only validated client-side).
+- `duration_minutes` (0–600), `energy` (`low|medium|high`, nullable).
+- `committed_at` (timestamptz, defaults now; user can backdate up to 30 days).
+- `created_at`, `updated_at`.
+
+### `commit_skills`
+Join table `(commit_id, skill_id)` PK both. Cascades on delete.
+
+### `focus_sessions`
+- `id`, `user_id`, `started_at`, `ended_at`, `duration_minutes`, `commit_id` (nullable FK, `on delete set null`), `created_at`.
+- A timer completion creates a session; if the user completes the composer, link the resulting commit.
+
+### `paths` / `path_steps`
+- `paths`: `id`, `user_id`, `title`, `description`, `target_date`, `status` (`active|completed|archived`), timestamps.
+- `path_steps`: `id`, `path_id`, `title`, `notes`, `position`, `done`, `completed_at`, `commit_id` nullable FK. Order by `position`; auto-increment position client-side.
+
+### `github_daily_activity`
+- PK `(user_id, date)`, `contribution_count` int, `synced_at`.
+- Written only by `sync-github` Edge Function (service role); readable by owner, or publicly when profile `is_public`.
+
+## 3. Views / Derived Data
+
+- `public_profiles` view: exposes only safe public columns from profiles where `is_public = true`.
+- `skill_levels` view (or SQL function): per user+skill: `commit_count`, `total_minutes`, `xp`, `level`, `last_committed_at`.
+- `momentum`: derived client-side from active days + `freeze` rule (see below).
+
+## 4. Momentum & Freeze Rules
+
+- **Active day**: a day with ≥ 1 commit or focus session (≥ 10 min) in the profile's timezone.
+- **Freeze credits**: 2 at start, +1 per 7 consecutive active days, max 3 stored.
+- **Missed day handling**: each fully missed day after an active day consumes 1 freeze; if freezes run out, momentum "breaks" but history and levels are untouched. No red UI; copy: "Momentum paused — your history is safe."
+- When `freezes_used` changes, store in `profiles`: add `freeze_credits int default 2`, `momentum_started_on date`, `last_active_on date` (optional denormalized for fast dashboard; still recomputable from commits/focus_sessions). Include these columns in schema.
+
+## 5. XP / Level Formula (v1)
+
+- Commit XP = `25 + min(duration_minutes, 120) / 4` (6–55 XP). Evidence attached = +10 XP.
+- Level thresholds: L1 0, L2 60, L3 150, L4 300, L5 600, L6 1000, L7 1600, L8 2500, L9 4000, L10 6500. Level = highest threshold ≤ XP.
+- Overall developer level = level from total XP across all commits, shown on profile card.
+
+## 6. RLS Policy Summary
+
+| Table | SELECT | INSERT / UPDATE / DELETE |
+|---|---|---|
+| profiles | own row OR `is_public = true` | own row only |
+| skills | own OR owner's profile public | own only |
+| commits | own OR owner's profile public | own only |
+| commit_skills | if parent commit visible | if parent commit is owned |
+| focus_sessions | own only | own only |
+| paths / path_steps | own only | own only |
+| github_daily_activity | own OR owner's profile public | owner select only; writes via service role edge function |
+
+Helper function `public.has_public_profile(uid uuid)` is `security definer` with `search_path = public` to avoid recursive RLS on profiles. Keep policies in schema.sql authoritative.
+
+## 7. Queries to Support
+
+- Dashboard: today's commits (user tz), last 30 active days, momentum/freeze state, last commit for resume card, active path + next undone step, skills summary.
+- Commits page: paginated (20/page, keyset on `committed_at`), filter by skill_id / date range / text search (`ilike` on title/insight/built), sorted newest first.
+- Public profile: profile by username, commits (limit 50), skills with levels, github activity last 365 days.
+- Wrapped: commits + focus sessions + commit_skills for date range; top 3 skills by commits, busiest weekday, total focus minutes, standout commit (longest duration or with evidence).

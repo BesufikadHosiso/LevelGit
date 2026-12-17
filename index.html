@@ -1,75 +1,88 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://levelgit.vercel.app; connect-src 'self' ws: localhost:*;">
-    
-    <!-- Performance: Preload the navigation logo to prevent slow loading UI -->
-    <link rel="preload" as="image" href="/LevelGitLogo.png" fetchpriority="high">
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: https:; connect-src 'self' ws: localhost:* https://*.supabase.co https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com;"
+    />
+
+    <!-- Apply saved/system theme before first paint to avoid a flash -->
+    <script src="/theme-init.js"></script>
+
     <link rel="icon" type="image/png" href="/LevelGitLogo.png" />
-    
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-    
 
-  <!-- PRIMARY SEO TAGS — these are what Google reads -->
-  <title>LevelGit — Version Control Your Developer Growth</title>
-  <meta name="description" content="LevelGit is the learning consistency app for software developers. Track your streak, log daily insights, focus distraction-free, and build learning paths. Stop starting over. Start leveling up." />
-  <meta name="keywords" content="LevelGit, developer learning app, coding streak tracker, developer productivity, learning consistency, programming habit tracker, developer focus timer, coding progress tracker, learn to code app, software developer tools" />
-  <meta name="author" content="LevelGit" />
-  <meta name="robots" content="index, follow" />
-  <link rel="canonical" href="https://levelgit.vercel.app" />
-<!-- OG -->
-  <meta property="og:title" content="LevelGit — Version Control Your Developer Growth"/>
-  <meta property="og:description" content="Free developer learning app with coding streak tracker, focus timer, commit log, and learning paths. Built for self-taught developers who keep starting over."/>
-  <meta property="og:type" content="website"/>
-  <meta property="og:url" content="https://levelgit.vercel.app"/>
-  <meta property="og:image" content="https://levelgit.vercel.app/og-image.png"/>
-  <meta property="og:site_name" content="LevelGit"/>
+    <!-- PRIMARY SEO TAGS -->
+    <title>LevelGit — Git tracks your code. LevelGit tracks the developer.</title>
+    <meta
+      name="description"
+      content="LevelGit is a public learning journal that turns developer growth into version-controlled commits. Log what you learned, attach evidence, auto-import GitHub activity, level up skills, and share your progress."
+    />
+    <meta
+      name="keywords"
+      content="LevelGit, developer learning journal, coding progress tracker, learn in public, developer portfolio, skill tracker, GitHub contribution graph, dev wrapped, self-taught developer"
+    />
+    <meta name="author" content="LevelGit" />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://levelgit.vercel.app" />
 
-  <!-- TWITTER CARD — controls how it looks on Twitter/X -->
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="LevelGit — Version Control Your Developer Growth" />
-  <meta name="twitter:description" content="Stop restarting. Start leveling up. The developer learning app that tracks your streak, mood, and progress." />
-  <meta name="twitter:image" content="https://levelgit.vercel.app/og-image.png" />
+    <!-- OG -->
+    <meta property="og:title" content="LevelGit — Git tracks your code. LevelGit tracks the developer." />
+    <meta
+      property="og:description"
+      content="A public learning journal for developers. Commit what you learned, attach proof, level up skills, and share your progress."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://levelgit.vercel.app" />
+    <meta property="og:image" content="https://levelgit.vercel.app/og-image.png" />
+    <meta property="og:site_name" content="LevelGit" />
 
-  <!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-VJW67SBHR4"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
+    <!-- TWITTER CARD -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="LevelGit — Git tracks your code. LevelGit tracks the developer." />
+    <meta
+      name="twitter:description"
+      content="Version control your growth, in public. A learning journal with evidence, skills, momentum, and shareable progress."
+    />
+    <meta name="twitter:image" content="https://levelgit.vercel.app/og-image.png" />
 
-  gtag('config', 'G-VJW67SBHR4');
-</script>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-VJW67SBHR4"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      gtag('js', new Date());
+      gtag('config', 'G-VJW67SBHR4');
+    </script>
 
+    <!-- STRUCTURED DATA -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "LevelGit",
+        "url": "https://levelgit.vercel.app",
+        "description": "LevelGit is a public learning journal that turns developer growth into version-controlled commits. Log what you learned with evidence, auto-import GitHub activity, level up skills, and share your progress.",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Web",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "creator": {
+          "@type": "Person",
+          "name": "Besufikad"
+        },
+        "keywords": "developer learning journal, coding progress tracker, learn in public, skill tracker, dev wrapped",
+        "screenshot": "https://levelgit.vercel.app/og-image.png"
+      }
+    </script>
 
-  <!-- STRUCTURED DATA — helps Google understand what kind of site this is -->
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "WebApplication",
-    "name": "LevelGit",
-    "url": "https://levelgit.vercel.app",
-    "description": "LevelGit is a learning consistency app for software developers. Track your daily coding streak, log insights in a commit log, use a distraction-free focus timer, and build structured learning paths.",
-    "applicationCategory": "DeveloperApplication",
-    "operatingSystem": "Web",
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "USD"
-    },
-    "creator": {
-      "@type": "Person",
-      "name": "Besufikad"
-    },
-    "keywords": "developer learning, coding streak, focus timer, learning consistency, developer productivity",
-    "screenshot": "https://levelgit.vercel.app/og-image.png"
-  }
-  </script>
-    
-    <!-- Google Search console -->
+    <!-- Google Search Console -->
     <meta name="google-site-verification" content="dGpt-ltnV3bewYeOQJvxSSrD2aPw40T8HG4bBliS8BI" />
   </head>
   <body>

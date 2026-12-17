@@ -1,95 +1,274 @@
 @import "tailwindcss";
 
-@theme {
-  /* Custom Properties */
-  --sidebar-width: 20%;
+/* ---------------------------------------------------------------------------
+   Design tokens — "Editorial Commit" (docs/DESIGN_SYSTEM.md)
+   Light (paper) is the default theme. Dark is applied via [data-theme="dark"].
+   Components must use the semantic Tailwind utilities generated below, never
+   raw hex values.
+--------------------------------------------------------------------------- */
 
-  /* Brand Colors */
-  --color-night: #0a0c0f;
-  --color-surface: #0f1117;
-  --color-border: rgba(255, 255, 255, 0.07);
-  --color-streak: #6ee7b7;
-  --color-focus: #a78bfa;
-  --color-mood: #fcd34d;
-  --color-muted: #8b90a0;
-  --color-ghost: #4a4f5e;
+:root {
+  color-scheme: light;
 
-  /* Derived / tokens */
-  --color-surface-10: rgba(15,17,23,0.1);
-  --color-surface-20: rgba(15,17,23,0.18);
-  --color-streak-10: rgba(110,231,183,0.1);
+  --bg: #f6f5f1;
+  --surface: #ffffff;
+  --surface-2: #efede6;
+  --ink: #141413;
+  --muted: #6b6a64;
+  --faint: #a3a19a;
+  --border: rgba(20, 20, 19, 0.1);
+  --border-strong: rgba(20, 20, 19, 0.22);
 
-  /* Shadows */
-  --shadow-sm: 0 1px 2px rgba(0,0,0,0.4);
-  --shadow-md: 0 6px 18px rgba(0,0,0,0.5);
-  --shadow-lg: 0 20px 40px rgba(0,0,0,0.55);
+  --accent: #e8532b;
+  --accent-soft: #fbe8e1;
+  --on-accent: #ffffff;
 
-  /* Radii & spacing */
-  --radius-card: 1rem;
-  --radius-pill: 9999px;
+  --indigo: #2f4be0;
+  --indigo-soft: #e6e9fb;
+  --moss: #1f7a4d;
+  --moss-soft: #e2f2e9;
+  --amber: #c98a1b;
+  --amber-soft: #f8eedb;
+  --danger: #c0392b;
 
-  /* Font Families */
-  --font-display: "Syne", sans-serif;
-  --font-body: "DM Sans", sans-serif;
-  --font-mono: "JetBrains Mono", monospace;
+  --heat-0: #ebe9e2;
+  --heat-1: #cde8d8;
+  --heat-2: #8fcca8;
+  --heat-3: #3f9a6b;
+  --heat-4: #1f7a4d;
+
+  --grid-line: rgba(20, 20, 19, 0.05);
+  --scrim: rgba(20, 20, 19, 0.45);
+  --shadow-popover: 0 1px 2px rgba(20, 20, 19, 0.04), 0 8px 24px rgba(20, 20, 19, 0.08);
 }
 
-@layer base {
-  body {
-    background-color: #0a0c0f;
-    color: #e8eaf0;
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #0b0c0e;
+  --surface: #121317;
+  --surface-2: #1a1c21;
+  --ink: #ededeb;
+  --muted: #9a9c9f;
+  --faint: #5e626b;
+  --border: rgba(237, 237, 234, 0.09);
+  --border-strong: rgba(237, 237, 234, 0.22);
+
+  --accent: #ff6b42;
+  --accent-soft: rgba(255, 107, 66, 0.14);
+  --on-accent: #141413;
+
+  --indigo: #7c8cff;
+  --indigo-soft: rgba(124, 140, 255, 0.14);
+  --moss: #3ecf8e;
+  --moss-soft: rgba(62, 207, 142, 0.14);
+  --amber: #e8b04b;
+  --amber-soft: rgba(232, 176, 75, 0.14);
+  --danger: #f0655a;
+
+  --heat-0: #1a1c21;
+  --heat-1: #153a2a;
+  --heat-2: #1f6a47;
+  --heat-3: #2e9e6c;
+  --heat-4: #3ecf8e;
+
+  --grid-line: rgba(237, 237, 234, 0.055);
+  --scrim: rgba(0, 0, 0, 0.65);
+  --shadow-popover: 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 32px rgba(0, 0, 0, 0.5);
+}
+
+/* Map semantic tokens to Tailwind v4 utilities (inline so runtime theme
+   switches update every utility). */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-on-accent: var(--on-accent);
+  --color-indigo: var(--indigo);
+  --color-indigo-soft: var(--indigo-soft);
+  --color-moss: var(--moss);
+  --color-moss-soft: var(--moss-soft);
+  --color-amber: var(--amber);
+  --color-amber-soft: var(--amber-soft);
+  --color-danger: var(--danger);
+  --color-scrim: var(--scrim);
+
+  --color-heat-0: var(--heat-0);
+  --color-heat-1: var(--heat-1);
+  --color-heat-2: var(--heat-2);
+  --color-heat-3: var(--heat-3);
+  --color-heat-4: var(--heat-4);
+
+  --font-display: "Instrument Serif", ui-serif, Georgia, serif;
+  --font-sans: "Geist Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --radius-input: 10px;
+  --radius-card: 16px;
+  --radius-modal: 20px;
+
+  --shadow-popover: var(--shadow-popover);
+  --shadow-card: 0 1px 2px rgba(20, 20, 19, 0.04);
+
+  --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  --animate-fade-rise: fade-rise 300ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-stamp: stamp-press 180ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-pulse-soft: pulse-soft 2.4s ease-in-out infinite;
+}
+
+@keyframes fade-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 
-/* Utility tokens for consistent styling across components */
-.bg-surface { background-color: var(--color-surface); }
-.bg-surface-10 { background-color: var(--color-surface-10); }
-.bg-surface-20 { background-color: var(--color-surface-20); }
-.bg-streak { background-color: var(--color-streak); }
-.bg-streak-10 { background-color: var(--color-streak-10); }
-.text-streak { color: var(--color-streak); }
-.text-night { color: var(--color-night); }
-.text-muted { color: var(--color-muted); }
-.border-border { border-color: var(--color-border); }
-.border-streak { border-color: var(--color-streak); }
-.rounded-card { border-radius: var(--radius-card); }
-.rounded-pill { border-radius: var(--radius-pill); }
-.shadow-sm { box-shadow: var(--shadow-sm); }
-.shadow-md { box-shadow: var(--shadow-md); }
-.shadow-lg { box-shadow: var(--shadow-lg); }
-.btn-primary { background-color: var(--color-streak); color: #000; }
-.btn-primary:hover { filter: brightness(0.95); }
-
-/* Small helper to hide native scrollbars while remaining scrollable */
-.no-scrollbar::-webkit-scrollbar { display: none; }
-.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-
-/* Custom Global Scrollbar */
-::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
+@keyframes stamp-press {
+  0% {
+    opacity: 0;
+    transform: rotate(-2deg) scale(1.25);
+  }
+  100% {
+    opacity: 1;
+    transform: rotate(-2deg) scale(1);
+  }
 }
 
-::-webkit-scrollbar-track {
-  background: #09090b; /* Deep night background */
+@keyframes pulse-soft {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
 }
 
-::-webkit-scrollbar-thumb {
-  background: #6ee7b7; /* Our custom 'streak' color */
-  border-radius: 10px;
-  border: 2px solid #09090b; /* Creates a padding effect */
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--border);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    min-height: 100dvh;
+    background-color: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background-color: var(--accent);
+    color: var(--on-accent);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background-color: var(--border-strong);
+    border-radius: 9999px;
+    border: 2px solid var(--bg);
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: var(--muted);
+  }
 }
 
-::-webkit-scrollbar-thumb:hover {
-  background: #4ade80; /* Slightly brighter for hover state */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
-* {
-  scrollbar-width: thin;
-  scrollbar-color: #6ee7b7 #09090b;
+/* ---------------------------------------------------------------------------
+   Utilities
+--------------------------------------------------------------------------- */
+
+@utility bg-graph-paper {
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 32px 32px;
 }
 
-/* CSP-compliant dynamic variable overrides */
-.is-sidebar-open { --sidebar-width: 20%; }
-.is-sidebar-closed { --sidebar-width: 64px; }
-.is-focus-page { --sidebar-width: 0px; }
+@utility label-mono {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+@utility no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@utility container-page {
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-inline: 1rem;
+
+  @media (min-width: 640px) {
+    padding-inline: 1.5rem;
+  }
+
+  @media (min-width: 1024px) {
+    padding-inline: 2rem;
+  }
+}
+
+@utility safe-bottom {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}

@@ -1,31 +1,53 @@
-import AnimatedEntrance from "./AnimatedEntrance";
+import { forwardRef, useId } from 'react'
+import { cn } from '../../lib/utils'
 
-const Input = ({ label, textarea, className = '', staggerIndex, ...props }) => {
-  // Dynamically switch between 'textarea' and 'input'
-  const Component = textarea ? 'textarea' : 'input';
-  
+const Input = forwardRef(function Input(
+  { label, textarea = false, error, hint, className = '', containerClassName = '', id, ...props },
+  ref,
+) {
+  const generatedId = useId()
+  const inputId = id || generatedId
+  const Component = textarea ? 'textarea' : 'input'
+  const describedBy = error
+    ? `${inputId}-error`
+    : hint
+      ? `${inputId}-hint`
+      : undefined
+
   return (
-    <AnimatedEntrance staggerIndex={staggerIndex} className="w-full">
-      <div className="flex flex-col gap-2 w-full">
-        {label && (
-          <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground ml-1">
-            {label}
-          </label>
+    <div className={cn('flex w-full flex-col gap-1.5', containerClassName)}>
+      {label && (
+        <label htmlFor={inputId} className="label-mono">
+          {label}
+        </label>
+      )}
+      <Component
+        ref={ref}
+        id={inputId}
+        aria-invalid={error ? 'true' : undefined}
+        aria-describedby={describedBy}
+        className={cn(
+          'w-full rounded-input border border-border bg-surface px-3.5 py-2.5 text-sm text-ink',
+          'placeholder:text-faint transition-[border-color,box-shadow] duration-150 ease-standard',
+          'focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20',
+          'disabled:cursor-not-allowed disabled:opacity-50',
+          textarea && 'min-h-28 resize-y leading-relaxed',
+          error && 'border-danger focus:border-danger focus:ring-danger/20',
+          className,
         )}
-        <Component
-          className={`
-            w-full bg-surface-20 border border-border/50 rounded-xl px-4 py-3 
-            text-sm text-white placeholder:text-muted-foreground 
-            focus:outline-none focus:border-streak/40 focus:ring-1 focus:ring-streak/20 
-            transition-all duration-200
-            ${textarea ? 'min-h-30 resize-none' : ''}
-            ${className}
-          `}
-          {...props}
-        />
-      </div>
-    </AnimatedEntrance>
-  );
-};
+        {...props}
+      />
+      {error ? (
+        <p id={`${inputId}-error`} className="text-xs text-danger">
+          {error}
+        </p>
+      ) : hint ? (
+        <p id={`${inputId}-hint`} className="text-xs text-muted">
+          {hint}
+        </p>
+      ) : null}
+    </div>
+  )
+})
 
-export default Input;
+export default Input

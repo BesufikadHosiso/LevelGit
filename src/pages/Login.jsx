@@ -58,27 +58,21 @@ const Login = () => {
 
   return (
     <PublicShell>
-      <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:gap-16">
-        <div className="min-w-0 lg:pt-2">
-          <p className="label-mono">Welcome back</p>
-          <h1 className="mt-4 font-display text-display text-ink">
-            Sign in and keep <span className="text-accent italic">the log going.</span>
+      <div className="mx-auto w-full max-w-md">
+        <div className="text-center">
+          <h1 className="text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
+            Sign in to LevelGit
           </h1>
-          <p className="mt-5 max-w-md text-base leading-relaxed text-muted">
-            New here? A magic link creates your account automatically. No password to remember,
-            and your first commit takes a minute.
-          </p>
-          <p className="mt-8 hidden max-w-md border-l-2 border-accent pl-4 text-sm leading-relaxed text-muted lg:block">
-            Your journal stays private until you choose to make it public. Commits, skills, and
-            evidence are yours to keep.
+          <p className="mt-3 text-base leading-relaxed text-muted">
+            Use a magic link or GitHub. No password to remember.
           </p>
         </div>
 
-        <Card className="min-w-0 p-6 sm:p-7">
+        <Card className="mt-8 p-5 sm:p-6">
           {error && status !== 'sent' && (
             <div
               role="alert"
-              className="mb-5 rounded-input border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger"
+              className="mb-5 rounded-input border border-danger/30 bg-danger/10 px-4 py-3 text-sm leading-relaxed text-danger"
             >
               {error}
             </div>
@@ -86,9 +80,9 @@ const Login = () => {
 
           {status === 'sent' ? (
             <div>
-              <div className="flex h-11 w-11 items-center justify-center rounded-input border border-moss/25 bg-moss-soft text-moss">
+              <span className="flex h-11 w-11 items-center justify-center rounded-full bg-moss-soft text-moss">
                 <MailCheck className="h-5 w-5" aria-hidden="true" />
-              </div>
+              </span>
               <h2 className="mt-4 text-lg font-semibold tracking-tight text-ink">
                 Check your inbox
               </h2>
@@ -99,6 +93,7 @@ const Login = () => {
               </p>
               <Button
                 variant="secondary"
+                size="lg"
                 fullWidth
                 className="mt-5"
                 onClick={() => {
@@ -129,14 +124,14 @@ const Login = () => {
                   loading={status === 'sending'}
                   disabled={status === 'sending'}
                 >
-                  Send magic link
+                  {status === 'sending' ? 'Sending link…' : 'Send magic link'}
                 </Button>
               </form>
 
               <div className="my-5 flex items-center gap-3">
-                <span className="h-px flex-1 bg-border" />
-                <span className="label-mono">or</span>
-                <span className="h-px flex-1 bg-border" />
+                <span className="h-px flex-1 bg-border" aria-hidden="true" />
+                <span className="text-xs font-medium text-muted">or</span>
+                <span className="h-px flex-1 bg-border" aria-hidden="true" />
               </div>
 
               <Button
@@ -162,6 +157,10 @@ const Login = () => {
             </>
           )}
         </Card>
+
+        <p className="mt-6 text-center text-sm leading-relaxed text-muted">
+          Your journal stays private until you choose to publish it.
+        </p>
       </div>
     </PublicShell>
   )

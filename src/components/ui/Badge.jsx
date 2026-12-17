@@ -17,7 +17,7 @@ const Badge = ({ label, children, color = 'neutral', className = '' }) => {
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-mono text-[11px] leading-4 tracking-wide',
+        'inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs leading-4 font-medium',
         colorMap[color] ?? colorMap.neutral,
         className,
       )}

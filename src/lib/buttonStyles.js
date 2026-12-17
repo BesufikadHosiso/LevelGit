@@ -9,16 +9,17 @@ const variants = {
 }
 
 const sizes = {
-  sm: 'min-h-9 px-3 py-1.5 text-xs gap-1.5',
-  md: 'min-h-10 px-4 py-2 text-sm gap-2',
-  lg: 'min-h-12 px-5 py-2.5 text-base gap-2',
+  sm: 'min-h-10 px-3.5 py-2 text-sm gap-1.5',
+  md: 'min-h-11 px-4 py-2.5 text-sm gap-2',
+  lg: 'min-h-12 px-5 py-3 text-base gap-2',
   icon: 'h-11 w-11 p-0',
 }
 
 export function buttonClasses({ variant = 'primary', size = 'md', fullWidth = false, className = '' } = {}) {
   return cn(
-    'inline-flex cursor-pointer items-center justify-center rounded-input text-center font-medium no-underline',
-    'transition-[background-color,color,filter,border-color] duration-150 ease-standard',
+    'inline-flex cursor-pointer items-center justify-center rounded-input text-center font-medium no-underline select-none',
+    'transition-[background-color,color,border-color,filter,box-shadow,scale] duration-150 ease-standard',
+    'motion-safe:active:scale-[0.98]',
     'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
     'disabled:pointer-events-none disabled:opacity-40',
     variants[variant] ?? variants.primary,

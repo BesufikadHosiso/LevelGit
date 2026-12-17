@@ -10,13 +10,13 @@ const EmptyState = ({ icon: Icon, title, description, action, className = '', sh
       )}
     >
       {Icon && (
-        <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-card border border-border bg-surface-2 text-accent">
-          <Icon className="h-6 w-6" strokeWidth={1.75} aria-hidden="true" />
+        <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-full bg-surface-2 text-muted">
+          <Icon className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
         </div>
       )}
-      <h3 className="font-display text-3xl leading-tight tracking-tight text-ink">{title}</h3>
+      <h3 className="text-xl font-semibold tracking-tight text-ink">{title}</h3>
       {description && (
-        <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted">{description}</p>
+        <p className="mx-auto mt-2 max-w-md text-base leading-relaxed text-muted">{description}</p>
       )}
       {action && <div className="mt-6 w-full max-w-56">{action}</div>}
     </div>

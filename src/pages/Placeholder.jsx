@@ -1,31 +1,26 @@
-import EmptyState from '../components/ui/EmptyState'
-import Badge from '../components/ui/Badge'
 import Card from '../components/ui/Card'
 import { usePageTitle } from '../lib/usePageTitle'
 
-const Placeholder = ({ eyebrow, title, description, icon }) => {
+const Placeholder = ({ title, description, icon: Icon }) => {
   usePageTitle(`${title} · LevelGit`)
 
   return (
     <div className="space-y-8">
       <header className="max-w-2xl">
-        <p className="label-mono">{eyebrow}</p>
-        <h1 className="mt-3 font-display text-display text-ink">{title}</h1>
-        <p className="mt-4 text-base leading-relaxed text-muted">{description}</p>
+        <h1 className="text-headline font-semibold text-ink">{title}</h1>
+        <p className="mt-3 text-base leading-relaxed text-muted sm:text-lg">{description}</p>
       </header>
 
-      <Card padded={false} className="overflow-hidden">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-5 py-3">
-          <p className="label-mono">In progress</p>
-          <Badge color="indigo">Design system live</Badge>
-        </div>
-        <EmptyState
-          icon={icon}
-          title="Ready for its phase"
-          description="This route is wired into the new app shell with the Editorial Commit design tokens. Feature work lands in the upcoming build phases."
-          showBox={false}
-          className="py-14"
-        />
+      <Card className="flex flex-col items-center px-6 py-14 text-center">
+        {Icon && (
+          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-surface-2 text-muted">
+            <Icon className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+          </span>
+        )}
+        <h2 className="mt-4 text-lg font-semibold tracking-tight text-ink">In progress</h2>
+        <p className="mt-2 max-w-md text-sm leading-relaxed text-muted">
+          This screen is wired into the app shell. Feature work lands in the next build phase.
+        </p>
       </Card>
     </div>
   )

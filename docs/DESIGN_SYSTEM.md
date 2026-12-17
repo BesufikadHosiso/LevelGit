@@ -1,19 +1,21 @@
-# Design System — "Editorial Commit"
+# Design System — "Editorial Commit" (Apple HIG-informed)
 
-Paper & ink journal aesthetic with developer-grade technical precision. Warm, calm, credible. Light theme is the default; dark theme is a first-class alternate. Reference quality bar: Linear (discipline), Vercel/Geist (type), Cursor (warm paper), GitHub (Git motifs).
+Warm paper & ink journal with calm, Apple-like clarity. Light theme is the default; dark theme is a first-class alternate. Reference quality bar: Apple Human Interface Guidelines (Purpose, Agency, Responsibility, Familiarity, Flexibility, Simplicity, Craft, Delight), Linear/Geist discipline, GitHub Git motifs, and Modern Web Guidance.
 
 ## 1. Design Principles
 
-1. **Paper first, neon never.** Warm off-white canvas, warm near-black ink, one hot accent used sparingly.
-2. **Type does the heavy lifting.** Serif display for moments, sans for reading, mono for anything that is data (hashes, dates, stats, labels).
-3. **Hairlines over shadows.** Borders `1px` define structure; shadows are subtle and rare.
-4. **Git is visible, not gimmicky.** Hashes, commit rows, diff marks, graph paper — used precisely.
-5. **Calm celebration.** No confetti storms; a stamp-like success state and a slight accent flash.
-6. **Accessible by default.** AA contrast, visible focus rings, `prefers-reduced-motion` respected.
+1. **Purpose and simplicity.** Every element earns its place. One clear primary action per view; remove decoration that does not explain the product. No fake dashboards, no graph-paper backdrops on marketing pages, no repeated uppercase eyebrows.
+2. **Clarity and hierarchy.** Order content by importance. Section headings are bold Geist Sans; Instrument Serif is reserved for the brand wordmark and hero/closing display moments (upright, never scattered as colored italics through every heading). Geist Mono is for data only — hashes, URLs, stats, code.
+3. **Familiarity and consistency.** Use standard patterns: sticky translucent header, centered marketing sections, side-rail app navigation, consistent cards/buttons/inputs, sentence-case labels. Once a behavior or appearance is established, reuse it everywhere.
+4. **Agency and responsibility.** Private by default, public only when the person chooses. Clear feedback, easy recovery from mistakes, no guilt mechanics. Be transparent about what is stored and who can see it.
+5. **Flexibility and accessibility.** WCAG AA contrast in light and dark themes, 44px touch targets on coarse pointers, keyboard reachable controls, visible focus, skip links, forced-colors support, reduced-motion respect, and zero horizontal overflow from 320px up.
+6. **Craft and delight.** Warm paper surfaces, restrained vermilion accent, generous whitespace, precise typography, and subtle press feedback. Delight comes from clarity and care, not decoration.
 
 ## 2. Color Tokens
 
 Define once as CSS custom properties in `src/index.css` (Tailwind v4 `@theme`), switch theme via `[data-theme="dark"]` on `<html>`. Components must use semantic tokens only (never raw hex).
+
+**Color roles (do not mix them):** `accent` = primary actions and focus; `indigo` = links, evidence URLs, skill-level progress; `moss` = success/activity/heatmap; `amber` = freezes/warnings; `danger` = errors/destructive. Never rely on color alone — pair with text, icon, or shape.
 
 ### Light — "Paper"
 
@@ -21,22 +23,22 @@ Define once as CSS custom properties in `src/index.css` (Tailwind v4 `@theme`), 
 |---|---|---|
 | `--bg` | `#F6F5F1` | App canvas (warm paper) |
 | `--surface` | `#FFFFFF` | Cards, sheets, composer |
-| `--surface-2` | `#EFEDE6` | Insets, table headers, hover fills |
+| `--surface-2` | `#EFEDE6` | Insets, secondary fills, hover fills |
 | `--ink` | `#141413` | Primary text, headings |
-| `--muted` | `#6B6A64` | Secondary text, metadata |
-| `--faint` | `#A3A19A` | Placeholders, disabled |
+| `--muted` | `#5F5E58` | Secondary text, descriptions (≥ 4.9:1 on paper) |
+| `--faint` | `#6F6D66` | Placeholders, tertiary hints (≥ 4.5:1 on paper/surface) |
 | `--border` | `rgba(20,20,19,0.10)` | Hairlines, dividers |
-| `--border-strong` | `rgba(20,20,19,0.22)` | Input focus-adjacent, emphasized edges |
-| `--accent` | `#E8532B` | Vermilion: primary CTA, active nav, commit stamps, key numbers |
-| `--accent-soft` | `#FBE8E1` | Accent tint surfaces, selected rows |
+| `--border-strong` | `rgba(20,20,19,0.22)` | Secondary button borders, emphasized edges |
+| `--accent` | `#B93A18` | Vermilion: primary actions, focus rings (5.7:1 with white, 5.2:1 on paper) |
+| `--accent-soft` | `#FBE8E1` | Accent tint surfaces, icon wells |
 | `--on-accent` | `#FFFFFF` | Text on accent |
-| `--indigo` | `#2F4BE0` | Links, skill level bars, secondary highlight |
-| `--indigo-soft` | `#E6E9FB` | Indigo tint |
-| `--moss` | `#1F7A4D` | Success, "committed" state, positive diff |
-| `--moss-soft` | `#E2F2E9` | Moss tint (heatmap low levels) |
-| `--amber` | `#C98A1B` | Warnings, freeze state, energy check |
+| `--indigo` | `#2F4BE0` | Evidence links, skill progress bars |
+| `--indigo-soft` | `#E6E9FB` | Indigo tint, selected pills |
+| `--moss` | `#1F7A4D` | Success, "committed" state, positive data |
+| `--moss-soft` | `#E2F2E9` | Moss tint |
+| `--amber` | `#8F5D05` | Freeze/warning text and fills |
 | `--amber-soft` | `#F8EEDB` | Amber tint |
-| `--danger` | `#C0392B` | Destructive actions, errors |
+| `--danger` | `#C0392B` | Errors, destructive actions |
 
 ### Dark — "Ink"
 
@@ -47,7 +49,7 @@ Define once as CSS custom properties in `src/index.css` (Tailwind v4 `@theme`), 
 | `--surface-2` | `#1A1C21` |
 | `--ink` | `#EDEDEA` |
 | `--muted` | `#9A9C9F` |
-| `--faint` | `#5E626B` |
+| `--faint` | `#8E929B` |
 | `--border` | `rgba(237,237,234,0.09)` |
 | `--border-strong` | `rgba(237,237,234,0.22)` |
 | `--accent` | `#FF6B42` |
@@ -65,80 +67,78 @@ Define once as CSS custom properties in `src/index.css` (Tailwind v4 `@theme`), 
 
 - Light: `#EBE9E2` (0) → `#CDE8D8` → `#8FCCA8` → `#3F9A6B` → `#1F7A4D` (4)
 - Dark: `#1A1C21` (0) → `#153A2A` → `#1F6A47` → `#2E9E6C` → `#3ECF8E` (4)
-- Today ring: `--accent` 1.5px outline. Freeze day: amber dot overlay.
+- Today ring: `--accent` 1.5px outline. Freeze day: amber overlay. Never use red for missed days.
 
 ## 3. Typography
 
-Load via Google Fonts (or Fontsource npm packages for self-hosting — preferred for performance).
+Self-host via Fontsource: Instrument Serif, Geist Sans, Geist Mono.
 
 | Role | Font | Weight | Notes |
 |---|---|---|---|
-| Display | **Instrument Serif** | 400 (italic optional) | Hero lines, page titles over 28px, Wrapped cover, empty-state headlines |
-| Body / UI | **Geist Sans** | 400 / 500 / 600 | Everything else; tight tracking on headings |
-| Mono | **Geist Mono** | 400 / 500 | Hashes, dates, stat numerals, tags, keyboard shortcuts, micro-labels |
+| Brand + display moments | **Instrument Serif** | 400 | Wordmark, hero headline, closing CTA headline. Upright; keep emphasis rare. |
+| Section headings / UI | **Geist Sans** | 500 / 600 | All section titles, card titles, buttons, body, form labels. Tight tracking on headings. |
+| Data | **Geist Mono** | 400 / 500 | Commit hashes, evidence URLs, numeric stats, durations, code. |
 
-Fallbacks: `ui-serif, Georgia, serif` / `ui-sans-serif, system-ui, sans-serif` / `ui-monospace, monospace`.
-
-### Scale (rem)
+Rules:
+- **Minimize typefaces.** Geist Sans carries the interface; serif is a deliberate brand voice, not applied to every heading.
+- **Sentence case labels.** No all-caps micro-labels or monospace eyebrow tags in UI; form labels are 14px Geist Sans medium.
+- **Sizes in `rem`.** Fluid display/headline sizes use `clamp()` with min/max ≤ 2.5× ratio; inputs use 16px on mobile to avoid zoom. Mono data is never smaller than 12px.
+- **Readability:** body 16px+ with 1.5–1.6 line height, paragraphs capped near 65ch, `text-wrap: balance` on headings, `text-wrap: pretty` on body copy, heavy emphasis used sparingly.
+- Avoid light font weights.
 
 | Token | Size / Line | Use |
 |---|---|---|
-| `display-xl` | 4.5 / 1.02, -0.02em | Landing hero (Instrument Serif) |
-| `display-lg` | 3 / 1.08, -0.02em | Page hero, Wrapped title |
-| `display-md` | 2 / 1.15, -0.01em | Section titles |
-| `title` | 1.25 / 1.3, -0.01em | Card titles (Geist Sans 600) |
-| `body` | 1 / 1.6 | Reading, commit insights |
-| `small` | 0.875 / 1.5 | Metadata |
-| `micro` | 0.75 / 1.2, 0.08em uppercase | Mono labels: `TODAY'S COMMITS`, `EVIDENCE`, `MOMENTUM` |
-
-Rules: serif never used for UI labels; mono always uppercase for labels and lowercase for hashes/URLs; max reading width `68ch`.
+| `text-display` | `clamp(2.5rem, 1.35rem + 5vw, 4.5rem)` / 1.04 | Hero and closing display serif headline |
+| `text-headline` | `clamp(1.875rem, 1.45rem + 2vw, 2.75rem)` / 1.12 | Section headings (Geist Sans 600) |
+| `title` | 1.125–1.25rem / 1.3 | Card titles, modal titles (Geist Sans 600) |
+| `body` | 1rem / 1.5–1.6 | Reading copy, commit insights |
+| `small` | 0.875rem / 1.5 | Metadata, form hints/errors |
+| `data` | 0.75–0.875rem mono | Hashes, stats, URLs, durations |
 
 ## 4. Space, Shape, Elevation
 
-- Spacing scale: 4px base → `1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 20, 24` (Tailwind default is fine).
-- Radii: inputs/buttons `10px`; cards `16px`; modals `20px`; pills `9999px`; heatmap cells `4px`.
-- Borders: default `1px solid var(--border)`; emphasized `1px solid var(--border-strong)`; focus `2px solid var(--accent)` with 2px offset.
-- Shadows: light `0 1px 2px rgba(20,20,19,0.04), 0 8px 24px rgba(20,20,19,0.06)` for popovers/modals only. Cards use borders, not shadows.
-- Background motif: faint graph-paper grid on hero/public profile (`linear-gradient` lines at 32px, 3% ink opacity), subtle paper grain optional (inline SVG noise ≤ 2% opacity).
+- Spacing scale: 4px base → `1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 20, 24` (Tailwind).
+- Radii: inputs/buttons `10px`; cards `16px`; modals `20px`; pills `9999px`; heatmap cells `3–4px`.
+- Borders: hairline `1px solid var(--border)`; emphasized `var(--border-strong)`; focus `2px solid var(--accent)` with 2px offset.
+- Shadows: cards use hairlines and at most a very subtle `shadow-card`; `shadow-popover` for modals/popovers only. No glow, no heavy elevation.
+- Landing structure: centered hero with one primary + one secondary equal-width button pair (stacked full-width on mobile), a single realistic commit specimen, three borderless feature columns with top hairlines, a profile section with a real-feeling preview, a quiet privacy band, one closing primary CTA, and a simple footer.
 
 ## 5. Signature Components
 
-- **Commit row** — monospace hash chip (`a3f9c2` in `--surface-2` with border, accent left tick), title in Geist 600, insight excerpt, tag pills, evidence link icon, relative time in mono muted. Hover: `--surface-2` fill, 120ms.
-- **Commit stamp** — rotated `-2deg` outlined badge in `--accent` ("COMMITTED") shown on successful commit; stamp-press animation 180ms.
-- **Momentum bar** — 7/30-day strip of squares; frozen days show amber hatch; active days moss/indigo; never red for missed days.
-- **Contribution graph** — GitHub-style grid re-colored with moss scale, today ring accent, month + weekday labels in mono micro; tooltip with date, commit count, freeze status.
-- **Skill level card** — skill name, `Lv. 4` in mono, indigo progress bar, XP and commit count; level-up state flashes accent.
-- **Resume card** — "Pick up where you left off" — last commit hash + insight + next path milestone + one-click "Start 25:00".
-- **Wrapped card** — 1080×1350 (4:5) exportable poster: paper background, serif headline "Your week in commits", oversized stat numerals in mono, top skills, mini heatmap, levelgit handle. Downloadable PNG via html-to-image.
-- **Buttons** — Primary: accent fill, white text, 10px radius, 40px height (sm 32 / lg 48), 600 weight. Secondary: surface fill + border. Ghost: transparent, hover surface-2. Destructive: danger outline then fill. Focus ring always visible.
-- **Inputs** — surface fill, 1px border, 10px radius, mono count/helper, inline error in danger; textarea auto-grow for insight.
-- **Tag pill** — mono 12px, `--surface-2` fill, removable × on hover; selected state indigo-soft + indigo text.
-- **Nav** — desktop left rail (240px) on paper with hairline right border; active item accent left bar + ink text; mobile bottom tab bar with safe-area padding.
-- **Empty states** — Instrument Serif headline + one line of copy + single primary action. Never sad.
+- **Buttons** — Primary: accent fill + on-accent text. Secondary: surface fill + border. Ghost: transparent. Sizes: sm 40px / md 44px / lg 48px min-height. Style (not size) distinguishes hierarchy; one to two prominent buttons per view. Press feedback: brightness/background change plus `motion-safe:active:scale-[0.98]`. Focus ring always visible. Labels start with a verb and stay sentence case.
+- **Inputs** — surface fill, hairline border, 10px radius, min-height 44px, 16px text, visible focus outline, inline error in danger with `aria-invalid` + `aria-describedby`. Labels are sentence-case sans, never uppercase mono.
+- **Commit specimen / row** — mono hash chip, insight title in Geist Sans 600, "What I built" and evidence with a mono URL, skill pills, duration and a moss "Committed" badge (icon + text, not color alone).
+- **Tag pill** — sans 12px medium, pill radius, `surface-2` fill; selected state indigo tint + text + `aria-pressed`; removable × has a 44px target on touch or compact inline control.
+- **Profile preview / public profile** — avatar initials, name, mono handle, skill bars in indigo with level labels and progressbar semantics, contribution heatmap in moss scale with Less/More legend, commit list with evidence links.
+- **Momentum bar / contribution graph** — 7/30-day strip; frozen days amber; active days moss; never red for missed days.
+- **Empty states** — Geist Sans semibold title + one line of copy + single action; calm, never sad.
+- **Nav** — desktop left rail (240px) with active accent bar; mobile top bar + bottom tab bar with sentence-case labels; header 64px sticky, translucent paper, hairline border. Header links and icon buttons are at least 44px tall.
+- **Modal** — native `<dialog>` with `showModal()`, backdrop blur, close button 44px, equal-width actions.
+- **Wrapped card** — 1080×1350 (4:5) exportable poster; paper background, serif display title, mono stat numerals, top skills, mini heatmap, handle.
 
 ## 6. Motion
 
-- Durations: micro 120ms, standard 200ms, entrance 300ms; easing `cubic-bezier(0.2, 0.8, 0.2, 1)`.
-- Entrance: fade + 8px rise, stagger 40ms (max 5 items). Page transitions: fade only.
-- Respect `prefers-reduced-motion: reduce` → disable transforms/animations.
-- No parallax, no infinite decorative loops except subtle timer pulse.
+- Purposeful only: feedback transitions (hover, press, focus) 120–200ms, ease `cubic-bezier(0.2, 0.8, 0.2, 1)`. No decorative loops, parallax, or scroll-jacking.
+- Never block people on an animation, and keep final states visible.
+- Respect reduced motion at the source: opt in with `@media (prefers-reduced-motion: no-preference)` or Tailwind `motion-safe:` rather than globally zeroing every animation/transition. Smooth anchor scrolling and press-scale are opt-in; spinners are `motion-safe:animate-spin`.
 
 ## 7. Iconography
 
-`lucide-react`, 1.75px stroke, sizes 16/18/20/24. Icons inherit text color; accent only for active/primary affordances. Git-specific marks: `GitCommitHorizontal`, `GitBranch`, `GitPullRequest`, `Flame` replaced by a custom momentum mark (three stacked bars) to avoid streak clichés.
+`lucide-react`, 1.75px stroke, sizes 16/18/20/24. Icons inherit text color; accent only for primary affordances or semantic highlights. Decorative icons are `aria-hidden`. Pair status colors with an icon or label.
 
 ## 8. Accessibility & Responsive
 
-- WCAG AA: body text ≥ 4.5:1, large/display ≥ 3:1. Verify accent-on-paper text only at display sizes or use ink for body.
-- Hit targets ≥ 40px; mobile bottom nav 56px + safe area.
-- Breakpoints: mobile-first; content max width 1200px; dashboard two-column at `lg` (1024px+).
-- All interactive elements keyboard reachable, visible focus, `aria-current` on nav, live regions for timer end and toast.
-- Public profile and Wrapped must render correctly at 360px wide.
+- WCAG AA: token values above are chosen to pass AA for their intended roles in both themes; verify new combinations.
+- Hit targets: minimum 44px on coarse pointers (`@media (pointer: coarse)` rule) and 40–48px on desktop; tab bar meets safe-area padding.
+- Breakpoints: mobile-first; content max width 1200px; app dashboard two columns at `lg` (1024px+).
+- Must render with zero horizontal overflow at 320, 360, 390, 768, 1024, and 1440px. Fix overflow at the source; never mask it with `overflow-x: hidden` on `html`/`body`.
+- All interactive elements keyboard reachable, visible focus, `aria-current` via NavLink, skip link at top of every shell, per-route document titles, live regions for timer/toasts, native dialog focus management, forced-colors fallback.
 
 ## 9. Do / Don't
 
-Do: warm paper surfaces, serif headlines paired with mono meta labels, hairline grids, generous whitespace, one accent per view, real commit copy.
-Don't: pure black on pure white, neon glows/gradients, mint-on-dark, glassmorphism, drop-shadow-heavy cards, red failure states for missed days, more than 2 font families in one component, hardcoded colors.
+**Do:** warm paper surfaces, one accent action per view, bold sans hierarchy, serif for brand moments, hairlines, generous whitespace, sentence-case copy, real commit content, clear privacy language, calm feedback.
+
+**Don't:** pure black on pure white, neon glows/gradients, glassmorphism, heavy shadows, all-caps micro-labels, repeated italic accent heading fragments, fake dashboard collages, graph-paper marketing backdrops, red missed-day states, more than the three chosen font families, hardcoded colors, `overflow-x: hidden` masking, global animation kill switches.
 
 ## 10. Migration from v1
 

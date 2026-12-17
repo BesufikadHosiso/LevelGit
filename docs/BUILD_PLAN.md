@@ -16,7 +16,12 @@ Work top to bottom. Each phase ends with something demoable and (after phase 1) 
 
 **Notes:** public landing is `/`; dashboard is `/today`; app routes (`/today`, `/commits`, `/focus`, `/paths`, `/skills`, `/stats`, `/wrapped`, `/settings`) share `AppShell`; `/login`, `/onboarding`, `/u/:username` use `PublicShell`. Landing and placeholders verified in headless Chrome light/dark desktop + mobile.
 
-**Post-review polish (landing + shared UI):** fixed header overflow at 320px; hero and closing CTAs are equal-width (`grid`); rebuilt landing as an editorial front page (commit-log specimen, git-diff manifesto, commit anatomy, public-profile specimen) instead of generic hero + icon cards; added fluid `text-display`/`text-headline` clamp utilities, `text-wrap: balance/pretty`, skip links, per-route titles, 44px touch targets on coarse pointers, and migrated `Modal` to native `<dialog>` with `showModal()` per Modern Web Guidance.
+**Post-review polish (Apple HIG + Modern Web Guidance):**
+- Apple HIG pass: rebuilt landing with a centered, single-purpose hero (one primary + one secondary CTA), one realistic commit specimen, three borderless feature columns, a public-profile preview, a quiet privacy band, and one closing CTA. Removed uppercase mono eyebrows, italic accent heading fragments, graph-paper backdrop, and the fake diff/dashboard collages.
+- Login rebuilt as a calm centered auth card; `/u/:username` now renders a real sample profile for `/u/demo` (restyled placeholders elsewhere).
+- Design tokens: light accent darkened to `#B93A18` and faint/muted/amber adjusted so text passes AA; semantic color roles documented (accent = actions/focus, indigo = links/progress, moss = success/activity, amber = freeze/warning).
+- Shared UI: rem/clamp typography, sentence-case labels, 44px controls and press states (`motion-safe:active:scale`), skip links, per-route titles, forced-colors focus, native `<dialog>` modal, reduced motion handled with opt-in `motion-safe` rather than a global kill switch.
+- Verified zero horizontal overflow at 320/360/390/768/1024/1440 on `/`, `/login`, `/u/demo`, `/u/nobody`, `/onboarding` in light and dark.
 
 ## Phase 1 — Backend (Supabase) — code complete, schema + edge deploy pending
 

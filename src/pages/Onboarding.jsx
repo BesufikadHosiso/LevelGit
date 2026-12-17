@@ -191,11 +191,10 @@ const Onboarding = () => {
   return (
     <PublicShell>
       <div className="mx-auto max-w-2xl">
-        <p className="label-mono">Setup</p>
-        <h1 className="mt-3 font-display text-5xl leading-[1.05] tracking-tight text-ink">
+        <h1 className="text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
           Set up your developer profile
         </h1>
-        <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted">
+        <p className="mt-3 max-w-xl text-base leading-relaxed text-muted">
           Pick a handle, tell us what you&apos;re working toward, and choose the skills you&apos;re
           building. Everything here can be changed later.
         </p>
@@ -211,7 +210,7 @@ const Onboarding = () => {
 
         <form onSubmit={handleSubmit(onSubmit)} noValidate className="mt-8 space-y-4">
           <Card className="space-y-5">
-            <p className="label-mono">Identity</p>
+            <h2 className="text-base font-semibold text-ink">Identity</h2>
             <Input
               label="Username"
               placeholder="yourhandle"
@@ -243,8 +242,8 @@ const Onboarding = () => {
 
           <Card className="space-y-4">
             <div>
-              <p className="label-mono">Skills you&apos;re learning</p>
-              <p className="mt-1 text-sm text-muted">
+              <h2 className="text-base font-semibold text-ink">Skills you&apos;re learning</h2>
+              <p className="mt-1 text-sm leading-relaxed text-muted">
                 Commits tagged with these skills will level them up.
               </p>
             </div>
@@ -287,7 +286,7 @@ const Onboarding = () => {
             </div>
 
             <div>
-              <p className="label-mono mb-2">Suggestions</p>
+              <p className="mb-2 text-sm font-medium text-ink">Suggestions</p>
               <div className="flex flex-wrap gap-1.5">
                 {SUGGESTED_SKILLS.map((name) => (
                   <Pill
@@ -321,11 +320,17 @@ const Onboarding = () => {
             </label>
           </Card>
 
-          <div className="flex items-center justify-between gap-3">
-            <p className="label-mono hidden sm:block">
+          <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <p className="hidden text-xs text-muted sm:block">
               Timezone · {Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'}
             </p>
-            <Button type="submit" size="lg" loading={submitting} disabled={submitting}>
+            <Button
+              type="submit"
+              size="lg"
+              loading={submitting}
+              disabled={submitting}
+              className="w-full sm:w-auto"
+            >
               Enter LevelGit
             </Button>
           </div>

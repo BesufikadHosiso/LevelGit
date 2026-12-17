@@ -17,7 +17,7 @@ const Input = forwardRef(function Input(
   return (
     <div className={cn('flex w-full flex-col gap-1.5', containerClassName)}>
       {label && (
-        <label htmlFor={inputId} className="label-mono">
+        <label htmlFor={inputId} className="text-sm font-medium text-ink">
           {label}
         </label>
       )}
@@ -27,22 +27,22 @@ const Input = forwardRef(function Input(
         aria-invalid={error ? 'true' : undefined}
         aria-describedby={describedBy}
         className={cn(
-          'w-full rounded-input border border-border bg-surface px-3.5 py-2.5 text-sm text-ink',
-          'placeholder:text-faint transition-[border-color,box-shadow] duration-150 ease-standard',
-          'focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20',
-          'disabled:cursor-not-allowed disabled:opacity-50',
+          'w-full min-h-11 rounded-input border border-border bg-surface px-3.5 py-2.5 text-base text-ink',
+          'placeholder:text-faint transition-colors duration-150 ease-standard',
+          'focus:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
+          'disabled:cursor-not-allowed disabled:bg-surface-2 disabled:opacity-60',
           textarea && 'min-h-28 resize-y leading-relaxed',
-          error && 'border-danger focus:border-danger focus:ring-danger/20',
+          error && 'border-danger focus:border-danger focus-visible:outline-danger',
           className,
         )}
         {...props}
       />
       {error ? (
-        <p id={`${inputId}-error`} className="text-xs text-danger">
+        <p id={`${inputId}-error`} className="text-sm text-danger">
           {error}
         </p>
       ) : hint ? (
-        <p id={`${inputId}-hint`} className="text-xs text-muted">
+        <p id={`${inputId}-hint`} className="text-sm text-muted">
           {hint}
         </p>
       ) : null}

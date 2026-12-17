@@ -8,10 +8,8 @@ import {
   Sparkles,
   Timer,
   Trophy,
-  UserRound,
 } from 'lucide-react'
 import AppShell from './components/layout/AppShell'
-import PublicShell from './components/layout/PublicShell'
 import ScrollToTop from './components/ui/ScrollToTop'
 import {
   RedirectIfAuthed,
@@ -23,6 +21,7 @@ import Login from './pages/Login'
 import Onboarding from './pages/Onboarding'
 import AuthCallback from './pages/AuthCallback'
 import Placeholder from './pages/Placeholder'
+import PublicProfile from './pages/PublicProfile'
 
 const appRoutes = [
   {
@@ -107,19 +106,7 @@ function App() {
           </Route>
         </Route>
 
-        <Route
-          path="/u/:username"
-          element={
-            <PublicShell>
-              <Placeholder
-                eyebrow="Public profile"
-                title="Developer profile"
-                description="A public view of commits, skill levels, contribution graph, and Wrapped cards."
-                icon={UserRound}
-              />
-            </PublicShell>
-          }
-        />
+        <Route path="/u/:username" element={<PublicProfile />} />
 
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

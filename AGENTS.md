@@ -19,5 +19,6 @@ Rules:
 - Never expose secrets with `VITE_` prefix. Service-role work goes in Supabase Edge Functions.
 - Keep the core loop strong: capture (timer/GitHub) → commit (meaning + evidence) → level/momentum → share. Reject features outside v1 scope listed in `docs/PROJECT_BRIEF.md`.
 - Accessibility: keyboard reachable, visible focus, AA contrast, respect `prefers-reduced-motion`.
+- Before any UI/CSS/client-side JS change, use the `modern-web-guidance` skill (search the use case, retrieve the matching guide, and apply it). Verify layouts at 320px with no horizontal overflow; don't mask overflow with `overflow-x: hidden` on `html`/`body`.
 - Existing v1 code in `src/` is the starting point and will be migrated per `docs/BUILD_PLAN.md`; do not assume it matches the new design.
 - Run `npm run lint` and `npm run build` before claiming work is done.

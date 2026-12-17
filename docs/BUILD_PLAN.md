@@ -16,6 +16,8 @@ Work top to bottom. Each phase ends with something demoable and (after phase 1) 
 
 **Notes:** public landing is `/`; dashboard is `/today`; app routes (`/today`, `/commits`, `/focus`, `/paths`, `/skills`, `/stats`, `/wrapped`, `/settings`) share `AppShell`; `/login`, `/onboarding`, `/u/:username` use `PublicShell`. Landing and placeholders verified in headless Chrome light/dark desktop + mobile.
 
+**Post-review polish (landing + shared UI):** fixed header overflow at 320px; hero and closing CTAs are equal-width (`grid`); rebuilt landing as an editorial front page (commit-log specimen, git-diff manifesto, commit anatomy, public-profile specimen) instead of generic hero + icon cards; added fluid `text-display`/`text-headline` clamp utilities, `text-wrap: balance/pretty`, skip links, per-route titles, 44px touch targets on coarse pointers, and migrated `Modal` to native `<dialog>` with `showModal()` per Modern Web Guidance.
+
 ## Phase 1 — Backend (Supabase) — code complete, schema + edge deploy pending
 
 - [x] Supabase project configured: `.env.local` has project URL + publishable key (`ovkwkyhffkxdpygqrrmb`).

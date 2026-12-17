@@ -1,21 +1,22 @@
 import EmptyState from '../components/ui/EmptyState'
 import Badge from '../components/ui/Badge'
 import Card from '../components/ui/Card'
+import { usePageTitle } from '../lib/usePageTitle'
 
 const Placeholder = ({ eyebrow, title, description, icon }) => {
+  usePageTitle(`${title} · LevelGit`)
+
   return (
     <div className="space-y-8">
       <header className="max-w-2xl">
         <p className="label-mono">{eyebrow}</p>
-        <h1 className="mt-3 font-display text-5xl leading-[1.05] tracking-tight text-ink sm:text-6xl">
-          {title}
-        </h1>
+        <h1 className="mt-3 font-display text-display text-ink">{title}</h1>
         <p className="mt-4 text-base leading-relaxed text-muted">{description}</p>
       </header>
 
       <Card padded={false} className="overflow-hidden">
-        <div className="flex items-center justify-between border-b border-border px-5 py-3">
-          <p className="label-mono">Phase 0 scaffold</p>
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-5 py-3">
+          <p className="label-mono">In progress</p>
           <Badge color="indigo">Design system live</Badge>
         </div>
         <EmptyState

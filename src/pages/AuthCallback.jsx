@@ -3,8 +3,10 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../app/useAuth'
 import { FullPageLoader } from '../components/auth/RouteGuards'
+import { usePageTitle } from '../lib/usePageTitle'
 
 const AuthCallback = () => {
+  usePageTitle('Signing in · LevelGit')
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
   const { session, profile, profileError, loading, profileLoading } = useAuth()

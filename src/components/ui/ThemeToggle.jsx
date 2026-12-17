@@ -13,7 +13,7 @@ const ThemeToggle = ({ className = '' }) => {
       aria-label={`Switch to ${next} theme`}
       title={`Switch to ${next} theme`}
       className={cn(
-        'inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-input border border-border bg-surface text-ink transition-colors duration-150 ease-standard hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
+        'inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-input border border-border bg-surface text-ink transition-colors duration-150 ease-standard hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
         className,
       )}
     >

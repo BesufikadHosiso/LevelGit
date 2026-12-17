@@ -12,6 +12,7 @@ import Pill from '../components/ui/Pill'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../app/useAuth'
 import { SUGGESTED_SKILLS, slugifySkill } from '../lib/skills'
+import { usePageTitle } from '../lib/usePageTitle'
 
 const schema = z.object({
   username: z
@@ -28,6 +29,7 @@ const schema = z.object({
 const MAX_SKILLS = 12
 
 const Onboarding = () => {
+  usePageTitle('Set up your profile · LevelGit')
   const navigate = useNavigate()
   const { user, profile, refreshProfile } = useAuth()
   const [skills, setSkills] = useState([])

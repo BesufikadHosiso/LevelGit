@@ -13,7 +13,7 @@ const MobileTabBar = () => {
   return (
     <div className="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-border bg-bg/95 backdrop-blur-xl lg:hidden">
       <nav aria-label="Mobile navigation" className="no-scrollbar overflow-x-auto">
-        <ul className="flex items-center gap-1 pr-0 pl-2 pt-1.5">
+        <ul className="flex items-center gap-1 px-2 pt-1.5">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon
             return (
@@ -25,7 +25,7 @@ const MobileTabBar = () => {
               </li>
             )
           })}
-          <li className="sticky right-0 min-w-[62px] flex-1 border-l border-border bg-bg/95 pl-1">
+          <li className="min-w-[62px] flex-1">
             <NavLink to="/settings" className={tabClassName}>
               <Settings className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
               <span>Settings</span>

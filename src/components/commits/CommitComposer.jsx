@@ -25,7 +25,14 @@ import {
 
 const EMPTY_PREFILL = {}
 
-const CommitComposer = ({ open, onClose, commit = null, prefill = EMPTY_PREFILL }) => {
+const CommitComposer = ({
+  open,
+  onClose,
+  commit = null,
+  prefill = EMPTY_PREFILL,
+  focusSessionId = null,
+  onSaved,
+}) => {
   const dialogRef = useRef(null)
   const titleId = useId()
   const openedKeyRef = useRef(null)
@@ -132,8 +139,13 @@ const CommitComposer = ({ open, onClose, commit = null, prefill = EMPTY_PREFILL 
             selectedSkills,
             existing: commit,
           })
-        : await createCommit.mutateAsync({ row, selectedSkills })
+        : await createCommit.mutateAsync({
+            row,
+            selectedSkills,
+            focusSessionId,
+          })
       setSavedCommit(saved)
+      if (!isEdit) onSaved?.(saved)
     } catch (error) {
       console.error('Could not save commit:', error)
       setFormError(error?.message || 'Could not save this commit. Please try again.')

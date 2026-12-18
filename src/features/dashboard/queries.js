@@ -76,7 +76,7 @@ export function useActivePath({ userId, enabled = true }) {
       const { data, error } = await supabase
         .from('paths')
         .select(
-          'id, title, description, target_date, status, updated_at, path_steps(id, title, notes, position, done, completed_at, commit_id)',
+          'id, title, description, target_date, status, template_id, template_level, updated_at, path_steps(id, title, notes, position, done, completed_at, commit_id, resource_url, resource_label)',
         )
         .eq('user_id', userId)
         .eq('status', 'active')

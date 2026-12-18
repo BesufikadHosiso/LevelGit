@@ -47,10 +47,14 @@ Join table `(commit_id, skill_id)` PK both. Cascades on delete.
 ### `focus_sessions`
 - `id`, `user_id`, `started_at`, `ended_at`, `duration_minutes`, `commit_id` (nullable FK, `on delete set null`), `created_at`.
 - A timer completion creates a session; if the user completes the composer, link the resulting commit.
+- The running timer is a local draft (`localStorage`) with absolute `startedAt` / `endAt` timestamps. Background tabs, hidden windows, and reloads reconcile against wall-clock time instead of counting interval ticks.
 
 ### `paths` / `path_steps`
 - `paths`: `id`, `user_id`, `title`, `description`, `target_date`, `status` (`active|completed|archived`), timestamps.
+- `template_id` + `template_level` (`beginner|intermediate|advanced`) identify a read-only official path template the user chose to follow. They are nullable; rows without them are custom paths. Joining reuses one row per user/template/level and can reopen an archived or completed row.
 - `path_steps`: `id`, `path_id`, `title`, `notes`, `position`, `done`, `completed_at`, `commit_id` nullable FK. Order by `position`; auto-increment position client-side.
+- `resource_url` + `resource_label` hold the first-party documentation link for each official step (https only, validated client-side). Custom steps may add their own optional resource.
+- Official templates live in `src/data/officialPaths.js`; they are cloned into the user's own `paths` / `path_steps` rows so progress, commit links, leaving, and rejoining stay private to that user.
 
 ### `github_daily_activity`
 - PK `(user_id, date)`, `contribution_count` int, `synced_at`.

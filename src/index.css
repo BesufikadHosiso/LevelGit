@@ -318,6 +318,30 @@
   }
 }
 
+/* Determinate progress for focus and path completion (semantic tokens only). */
+progress.progress-track {
+  appearance: none;
+  border: 0 solid;
+  block-size: 8px;
+  border-radius: 9999px;
+  overflow: clip;
+  background: var(--surface-2);
+}
+
+progress.progress-track::-webkit-progress-bar {
+  background: transparent;
+}
+
+progress.progress-track::-webkit-progress-value {
+  background: var(--accent);
+  border-radius: 9999px;
+}
+
+progress.progress-track::-moz-progress-bar {
+  background: var(--accent);
+  border-radius: 9999px;
+}
+
 @utility container-page {
   width: 100%;
   max-width: 1200px;

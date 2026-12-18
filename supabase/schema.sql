@@ -363,9 +363,26 @@ create table if not exists public.paths (
   description text check (char_length(description) <= 1000),
   target_date date,
   status text not null default 'active' check (status in ('active', 'completed', 'archived')),
+  template_id text,
+  template_level text check (template_level in ('beginner', 'intermediate', 'advanced')),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+-- Applied to existing databases too (curated official path copies).
+alter table public.paths add column if not exists template_id text;
+alter table public.paths add column if not exists template_level text;
+do $$
+begin
+  if not exists (
+    select 1 from pg_constraint
+    where conname = 'paths_template_level_check' and conrelid = 'public.paths'::regclass
+  ) then
+    alter table public.paths
+      add constraint paths_template_level_check
+      check (template_level in ('beginner', 'intermediate', 'advanced'));
+  end if;
+end $$;
 
 create index if not exists paths_user_id_idx on public.paths (user_id);
 
@@ -391,8 +408,13 @@ create table if not exists public.path_steps (
   done boolean not null default false,
   completed_at timestamptz,
   commit_id uuid references public.commits (id) on delete set null,
+  resource_url text,
+  resource_label text,
   created_at timestamptz not null default now()
 );
+
+alter table public.path_steps add column if not exists resource_url text;
+alter table public.path_steps add column if not exists resource_label text;
 
 create index if not exists path_steps_path_position_idx
   on public.path_steps (path_id, position);

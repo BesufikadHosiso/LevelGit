@@ -1,117 +1,392 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
-import { useTimer } from '../hooks/useTimer';
-import TimerDisplay from '../components/ui/TimerDisplay';
-import TimerControls from '../hooks/TimerControls';
-import CurrentTask from './CurrentTask';
-import DurationPicker from '../components/ui/DurationPicker';
-import Card from '../components/ui/Card';
+import { useCallback, useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import { Bell, CircleCheck, Pause, Play, RotateCcw, Square, Timer } from 'lucide-react'
+import Badge from '../components/ui/Badge'
+import Button from '../components/ui/Button'
+import Card from '../components/ui/Card'
+import Modal from '../components/ui/Modal'
+import CommitComposer from '../components/commits/CommitComposer'
+import { useAuth } from '../app/useAuth'
+import { usePageTitle } from '../lib/usePageTitle'
+import { useCreateFocusSession } from '../features/focus/queries'
+import { useBackgroundTimer } from '../features/focus/useBackgroundTimer'
+import {
+  ENERGY_OPTIONS,
+  FOCUS_PRESETS,
+  clampMinutes,
+  formatClock,
+  readFocusPrefs,
+  suggestFocusMinutes,
+  writeFocusPrefs,
+} from '../lib/focusTimer'
 
-import AnimatedEntrance from '../components/ui/AnimatedEntrance';
-
-const Focus = () => {
-    const { 
-        seconds, isRunning, toggle, reset, 
-        changeDuration, duration, totalSeconds 
-    } = useTimer(25);
-
-
-    const [selectedTask, setSelectedTask] = useState(null);
-    const notificationShownRef = useRef(false);
-
-    // Timer is "free" only if it's at the starting position and not running
-    const isTimerFree = seconds === totalSeconds && !isRunning;
-    const canStart = !!selectedTask;
-
-    // Function to request and show notification
-    const showNotification = useCallback(() => {
-        if (!("Notification" in window)) {
-            console.warn("This browser does not support desktop notification");
-            return;
-        }
-
-        const fire = () => {
-            new Notification("Timer Session Ended!", {
-                body: selectedTask ? `"${selectedTask.text}" is complete!` : "Your focus session has ended.",
-                icon: '/logo.png', // Make sure you have a logo.png in your public folder
-                vibrate: [200, 100, 200], // Example vibration pattern
-            });
-            notificationShownRef.current = true;
-        };
-
-        if (Notification.permission === "granted") {
-            fire();
-        } else if (Notification.permission !== "denied") {
-            Notification.requestPermission().then(permission => {
-                if (permission === "granted") {
-                    fire();
-                }
-            });
-        }
-    }, [selectedTask]);
-
-    // Effect to trigger notification when timer ends
-    useEffect(() => {
-        if (seconds === 0 && !isRunning && !notificationShownRef.current) {
-            showNotification();
-        }
-    }, [seconds, isRunning, showNotification]);
-
-    // Effect to reset notification state when timer is reset or a new task is selected
-    useEffect(() => {
-        // Reset the notification flag as soon as the timer is no longer at 0
-        if (seconds > 0) {
-            notificationShownRef.current = false;
-        }
-    }, [seconds]);
-
-    return (
-        <div className="flex flex-col justify-center items-center min-h-screen">
-            <AnimatedEntrance type="text" className="text-center mb-6">
-                <header>
-                    <p className="text-xs uppercase tracking-wider text-streak/80 font-semibold">focus session</p>
-                    <h1 className="mt-3 text-2xl font-bold text-white">Lock in</h1>
-                    <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-                        {selectedTask ? `Working on: ${selectedTask.text}` : "No commits added — head to Today first"}
-                    </p>
-                </header>
-            </AnimatedEntrance>
-
-            <div className='flex flex-col items-center gap-4 w-full max-w-md px-4'>
-                <AnimatedEntrance staggerIndex={1} className="w-full">
-                    <CurrentTask onTaskSelect={setSelectedTask} selectedTask={selectedTask} isLocked={!isTimerFree} />
-                </AnimatedEntrance>
-
-                <AnimatedEntrance staggerIndex={2} className="w-full">
-                    <Card className="flex flex-col items-center gap-6 w-full">
-                        <TimerDisplay // Now importing from ui/TimerDisplay
-                            seconds={selectedTask ? seconds : totalSeconds}
-                            totalSeconds={totalSeconds}
-                            isRunning={isRunning}
-                            onToggle={toggle}
-                            onReset={reset}
-                        />
-                        <TimerControls
-                            isRunning={isRunning}
-                            onToggle={canStart ? toggle : () => alert("No commits added yet — go to Today")}
-                            onReset={reset}
-                        />
-                    </Card>
-                </AnimatedEntrance>
-
-                <AnimatedEntrance staggerIndex={3} className="w-full">
-                    <DurationPicker
-                        duration={duration}
-                        onSelect={changeDuration}
-                        disabled={isRunning}
-                    />
-                </AnimatedEntrance>
-                
-                <AnimatedEntrance staggerIndex={4} className="mt-4 text-xs text-muted-foreground text-center">
-                    <p>close every tab. just this.</p>
-                </AnimatedEntrance>
-            </div>
-        </div>
-    )
+const NO_PREFILL = {}
+const ENERGY_CHOICES = [
+  { value: '', label: 'Not sure', minutes: 25, hint: 'A steady block to get moving.' },
+  ...ENERGY_OPTIONS,
+]
+const ENERGY_LABELS = {
+  low: 'low energy',
+  medium: 'medium energy',
+  high: 'high energy',
 }
 
-export default Focus;
+function getNotificationState() {
+  if (typeof Notification === 'undefined') return 'unsupported'
+  return Notification.permission
+}
+
+const Focus = () => {
+  usePageTitle('Focus · LevelGit')
+  const { user } = useAuth()
+  const [searchParams] = useSearchParams()
+  const { mutateAsync: saveFocusSession } = useCreateFocusSession(user?.id)
+  const [prefs] = useState(() => readFocusPrefs())
+  const [minutes, setMinutes] = useState(
+    () => clampMinutes(searchParams.get('minutes')) ?? prefs.minutes,
+  )
+  const [energy, setEnergy] = useState(prefs.energy)
+  const [notice, setNotice] = useState('')
+  const [error, setError] = useState('')
+  const [completion, setCompletion] = useState(null)
+  const [composer, setComposer] = useState(null)
+  const [discardOpen, setDiscardOpen] = useState(false)
+  const [notificationState, setNotificationState] = useState(getNotificationState)
+
+  useEffect(() => {
+    writeFocusPrefs({ minutes, energy })
+  }, [minutes, energy])
+
+  const handleComplete = useCallback(
+    async (payload, finishedTimer, reason) => {
+      setError('')
+      setCompletion({
+        payload,
+        minutes: finishedTimer.minutes,
+        energy: finishedTimer.energy,
+        reason,
+        saving: true,
+        session: null,
+      })
+      setNotice(
+        reason === 'natural'
+          ? 'Time is up. Your session is being saved.'
+          : 'Session stopped early. Your time is being saved.',
+      )
+
+      try {
+        const session = await saveFocusSession(payload)
+        setCompletion((current) =>
+          current ? { ...current, saving: false, session } : current,
+        )
+        if (getNotificationState() === 'granted') {
+          try {
+            new Notification('Focus session complete', {
+              body: `${finishedTimer.minutes} minutes saved. Add a commit when you are ready.`,
+            })
+          } catch {
+            // Notifications are a convenience; the in-app notice is enough.
+          }
+        }
+      } catch (saveError) {
+        const message = saveError?.message || 'Could not save this focus session.'
+        setError(message)
+        setCompletion((current) =>
+          current ? { ...current, saving: false, error: message } : current,
+        )
+      }
+    },
+    [saveFocusSession],
+  )
+
+  const { timer, remainingMs, elapsedMs, start, pause, resume, finishEarly, discard } =
+    useBackgroundTimer({ onComplete: handleComplete })
+
+  const chooseEnergy = (value) => {
+    setEnergy(value)
+    setMinutes(suggestFocusMinutes({ energy: value, hour: new Date().getHours() }))
+  }
+
+  const requestAlerts = async () => {
+    if (getNotificationState() === 'unsupported') return
+    const permission = await Notification.requestPermission()
+    setNotificationState(permission)
+  }
+
+  const logCommit = () => {
+    if (!completion?.session) return
+    setComposer({
+      sessionId: completion.session.id,
+      prefill: {
+        duration_minutes: completion.payload.duration_minutes,
+        energy: completion.energy,
+      },
+    })
+  }
+
+  const retrySave = async () => {
+    if (!completion) return
+    setError('')
+    setCompletion((current) => (current ? { ...current, saving: true, error: '' } : current))
+    try {
+      const session = await saveFocusSession(completion.payload)
+      setCompletion((current) =>
+        current ? { ...current, saving: false, session, error: '' } : current,
+      )
+    } catch (saveError) {
+      const message = saveError?.message || 'Could not save this focus session.'
+      setError(message)
+      setCompletion((current) => (current ? { ...current, saving: false, error: message } : current))
+    }
+  }
+
+  const handleSaved = () => {
+    setComposer(null)
+    setCompletion(null)
+    setNotice('Focus session and commit saved. Nice work.')
+  }
+
+  const totalMs = timer ? timer.minutes * 60 * 1000 : minutes * 60 * 1000
+  const progress = totalMs > 0 ? Math.min(totalMs, Math.max(0, elapsedMs)) : 0
+  const minutesLeft = Math.ceil(remainingMs / 60000)
+
+  return (
+    <div className="mx-auto max-w-3xl space-y-6">
+      <header>
+        <h1 className="text-headline font-semibold text-ink">Focus</h1>
+        <p className="mt-3 max-w-2xl text-base leading-relaxed text-muted">
+          One clear block of work. The timer follows your device clock, so it keeps counting in
+          another tab or after a refresh — then turns into a commit with proof.
+        </p>
+      </header>
+
+      {notice && (
+        <p role="status" className="rounded-input bg-moss-soft px-4 py-3 text-sm text-ink">
+          {notice}
+        </p>
+      )}
+      {error && (
+        <p role="alert" className="rounded-input border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger">
+          {error}
+        </p>
+      )}
+
+      {timer ? (
+        <Card className="flex flex-col items-center px-5 py-8 text-center sm:px-10 sm:py-10">
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            <Badge color={timer.status === 'paused' ? 'amber' : 'moss'}>
+              {timer.status === 'paused' ? 'Paused' : 'Running in background'}
+            </Badge>
+            {timer.energy && <Badge color="indigo">{ENERGY_LABELS[timer.energy]}</Badge>}
+          </div>
+
+          <div
+            className="mt-5 font-mono text-display leading-none tracking-tight text-ink tabular-nums"
+            aria-hidden="true"
+          >
+            {formatClock(remainingMs)}
+          </div>
+          <p role="status" className="sr-only">
+            {timer.status === 'paused'
+              ? `Paused. ${minutesLeft} ${minutesLeft === 1 ? 'minute' : 'minutes'} remaining.`
+              : `${minutesLeft} ${minutesLeft === 1 ? 'minute' : 'minutes'} remaining.`}
+          </p>
+          <p className="mt-3 text-sm text-muted">
+            {timer.status === 'paused'
+              ? 'Resume when you are ready — paused time does not count.'
+              : `${timer.minutes} minute session · ${timer.energy ? ENERGY_LABELS[timer.energy] : 'no energy check-in'}`}
+          </p>
+
+          <progress
+            className="progress-track mt-6 w-full"
+            max={totalMs}
+            value={progress}
+            aria-label="Focus session progress"
+            aria-valuetext={`${Math.round((progress / totalMs) * 100)} percent complete`}
+          />
+
+          <div className="mt-7 grid w-full gap-3 sm:grid-cols-2">
+            {timer.status === 'running' ? (
+              <Button size="lg" onClick={pause}>
+                <Pause className="h-4 w-4" aria-hidden="true" />
+                Pause
+              </Button>
+            ) : (
+              <Button size="lg" onClick={resume}>
+                <Play className="h-4 w-4" aria-hidden="true" />
+                Resume
+              </Button>
+            )}
+            <Button size="lg" variant="secondary" onClick={finishEarly}>
+              <Square className="h-4 w-4" aria-hidden="true" />
+              Finish early
+            </Button>
+          </div>
+          <div className="mt-4 flex w-full flex-wrap items-center justify-center gap-3">
+            <Button variant="ghost" size="sm" onClick={() => setDiscardOpen(true)}>
+              <RotateCcw className="h-4 w-4" aria-hidden="true" />
+              Discard session
+            </Button>
+            {notificationState === 'default' && (
+              <Button variant="ghost" size="sm" onClick={requestAlerts}>
+                <Bell className="h-4 w-4" aria-hidden="true" />
+                Turn on alerts
+              </Button>
+            )}
+            {notificationState === 'granted' && (
+              <span className="text-sm text-muted">Browser alerts are on.</span>
+            )}
+          </div>
+        </Card>
+      ) : completion ? (
+        <Card className="px-5 py-8 sm:px-10">
+          <div className="flex items-start gap-3">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-moss-soft text-moss">
+              <CircleCheck className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <div className="min-w-0">
+              <h2 className="text-xl font-semibold tracking-tight text-ink">
+                {completion.reason === 'early' ? 'Session wrapped up' : 'Time is up'}
+              </h2>
+              <p className="mt-1 text-sm leading-relaxed text-muted">
+                {completion.minutes} minutes of focus
+                {completion.energy ? ` · ${ENERGY_LABELS[completion.energy]}` : ''}.{' '}
+                {completion.session
+                  ? 'Saved to your journal. Add a commit to capture what you learned.'
+                  : 'Nothing is stored until this session is saved.'}
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+            {completion.session ? (
+              <>
+                <Button size="lg" onClick={logCommit} className="sm:w-auto">
+                  Log a commit
+                </Button>
+                <Button
+                  size="lg"
+                  variant="secondary"
+                  onClick={() => {
+                    setCompletion(null)
+                    setNotice('Session saved without a commit. You can log one from Today.')
+                  }}
+                  className="sm:w-auto"
+                >
+                  Save session only
+                </Button>
+              </>
+            ) : completion.saving ? (
+              <p role="status" className="text-sm text-muted">Saving your session…</p>
+            ) : (
+              <Button size="lg" onClick={retrySave} className="sm:w-auto">
+                <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                Try saving again
+              </Button>
+            )}
+          </div>
+          {completion.session && (
+            <Button
+              variant="ghost"
+              size="sm"
+              className="mt-3"
+              onClick={() => {
+                setCompletion(null)
+                setNotice('Ready when you are.')
+              }}
+            >
+              Start another session
+            </Button>
+          )}
+        </Card>
+      ) : (
+        <Card className="px-5 py-7 sm:px-8">
+          <h2 className="text-lg font-semibold text-ink">Set up your session</h2>
+          <p className="mt-1 text-sm text-muted">Suggestions follow your energy — change anything you like.</p>
+
+          <fieldset className="mt-6">
+            <legend className="text-sm font-medium text-ink">How is your energy?</legend>
+            <div className="mt-2 grid gap-2 sm:grid-cols-2">
+              {ENERGY_CHOICES.map((option) => (
+                <label key={option.label} className="relative cursor-pointer">
+                  <input
+                    type="radio"
+                    name="focus-energy"
+                    value={option.value}
+                    checked={energy === option.value}
+                    onChange={() => chooseEnergy(option.value)}
+                    className="peer sr-only"
+                  />
+                  <span className="flex min-h-11 flex-col justify-center rounded-input border border-border bg-surface px-3.5 py-2 text-sm transition-colors duration-150 peer-checked:border-indigo peer-checked:bg-indigo-soft peer-checked:text-indigo peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent">
+                    <span className="font-medium">{option.label}</span>
+                    <span className="text-xs text-muted">{option.hint}</span>
+                  </span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+
+          <fieldset className="mt-6">
+            <legend className="text-sm font-medium text-ink">Session length</legend>
+            <div className="mt-2 grid grid-cols-3 gap-2 rounded-input border border-border bg-surface-2 p-1">
+              {FOCUS_PRESETS.map((option) => (
+                <label key={option} className="relative cursor-pointer">
+                  <input
+                    type="radio"
+                    name="focus-minutes"
+                    value={option}
+                    checked={minutes === option}
+                    onChange={() => setMinutes(option)}
+                    className="peer sr-only"
+                  />
+                  <span className="flex min-h-11 items-center justify-center rounded-input border border-transparent px-2 text-sm font-medium text-muted transition-colors duration-150 peer-checked:border-border peer-checked:bg-surface peer-checked:text-ink peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent">
+                    {option} min
+                  </span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+
+          <Button
+            size="lg"
+            fullWidth
+            className="mt-7"
+            onClick={() => start({ minutes, energy })}
+          >
+            <Play className="h-4 w-4" aria-hidden="true" />
+            Start {minutes} minute focus
+          </Button>
+          <p className="mt-3 flex items-center justify-center gap-1.5 text-sm text-muted">
+            <Timer className="h-3.5 w-3.5" aria-hidden="true" />
+            Switching tabs will not reset this timer.
+          </p>
+        </Card>
+      )}
+
+      <Modal
+        isOpen={discardOpen}
+        onClose={() => setDiscardOpen(false)}
+        title="Discard this session?"
+        variant="warning"
+        confirmText="Discard session"
+        onConfirm={() => {
+          discard()
+          setDiscardOpen(false)
+          setNotice('Session discarded. Nothing was saved.')
+        }}
+      >
+        The timer and any time already spent will be lost. Your commits and levels are untouched.
+      </Modal>
+
+      <CommitComposer
+        open={Boolean(composer)}
+        onClose={() => setComposer(null)}
+        prefill={composer?.prefill ?? NO_PREFILL}
+        focusSessionId={composer?.sessionId ?? null}
+        onSaved={handleSaved}
+      />
+    </div>
+  )
+}
+
+export default Focus

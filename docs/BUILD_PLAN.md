@@ -52,14 +52,17 @@ Work top to bottom. Each phase ends with something demoable and (after phase 1) 
 
 ## Phase 3 — Focus, Paths, Skills
 
-- [ ] Focus page: 10/25/50 timer, energy-adaptive suggestion, distraction-free running state, completion -> `focus_sessions` row + commit composer prefilled with duration.
-- [ ] Timer state survives tab backgrounding (timestamp-based, not interval counting).
-- [ ] Paths page: create path, add/reorder/check steps, link a commit to a completed step; dashboard resume card shows next step.
+- [x] Focus page: 10/25/50 timer, energy-adaptive suggestion, running state, completion -> `focus_sessions` row + commit composer prefilled with duration and energy.
+- [x] Timer state survives tab backgrounding (timestamp draft in `localStorage`, reconciled on render/visibility/focus/pageshow; natural and early finishes both save real elapsed time).
+- [x] Paths page: create custom path, add/check/delete steps, link a commit to a step; dashboard resume card shows next step.
+- [x] Official paths: 36 read-only templates across 12 technologies, each with beginner/intermediate/advanced steps linking only to first-party docs, guides, or specs. Users can preview, join, leave, and rejoin without losing step progress or commit links.
 - [ ] Skills page: skill cards with level/XP/progress, commit count, recent commits; skill create/rename/delete (merge duplicates? defer).
 - [ ] Stats page: totals, focus minutes chart, top skills (SVG/Recharts), momentum calendar.
-- [ ] Persist timer draft/prefs locally.
+- [x] Persist timer draft/prefs locally (theme, timer minutes, energy check-in stay in local storage; durable content stays in Postgres).
 
 **Done when:** focus -> commit flow works end to end; path step completion shows on dashboard; skill levels update after commit.
+
+**Notes:** official templates are curated in `src/data/officialPaths.js`; joining clones them into per-user `paths` / `path_steps` rows carrying `template_id` and `template_level`. The new nullable columns and resource-link columns are in `supabase/schema.sql`; apply that migration to any existing database before using the Paths screen. All 166 curated official resource links returned HTTP 200 in a link audit.
 
 ## Phase 4 — Public Proof (profile, wrapped, widget)
 

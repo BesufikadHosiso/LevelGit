@@ -1,12 +1,14 @@
 import { Link } from 'react-router-dom'
-import { ArrowRight, GitCommitHorizontal, Route as RouteIcon } from 'lucide-react'
+import { ArrowRight, ExternalLink, GitCommitHorizontal, Route as RouteIcon } from 'lucide-react'
 import Card from '../ui/Card'
 import Pill from '../ui/Pill'
 import Button from '../ui/Button'
+import { getOfficialPathForRow } from '../../data/officialPaths'
 import { formatCommitTimestamp } from '../../lib/dates'
 
 const ResumeCard = ({ lastCommit, activePath, timeZone = 'UTC', onLogCommit }) => {
   const nextStep = activePath?.path_steps?.find((step) => !step.done)
+  const official = getOfficialPathForRow(activePath)
   const timestamp = lastCommit
     ? formatCommitTimestamp(lastCommit.committed_at, timeZone)
     : null
@@ -66,10 +68,29 @@ const ResumeCard = ({ lastCommit, activePath, timeZone = 'UTC', onLogCommit }) =
             <RouteIcon className="h-4 w-4 text-muted" aria-hidden="true" />
             <span className="min-w-0 truncate">{activePath.title}</span>
           </div>
+          {official && (
+            <p className="mt-1 text-xs text-muted">Official path · {official.sourceName}</p>
+          )}
           {nextStep ? (
-            <p className="mt-2 text-sm leading-relaxed text-muted">
-              Next step: <span className="font-medium text-ink">{nextStep.title}</span>
-            </p>
+            <>
+              <p className="mt-2 text-sm leading-relaxed text-muted">
+                Next step: <span className="font-medium text-ink">{nextStep.title}</span>
+              </p>
+              {nextStep.resource_url && (
+                <a
+                  href={nextStep.resource_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-2 inline-flex max-w-full items-start gap-1 break-words text-sm font-medium text-indigo underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                >
+                  <span className="min-w-0 break-all">
+                    {nextStep.resource_label || 'Open official resource'}
+                  </span>
+                  <ExternalLink className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span className="sr-only">(opens in a new tab)</span>
+                </a>
+              )}
+            </>
           ) : (
             <p className="mt-2 text-sm text-muted">All steps done — ready to complete this path.</p>
           )}

@@ -2,6 +2,7 @@ import {
   keepPreviousData,
   useInfiniteQuery,
   useMutation,
+  useQuery,
   useQueryClient,
 } from '@tanstack/react-query'
 import { supabase } from '../../lib/supabase'
@@ -182,7 +183,7 @@ export function useCreateCommit(userId, { invalidateSkillLevels = true } = {}) {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: async ({ row, selectedSkills }) => {
+    mutationFn: async ({ row, selectedSkills, focusSessionId = null }) => {
       const { data: created, error } = await supabase
         .from('commits')
         .insert({ ...row, user_id: userId })
@@ -201,6 +202,15 @@ export function useCreateCommit(userId, { invalidateSkillLevels = true } = {}) {
           await supabase.from('commits').delete().eq('id', created.id).eq('user_id', userId)
           throw skillError
         }
+      }
+
+      if (focusSessionId) {
+        const { error: linkError } = await supabase
+          .from('focus_sessions')
+          .update({ commit_id: created.id })
+          .eq('id', focusSessionId)
+          .eq('user_id', userId)
+        if (linkError) console.error('Could not link focus session to commit:', linkError)
       }
 
       return normalizeCommit({
@@ -230,10 +240,29 @@ export function useCreateCommit(userId, { invalidateSkillLevels = true } = {}) {
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: commitKeys.all(userId) })
+      queryClient.invalidateQueries({ queryKey: ['focus-sessions', userId] })
       if (invalidateSkillLevels) {
         queryClient.invalidateQueries({ queryKey: ['skill-levels', userId] })
       }
     },
+  })
+}
+
+export function useRecentCommits(userId, { limit = 50, enabled = true } = {}) {
+  return useQuery({
+    queryKey: ['commits', userId, 'recent', limit],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('commits')
+        .select('id, short_hash, title, committed_at')
+        .eq('user_id', userId)
+        .order('committed_at', { ascending: false })
+        .limit(limit)
+      if (error) throw error
+      return data ?? []
+    },
+    enabled: Boolean(userId) && enabled,
+    staleTime: 30 * 1000,
   })
 }
 

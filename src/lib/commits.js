@@ -76,7 +76,7 @@ export function emptyCommitValues(todayKey, prefill = {}) {
       prefill.duration_minutes !== undefined && prefill.duration_minutes !== null
         ? String(prefill.duration_minutes)
         : '',
-    energy: '',
+    energy: ['low', 'medium', 'high'].includes(prefill.energy) ? prefill.energy : '',
     committed_date: todayKey,
     skill_ids: [],
   }

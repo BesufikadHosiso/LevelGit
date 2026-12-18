@@ -1,5 +1,4 @@
 import { NavLink } from 'react-router-dom'
-import { Settings } from 'lucide-react'
 import { NAV_ITEMS } from './navItems'
 import { cn } from '../../lib/utils'
 
@@ -25,12 +24,6 @@ const MobileTabBar = () => {
               </li>
             )
           })}
-          <li className="min-w-[62px] flex-1">
-            <NavLink to="/settings" className={tabClassName}>
-              <Settings className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
-              <span>Settings</span>
-            </NavLink>
-          </li>
         </ul>
       </nav>
     </div>

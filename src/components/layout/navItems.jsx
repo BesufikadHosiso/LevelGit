@@ -3,6 +3,7 @@ import {
   GitCommitHorizontal,
   LayoutDashboard,
   Route,
+  Settings,
   Sparkles,
   Timer,
   Trophy,
@@ -16,6 +17,7 @@ const NAV_ITEMS = [
   { name: 'Skills', mobileLabel: 'Skills', path: '/skills', icon: Sparkles },
   { name: 'Stats', mobileLabel: 'Stats', path: '/stats', icon: BarChart3 },
   { name: 'Wrapped', mobileLabel: 'Wrapped', path: '/wrapped', icon: Trophy },
+  { name: 'Settings', mobileLabel: 'Settings', path: '/settings', icon: Settings },
 ]
 
 export { NAV_ITEMS }

@@ -22,6 +22,8 @@ import AuthCallback from './pages/AuthCallback'
 import Placeholder from './pages/Placeholder'
 import PublicProfile from './pages/PublicProfile'
 import Settings from './pages/Settings'
+import Today from './pages/Today'
+import Commits from './pages/Commits'
 
 const appRoutes = [
   {
@@ -93,10 +95,14 @@ function App() {
 
         <Route element={<RequireAuth />}>
           <Route element={<AppShell />}>
+            <Route path="/today" element={<Today />} />
+            <Route path="/commits" element={<Commits />} />
             <Route path="/settings" element={<Settings />} />
-            {appRoutes.map((route) => (
-              <Route key={route.path} path={route.path} element={<Placeholder {...route} />} />
-            ))}
+            {appRoutes
+              .filter((route) => !['/today', '/commits'].includes(route.path))
+              .map((route) => (
+                <Route key={route.path} path={route.path} element={<Placeholder {...route} />} />
+              ))}
           </Route>
         </Route>
 

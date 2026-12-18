@@ -315,6 +315,22 @@ create policy "commit_skills_delete_own"
 -- focus_sessions
 -- ---------------------------------------------------------------------------
 
+-- Legacy prototype cleanup: older builds had a different focus_sessions shape
+-- (quest_id/notes instead of commit_id/created_at). Drop that empty legacy table
+-- so the current definition applies on hosted projects too.
+do $$
+begin
+  if exists (
+    select 1 from information_schema.tables
+    where table_schema = 'public' and table_name = 'focus_sessions'
+  ) and not exists (
+    select 1 from information_schema.columns
+    where table_schema = 'public' and table_name = 'focus_sessions' and column_name = 'commit_id'
+  ) then
+    drop table public.focus_sessions cascade;
+  end if;
+end $$;
+
 create table if not exists public.focus_sessions (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references public.profiles (id) on delete cascade,

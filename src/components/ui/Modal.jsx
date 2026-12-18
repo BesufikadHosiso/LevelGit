@@ -22,10 +22,7 @@ const Modal = ({
 
     if (isOpen && !dialog.open) {
       dialog.showModal()
-      const originalOverflow = document.body.style.overflow
-      document.body.style.overflow = 'hidden'
       return () => {
-        document.body.style.overflow = originalOverflow
         if (dialog.open) dialog.close()
       }
     }
@@ -55,9 +52,9 @@ const Modal = ({
       aria-labelledby={typeof title === 'string' ? titleId : undefined}
       onCancel={handleCancel}
       onClick={handleBackdropClick}
-      className="m-auto w-[calc(100%-2rem)] max-w-md bg-transparent p-0 text-ink backdrop:bg-scrim backdrop:backdrop-blur-sm"
+      className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md bg-transparent p-0 text-ink backdrop:bg-scrim backdrop:backdrop-blur-sm"
     >
-      <div className="rounded-modal border border-border bg-surface p-6 text-ink shadow-popover">
+      <div className="max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain rounded-modal border border-border bg-surface p-6 text-ink shadow-popover">
         <div className="mb-4 flex items-start justify-between gap-3">
           <div className="flex min-w-0 items-center gap-2.5">
             {isWarning ? (
@@ -65,12 +62,12 @@ const Modal = ({
             ) : (
               <Info className="h-5 w-5 shrink-0 text-accent" aria-hidden="true" />
             )}
-            <h2
+            <h1
               id={typeof title === 'string' ? titleId : undefined}
               className="text-lg font-semibold tracking-tight text-ink"
             >
               {title}
-            </h2>
+            </h1>
           </div>
           <button
             type="button"

@@ -23,11 +23,11 @@ Work top to bottom. Each phase ends with something demoable and (after phase 1) 
 - Shared UI: rem/clamp typography, sentence-case labels, 44px controls and press states (`motion-safe:active:scale`), skip links, per-route titles, forced-colors focus, native `<dialog>` modal, reduced motion handled with opt-in `motion-safe` rather than a global kill switch.
 - Verified zero horizontal overflow at 320/360/390/768/1024/1440 on `/`, `/login`, `/u/demo`, `/u/nobody`, `/onboarding` in light and dark.
 
-## Phase 1 — Backend (Supabase) — code complete, schema + edge deploy pending
+## Phase 1 — Backend (Supabase) — schema + auth done; edge deploy pending
 
 - [x] Supabase project configured: `.env.local` has project URL + publishable key (`ovkwkyhffkxdpygqrrmb`).
-- [ ] Run updated `supabase/schema.sql` in SQL Editor (the project had legacy empty `profiles`/`skills` tables; the schema now drops/rebuilds them and adds `profiles.onboarded`).
-- [ ] Configure Auth redirect URLs: `http://localhost:5173/auth/callback` (+ production URL later). Email provider is on by default; GitHub OAuth optional.
+- [x] Run updated `supabase/schema.sql` on the hosted project (legacy `profiles`/`skills`/`focus_sessions` cleanup guards; applied 2026-12-18).
+- [x] Configure Auth redirect URLs: production site URL + callback, plus `http://localhost:5173/auth/callback`. Email provider is on by default; GitHub OAuth optional.
 - [ ] Generate TS types — deferred: codebase is JS/JSX; reintroduce when migrating to TS.
 - [x] `src/lib/supabase.js`, `AuthProvider`, `QueryClientProvider`, `RequireAuth`, `RequireOnboarding`, `RedirectIfAuthed`, `/auth/callback` route.
 - [x] Login page: email magic link + GitHub OAuth button (`/login`).
@@ -37,16 +37,18 @@ Work top to bottom. Each phase ends with something demoable and (after phase 1) 
 
 **Done when:** can sign up, onboard, refresh, and see persisted profile; sync-github populates activity rows for a test username.
 
-## Phase 2 — Core Loop (commit composer + timeline)
+## Phase 2 — Core Loop (commit composer + timeline) — ✅ DONE
 
-- [ ] Commit composer modal/page: title, insight, built, evidence URL/label, duration, energy, skill tag picker (create-new inline), backdate (≤ 30 days).
-- [ ] Zod schema + react-hook-form; optimistic insert via TanStack Query; commit stamp success state.
-- [ ] Timeline page `/commits`: commit rows, infinite/paginated load, filters (skill, date, search), edit/delete with confirm.
-- [ ] Dashboard `/today`: greeting, momentum bar, resume card, today's commits, quick-start timer, contribution heatmap (from GitHub rows + manual commit days).
-- [ ] Momentum/freeze util + tests (active day, freeze earn/consume, timezone).
-- [ ] Empty states with serif headlines.
+- [x] Commit composer modal: title, insight, built, evidence URL/label, duration, energy, skill tag picker (create-new inline), backdate (≤ 30 days).
+- [x] Zod schema + react-hook-form; optimistic insert/update/delete via TanStack Query; commit stamp success state.
+- [x] Timeline page `/commits`: commit rows, infinite load (20/page), filters (skill, date, search), edit/delete with confirm.
+- [x] Dashboard `/today`: greeting, momentum bar, resume card, today's commits, quick-start timer, contribution heatmap (from GitHub rows + manual commit days).
+- [x] Momentum/freeze util + tests (active day, freeze earn/consume, timezone) and XP/level util + tests.
+- [x] Empty states with calm display headlines.
 
 **Done when:** a new user can log a commit, see it in timeline and dashboard, edit/delete it, and revisit after reload.
+
+**Notes:** `src/lib/{dates,momentum,levels,commits}.js` hold the pure logic; queries live in `src/features/{commits,skills,dashboard}/queries.js`. `/today` and `/commits` verified in headless Chrome (light/dark, desktop + mobile) with zero horizontal overflow at 320/360/390/768/1024/1440. Composer tested end to end against hosted Supabase: validation, optimistic insert, `short_hash` stamp, skill tagging. `QuickTimer` passes `?minutes=N` to `/focus`; the full Focus flow is Phase 3.
 
 ## Phase 3 — Focus, Paths, Skills
 

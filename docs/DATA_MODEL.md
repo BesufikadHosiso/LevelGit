@@ -30,7 +30,7 @@ One row per auth user. `id` = `auth.users.id`.
 Created automatically by trigger `handle_new_user` on `auth.users` insert with a generated username (email prefix + 4-char suffix). User customizes in onboarding.
 
 ### `skills`
-Per-user tags. `name` unique per user (case-insensitive), `slug`, optional `color_key` from a fixed palette enum (`accent|indigo|moss|amber|ink`) for future use. XP/level derived from linked commits (see `xp = sum(15 + duration_minutes/5)` per commit, level thresholds 0/60/150/300/600/1000/...; can be computed in SQL view or client util).
+Per-user tags. `name` unique per user (case-insensitive), `slug`, optional `color_key` from a fixed palette enum (`accent|indigo|moss|amber|ink`) for future use. XP/level derived from linked commits via `src/lib/levels.js` (see Section 5).
 
 ### `commits`
 The atomic learning entry.
@@ -66,8 +66,8 @@ Join table `(commit_id, skill_id)` PK both. Cascades on delete.
 
 - **Active day**: a day with ≥ 1 commit or focus session (≥ 10 min) in the profile's timezone.
 - **Freeze credits**: 2 at start, +1 per 7 consecutive active days, max 3 stored.
-- **Missed day handling**: each fully missed day after an active day consumes 1 freeze; if freezes run out, momentum "breaks" but history and levels are untouched. No red UI; copy: "Momentum paused — your history is safe."
-- When `freezes_used` changes, store in `profiles`: add `freeze_credits int default 2`, `momentum_started_on date`, `last_active_on date` (optional denormalized for fast dashboard; still recomputable from commits/focus_sessions). Include these columns in schema.
+- **Missed day handling**: each fully missed day after an activity run starts consumes 1 freeze; if freezes run out, momentum pauses but history and levels are untouched. Today is never penalized while it is still in progress. No red UI; copy: "Momentum paused — your history is safe."
+- **Where it lives**: v1 computes momentum deterministically client-side (`src/lib/momentum.js`) from the last 365 days of commits, focus sessions (≥ 10 min), and `profiles.momentum_started_on`. The columns `freeze_credits` and `last_active_on` exist in `profiles` as optional denormalized caches for later, but are not written yet.
 
 ## 5. XP / Level Formula (v1)
 

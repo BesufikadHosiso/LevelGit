@@ -80,7 +80,7 @@ Self-host via Fontsource: Inter Tight, Geist Sans, Geist Mono.
 | Data | **Geist Mono** | 400 / 500 | Commit hashes, evidence URLs, numeric stats, durations, code. |
 
 Rules:
-- **Minimize typefaces.** Geist Sans carries the interface; serif is a deliberate brand voice, not applied to every heading.
+- **Minimize typefaces.** Geist Sans carries the interface; Inter Tight is a deliberate brand voice, not applied to every heading.
 - **Sentence case labels.** No all-caps micro-labels or monospace eyebrow tags in UI; form labels are 14px Geist Sans medium.
 - **Sizes in `rem`.** Fluid display/headline sizes use `clamp()` with min/max ≤ 2.5× ratio; inputs use 16px on mobile to avoid zoom. Mono data is never smaller than 12px.
 - **Readability:** body 16px+ with 1.5–1.6 line height, paragraphs capped near 65ch, `text-wrap: balance` on headings, `text-wrap: pretty` on body copy, heavy emphasis used sparingly.
@@ -88,7 +88,7 @@ Rules:
 
 | Token | Size / Line | Use |
 |---|---|---|
-| `text-display` | `clamp(2.5rem, 1.35rem + 5vw, 4.5rem)` / 1.04 | Hero and closing display serif headline |
+| `text-display` | `clamp(2.5rem, 1.35rem + 5vw, 4.5rem)` / 1.04 | Hero and closing Inter Tight display headline |
 | `text-headline` | `clamp(1.875rem, 1.45rem + 2vw, 2.75rem)` / 1.12 | Section headings (Geist Sans 600) |
 | `title` | 1.125–1.25rem / 1.3 | Card titles, modal titles (Geist Sans 600) |
 | `body` | 1rem / 1.5–1.6 | Reading copy, commit insights |
@@ -114,7 +114,7 @@ Rules:
 - **Empty states** — Geist Sans semibold title + one line of copy + single action; calm, never sad.
 - **Nav** — desktop left rail (240px) with active accent bar; mobile top bar + bottom tab bar with sentence-case labels; header 64px sticky, translucent paper, hairline border. Header links and icon buttons are at least 44px tall.
 - **Modal** — native `<dialog>` with `showModal()`, backdrop blur, close button 44px, equal-width actions.
-- **Wrapped card** — 1080×1350 (4:5) exportable poster; paper background, serif display title, mono stat numerals, top skills, mini heatmap, handle.
+- **Wrapped card** — 1080×1350 (4:5) exportable poster; paper background, Inter Tight display title, mono stat numerals, top skills, mini heatmap, handle.
 
 ## 6. Motion
 
@@ -136,7 +136,7 @@ Rules:
 
 ## 9. Do / Don't
 
-**Do:** warm paper surfaces, one accent action per view, bold sans hierarchy, serif for brand moments, hairlines, generous whitespace, sentence-case copy, real commit content, clear privacy language, calm feedback.
+**Do:** warm paper surfaces, one accent action per view, bold sans hierarchy, Inter Tight for brand moments, hairlines, generous whitespace, sentence-case copy, real commit content, clear privacy language, calm feedback.
 
 **Don't:** pure black on pure white, neon glows/gradients, glassmorphism, heavy shadows, all-caps micro-labels, repeated italic accent heading fragments, fake dashboard collages, graph-paper marketing backdrops, red missed-day states, more than the three chosen font families, hardcoded colors, `overflow-x: hidden` masking, global animation kill switches.
 

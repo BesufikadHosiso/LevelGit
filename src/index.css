@@ -318,6 +318,11 @@
   }
 }
 
+/* Trim internal leading on compact UI labels so chips hug their text. */
+.focus-energy-label {
+  text-box: trim-both cap alphabetic;
+}
+
 /* Determinate progress for focus and path completion (semantic tokens only). */
 progress.progress-track {
   appearance: none;

@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Bell, CircleCheck, Pause, Play, RotateCcw, Square, Timer } from 'lucide-react'
-import Badge from '../components/ui/Badge'
 import Button from '../components/ui/Button'
 import Card from '../components/ui/Card'
 import Modal from '../components/ui/Modal'
@@ -26,9 +25,19 @@ const ENERGY_CHOICES = [
   ...ENERGY_OPTIONS,
 ]
 const ENERGY_LABELS = {
-  low: 'low energy',
-  medium: 'medium energy',
-  high: 'high energy',
+  low: 'Low energy',
+  medium: 'Medium energy',
+  high: 'High energy',
+}
+const ENERGY_CHIP_STYLES = {
+  low: 'border-indigo/25 bg-indigo-soft text-indigo',
+  medium: 'border-amber/30 bg-amber-soft text-ink',
+  high: 'border-transparent bg-accent-soft text-ink',
+}
+const ENERGY_DOT_STYLES = {
+  low: 'bg-indigo',
+  medium: 'bg-amber',
+  high: 'bg-accent',
 }
 
 function getNotificationState() {
@@ -173,13 +182,6 @@ const Focus = () => {
 
       {timer ? (
         <Card className="flex flex-col items-center px-5 py-8 text-center sm:px-10 sm:py-10">
-          <div className="flex flex-wrap items-center justify-center gap-2">
-            <Badge color={timer.status === 'paused' ? 'amber' : 'moss'}>
-              {timer.status === 'paused' ? 'Paused' : 'Running in background'}
-            </Badge>
-            {timer.energy && <Badge color="indigo">{ENERGY_LABELS[timer.energy]}</Badge>}
-          </div>
-
           <div
             className="mt-5 font-mono text-display leading-none tracking-tight text-ink tabular-nums"
             aria-hidden="true"
@@ -191,10 +193,34 @@ const Focus = () => {
               ? `Paused. ${minutesLeft} ${minutesLeft === 1 ? 'minute' : 'minutes'} remaining.`
               : `${minutesLeft} ${minutesLeft === 1 ? 'minute' : 'minutes'} remaining.`}
           </p>
+
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+            {timer.status === 'paused' && (
+              <span className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-amber/30 bg-amber-soft px-3 py-1 text-xs font-medium text-ink">
+                <span className="h-1.5 w-1.5 rounded-full bg-amber" aria-hidden="true" />
+                <span className="focus-energy-label">Paused</span>
+              </span>
+            )}
+            {timer.energy && (
+              <span
+                className={`inline-flex min-h-8 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium ${ENERGY_CHIP_STYLES[timer.energy]}`}
+              >
+                <span
+                  className={`h-1.5 w-1.5 rounded-full ${ENERGY_DOT_STYLES[timer.energy]}`}
+                  aria-hidden="true"
+                />
+                <span className="focus-energy-label">{ENERGY_LABELS[timer.energy]}</span>
+              </span>
+            )}
+            <span className="inline-flex min-h-8 items-center rounded-full border border-border bg-surface-2 px-3 py-1 font-mono text-xs text-muted">
+              <span className="focus-energy-label">{timer.minutes} min session</span>
+            </span>
+          </div>
+
           <p className="mt-3 text-sm text-muted">
             {timer.status === 'paused'
               ? 'Resume when you are ready — paused time does not count.'
-              : `${timer.minutes} minute session · ${timer.energy ? ENERGY_LABELS[timer.energy] : 'no energy check-in'}`}
+              : 'Work on one clear thing. This timer keeps counting in other tabs.'}
           </p>
 
           <progress

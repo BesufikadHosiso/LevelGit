@@ -128,6 +128,41 @@ const Onboarding = () => {
     }
     setSubmitting(true)
     try {
+      // Upsert the profile before touching skills so the skills.user_id foreign
+      // key is valid even if an older auth user was created before the
+      // handle_new_user trigger existed. Keep onboarded=false until skills are
+      // saved so a partial failure leaves the user safely on onboarding.
+      const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
+      const { error: profileError } = await supabase.from('profiles').upsert(
+        {
+          id: user.id,
+          username: values.username,
+          display_name: values.display_name || null,
+          goal: values.goal || null,
+          is_public: values.is_public,
+          timezone,
+        },
+        { onConflict: 'id' },
+      )
+
+      if (profileError) {
+        if (profileError.code === '23505') {
+          setError('username', {
+            type: 'manual',
+            message: 'That username is already taken. Try another.',
+          })
+          return
+        }
+        if (profileError.code === '23514') {
+          setError('username', {
+            type: 'manual',
+            message: 'Username must be 3–24 lowercase letters, numbers, or underscores.',
+          })
+          return
+        }
+        throw profileError
+      }
+
       const { data: existing, error: existingError } = await supabase
         .from('skills')
         .select('name')
@@ -147,36 +182,11 @@ const Onboarding = () => {
         if (insertError) throw insertError
       }
 
-      const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
       const { error: updateError } = await supabase
         .from('profiles')
-        .update({
-          username: values.username,
-          display_name: values.display_name || null,
-          goal: values.goal || null,
-          is_public: values.is_public,
-          timezone,
-          onboarded: true,
-        })
+        .update({ onboarded: true })
         .eq('id', user.id)
-
-      if (updateError) {
-        if (updateError.code === '23505') {
-          setError('username', {
-            type: 'manual',
-            message: 'That username is already taken. Try another.',
-          })
-          return
-        }
-        if (updateError.code === '23514') {
-          setError('username', {
-            type: 'manual',
-            message: 'Username must be 3–24 lowercase letters, numbers, or underscores.',
-          })
-          return
-        }
-        throw updateError
-      }
+      if (updateError) throw updateError
 
       await refreshProfile()
       navigate('/today', { replace: true })

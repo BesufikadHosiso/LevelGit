@@ -135,6 +135,27 @@ create trigger on_auth_user_created
   after insert on auth.users
   for each row execute function public.handle_new_user();
 
+-- Backfill profiles for auth users created before the trigger existed.
+insert into public.profiles (id, username, display_name)
+select
+  u.id,
+  b.base || '_' || substr(md5(u.id::text), 1, 6),
+  coalesce(
+    nullif(u.raw_user_meta_data ->> 'full_name', ''),
+    nullif(u.raw_user_meta_data ->> 'name', ''),
+    b.base
+  )
+from auth.users u
+cross join lateral (
+  select case
+    when char_length(regexp_replace(lower(split_part(coalesce(u.email, 'dev'), '@', 1)), '[^a-zA-Z0-9_]', '', 'g')) < 3
+      then 'dev'
+    else left(regexp_replace(lower(split_part(coalesce(u.email, 'dev'), '@', 1)), '[^a-zA-Z0-9_]', '', 'g'), 16)
+  end as base
+) b
+where not exists (select 1 from public.profiles p where p.id = u.id)
+on conflict do nothing;
+
 -- ---------------------------------------------------------------------------
 -- skills
 -- ---------------------------------------------------------------------------

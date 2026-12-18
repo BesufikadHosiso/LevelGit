@@ -1,11 +1,11 @@
 # Design System — "Editorial Commit" (Apple HIG-informed)
 
-Warm paper & ink journal with calm, Apple-like clarity. Light theme is the default; dark theme is a first-class alternate. Reference quality bar: Apple Human Interface Guidelines (Purpose, Agency, Responsibility, Familiarity, Flexibility, Simplicity, Craft, Delight), Linear/Geist discipline, GitHub Git motifs, and Modern Web Guidance.
+Warm paper & ink journal with calm, Apple-like clarity. System color scheme is the default; Light and Dark are first-class equivalents selectable in Settings. Reference quality bar: Apple Human Interface Guidelines (Purpose, Agency, Responsibility, Familiarity, Flexibility, Simplicity, Craft, Delight), Linear/Geist discipline, GitHub Git motifs, and Modern Web Guidance.
 
 ## 1. Design Principles
 
 1. **Purpose and simplicity.** Every element earns its place. One clear primary action per view; remove decoration that does not explain the product. No fake dashboards, no graph-paper backdrops on marketing pages, no repeated uppercase eyebrows.
-2. **Clarity and hierarchy.** Order content by importance. Section headings are bold Geist Sans; Instrument Serif is reserved for the brand wordmark and hero/closing display moments (upright, never scattered as colored italics through every heading). Geist Mono is for data only — hashes, URLs, stats, code.
+2. **Clarity and hierarchy.** Order content by importance. Section headings are bold Geist Sans; Inter Tight is reserved for the brand wordmark and hero/closing display moments (semibold, tightly tracked, never scattered as colored italics through every heading). Geist Mono is for data only — hashes, URLs, stats, code.
 3. **Familiarity and consistency.** Use standard patterns: sticky translucent header, centered marketing sections, side-rail app navigation, consistent cards/buttons/inputs, sentence-case labels. Once a behavior or appearance is established, reuse it everywhere.
 4. **Agency and responsibility.** Private by default, public only when the person chooses. Clear feedback, easy recovery from mistakes, no guilt mechanics. Be transparent about what is stored and who can see it.
 5. **Flexibility and accessibility.** WCAG AA contrast in light and dark themes, 44px touch targets on coarse pointers, keyboard reachable controls, visible focus, skip links, forced-colors support, reduced-motion respect, and zero horizontal overflow from 320px up.
@@ -71,11 +71,11 @@ Define once as CSS custom properties in `src/index.css` (Tailwind v4 `@theme`), 
 
 ## 3. Typography
 
-Self-host via Fontsource: Instrument Serif, Geist Sans, Geist Mono.
+Self-host via Fontsource: Inter Tight, Geist Sans, Geist Mono.
 
 | Role | Font | Weight | Notes |
 |---|---|---|---|
-| Brand + display moments | **Instrument Serif** | 400 | Wordmark, hero headline, closing CTA headline. Upright; keep emphasis rare. |
+| Brand + display moments | **Inter Tight** | 600 | Wordmark, hero headline, closing CTA headline. Tight tracking; keep emphasis rare. |
 | Section headings / UI | **Geist Sans** | 500 / 600 | All section titles, card titles, buttons, body, form labels. Tight tracking on headings. |
 | Data | **Geist Mono** | 400 / 500 | Commit hashes, evidence URLs, numeric stats, durations, code. |
 

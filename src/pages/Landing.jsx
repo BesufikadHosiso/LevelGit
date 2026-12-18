@@ -9,7 +9,6 @@ import {
   Timer,
 } from 'lucide-react'
 import Brand from '../components/layout/Brand'
-import ThemeToggle from '../components/ui/ThemeToggle'
 import Pill from '../components/ui/Pill'
 import SkipLink from '../components/ui/SkipLink'
 import HeatGrid from '../components/ui/HeatGrid'
@@ -71,7 +70,6 @@ const Landing = () => {
             ))}
           </nav>
           <div className="flex shrink-0 items-center gap-1 sm:gap-2">
-            <ThemeToggle />
             <Link
               to="/login"
               data-touch-target
@@ -87,7 +85,7 @@ const Landing = () => {
         <section className="border-b border-border">
           <div className="container-page pt-16 pb-14 sm:pt-20 sm:pb-16 lg:pt-24 lg:pb-20">
             <div className="mx-auto max-w-3xl text-center">
-              <h1 className="font-display text-display text-ink">Version control your growth.</h1>
+              <h1 className="font-display text-display font-semibold text-ink">Version control your growth.</h1>
               <p className="mx-auto mt-5 max-w-xl text-lg leading-relaxed text-muted sm:text-xl">
                 LevelGit is a learning journal that works like a codebase. Turn what you learn into
                 commits with real evidence, and watch your skills level up.
@@ -339,7 +337,7 @@ const Landing = () => {
 
         <section className="border-b border-border">
           <div className="container-page py-16 text-center sm:py-20 lg:py-24">
-            <h2 className="mx-auto max-w-2xl font-display text-headline text-ink">
+            <h2 className="mx-auto max-w-2xl font-display text-headline font-semibold text-ink">
               Start with one commit.
             </h2>
             <p className="mx-auto mt-4 max-w-lg text-base leading-relaxed text-muted sm:text-lg">

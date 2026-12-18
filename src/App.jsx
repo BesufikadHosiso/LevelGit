@@ -4,7 +4,6 @@ import {
   GitCommitHorizontal,
   LayoutDashboard,
   Route as RouteIcon,
-  Settings,
   Sparkles,
   Timer,
   Trophy,
@@ -22,6 +21,7 @@ import Onboarding from './pages/Onboarding'
 import AuthCallback from './pages/AuthCallback'
 import Placeholder from './pages/Placeholder'
 import PublicProfile from './pages/PublicProfile'
+import Settings from './pages/Settings'
 
 const appRoutes = [
   {
@@ -73,13 +73,6 @@ const appRoutes = [
     description: 'Your week in commits, compiled into a shareable poster.',
     icon: Trophy,
   },
-  {
-    path: '/settings',
-    eyebrow: 'Account',
-    title: 'Settings',
-    description: 'Profile, visibility, GitHub sync, and appearance.',
-    icon: Settings,
-  },
 ]
 
 function App() {
@@ -100,6 +93,7 @@ function App() {
 
         <Route element={<RequireAuth />}>
           <Route element={<AppShell />}>
+            <Route path="/settings" element={<Settings />} />
             {appRoutes.map((route) => (
               <Route key={route.path} path={route.path} element={<Placeholder {...route} />} />
             ))}

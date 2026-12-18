@@ -13,9 +13,9 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fontsource-variable/inter-tight": "^5.3.1",
     "@fontsource/geist-mono": "^5.3.1",
     "@fontsource/geist-sans": "^5.3.1",
-    "@fontsource/instrument-serif": "^5.3.1",
     "@hookform/resolvers": "^7.0.22",
     "@supabase/supabase-js": "^2.120.1",
     "@tailwindcss/vite": "^4.3.0",

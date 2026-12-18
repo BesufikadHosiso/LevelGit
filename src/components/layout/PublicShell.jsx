@@ -1,6 +1,5 @@
 import { Link, useLocation } from 'react-router-dom'
 import Brand from './Brand'
-import ThemeToggle from '../ui/ThemeToggle'
 import SkipLink from '../ui/SkipLink'
 
 const PublicShell = ({ children }) => {
@@ -14,7 +13,6 @@ const PublicShell = ({ children }) => {
         <div className="container-page flex h-16 items-center justify-between gap-3">
           <Brand />
           <div className="flex shrink-0 items-center gap-1 sm:gap-2">
-            <ThemeToggle />
             {showSignIn && (
               <Link
                 to="/login"

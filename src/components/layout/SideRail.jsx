@@ -2,7 +2,6 @@ import { NavLink } from 'react-router-dom'
 import { LogOut, Settings } from 'lucide-react'
 import { NAV_ITEMS } from './navItems'
 import Brand from './Brand'
-import ThemeToggle from '../ui/ThemeToggle'
 import { cn } from '../../lib/utils'
 import { useAuth } from '../../app/useAuth'
 
@@ -105,13 +104,6 @@ const SideRail = () => {
           )}
         </NavLink>
 
-        <div className="flex items-center justify-between gap-2 px-1">
-          <div className="min-w-0">
-            <p className="text-sm font-medium text-ink">Appearance</p>
-            <p className="mt-0.5 text-xs text-muted">Paper &amp; ink</p>
-          </div>
-          <ThemeToggle />
-        </div>
       </div>
     </aside>
   )

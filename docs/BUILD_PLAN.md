@@ -4,10 +4,10 @@ Work top to bottom. Each phase ends with something demoable and (after phase 1) 
 
 ## Phase 0 — Foundation (design tokens + shell) — ✅ DONE
 
-- [x] Install deps: `@supabase/supabase-js @tanstack/react-query react-hook-form zod date-fns sonner html-to-image @fontsource/instrument-serif @fontsource/geist-sans @fontsource/geist-mono`
+- [x] Install deps: `@supabase/supabase-js @tanstack/react-query react-hook-form zod date-fns sonner html-to-image @fontsource-variable/inter-tight @fontsource/geist-sans @fontsource/geist-mono`
 - [x] Add Fontsource imports in `src/main.jsx`; remove Syne/DM Sans/JetBrains/Google Fonts links from `index.html`.
 - [x] Replace `src/index.css` with semantic tokens from `docs/DESIGN_SYSTEM.md` (light + dark via `[data-theme="dark"]`), Tailwind v4 `@theme` mapping, base styles, focus ring, reduced-motion rules, graph-paper utility.
-- [x] Add `ThemeProvider` (light default, toggle, persist in localStorage, `data-theme` on `<html>`) + `public/theme-init.js` to avoid flash.
+- [x] Add `ThemeProvider` (System/Light/Dark preference, localStorage override, `data-theme` on `<html>`) + `public/theme-init.js` to avoid flash.
 - [x] Rebuild `ui/` primitives: Button, Input, Textarea, Card, Badge, Pill, Modal, EmptyState, Skeleton, Spinner — tokens only.
 - [x] New `AppShell` (desktop side rail + mobile top bar/tab bar) replacing v1 Layout/SideBar/MobileHeader.
 - [x] Delete/replace v1 neon scrollbar and hardcoded color classes (new shell + primitives; legacy v1 pages remain unused until their phase).

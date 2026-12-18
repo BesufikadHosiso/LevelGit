@@ -107,9 +107,9 @@
   --color-heat-3: var(--heat-3);
   --color-heat-4: var(--heat-4);
 
-  --font-display: "Instrument Serif", ui-serif, Georgia, serif;
-  --font-sans: "Geist Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-display: "Inter Tight Variable", "Inter Tight", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: "Geist Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, ui-monospace, monospace;
 
   --radius-input: 10px;
   --radius-card: 16px;
@@ -181,6 +181,7 @@
     background-color: var(--bg);
     color: var(--ink);
     font-family: var(--font-sans);
+    font-size-adjust: from-font;
     line-height: 1.5;
     text-align: start;
     overflow-wrap: break-word;
@@ -325,14 +326,14 @@
 
 @utility text-display {
   font-size: clamp(2.5rem, 1.35rem + 5vw, 4.5rem);
-  line-height: 1.04;
-  letter-spacing: -0.02em;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
 }
 
 @utility text-headline {
   font-size: clamp(1.875rem, 1.45rem + 2vw, 2.75rem);
-  line-height: 1.12;
-  letter-spacing: -0.025em;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
 }
 
 @utility safe-bottom {

@@ -18,7 +18,7 @@
 | Toasts | **sonner** | themed with tokens |
 | Motion | **motion** (framer-motion successor) or CSS | CSS preferred; `AnimatedEntrance` can be rewritten with CSS |
 | Export image | **html-to-image** | Wrapped PNG download + OG preview |
-| Fonts | **Fontsource** npm packages | `@fontsource/instrument-serif`, `@fontsource/geist-sans`, `@fontsource/geist-mono` (self-hosted, no Google Fonts request) |
+| Fonts | **Fontsource** npm packages | `@fontsource-variable/inter-tight`, `@fontsource/geist-sans`, `@fontsource/geist-mono` (self-hosted, no Google Fonts request) |
 | Testing | Vitest + Testing Library + Playwright | unit for utils/reducers, e2e for commit flow + public profile |
 | Lint | ESLint 10 flat config | keep existing config |
 | Deploy | **Vercel** | SPA rewrite in `vercel.json`; env vars for Supabase |

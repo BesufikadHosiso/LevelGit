@@ -12,8 +12,8 @@ Read these before changing code or design:
 Rules:
 
 - Use semantic CSS tokens from `docs/DESIGN_SYSTEM.md` only. No hardcoded hex values, no reintroducing v1 dark-neon mint tokens (`.bg-night`, `.text-streak`, etc.).
-- Fonts: Instrument Serif (display), Geist Sans (body/UI), Geist Mono (data/hashes/labels). No other families.
-- Light theme is default; dark theme via `[data-theme="dark"]`; both must work for every component.
+- Fonts: Inter Tight (brand/display), Geist Sans (body/UI), Geist Mono (data/hashes/labels). No other families.
+- System color scheme is the default; users can override System / Light / Dark in Settings. Resolved theme uses `[data-theme="dark"]`; both themes must work for every component.
 - Server data goes through Supabase + TanStack Query; durable user content lives in Postgres, not localStorage (localStorage only for theme, timer/draft prefs, referral).
 - Every new table needs RLS policies and matching update to `docs/DATA_MODEL.md` + `supabase/schema.sql`. Public reads require `profiles.is_public = true`.
 - Never expose secrets with `VITE_` prefix. Service-role work goes in Supabase Edge Functions.

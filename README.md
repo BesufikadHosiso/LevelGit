@@ -33,7 +33,7 @@ This repository is mid-rebuild ("Editorial Commit" v2):
 | Backend | Supabase (Auth, Postgres + RLS, Edge Functions, Storage) |
 | Data fetching | TanStack Query |
 | Forms | react-hook-form + zod |
-| Fonts | Instrument Serif, Geist Sans, Geist Mono (self-hosted via Fontsource) |
+| Fonts | Inter Tight, Geist Sans, Geist Mono (self-hosted via Fontsource) |
 | Deploy | Vercel |
 
 ## Project Docs

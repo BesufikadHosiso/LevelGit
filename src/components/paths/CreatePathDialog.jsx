@@ -12,7 +12,7 @@ const CreatePathDialog = ({ isOpen, onClose, onCreate, busy }) => {
     setTitle('')
     setDescription('')
     setFormError('')
-    close()
+    onClose()
   }
 
   return (

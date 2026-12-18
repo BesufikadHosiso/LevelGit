@@ -56,8 +56,8 @@ Work top to bottom. Each phase ends with something demoable and (after phase 1) 
 - [x] Timer state survives tab backgrounding (timestamp draft in `localStorage`, reconciled on render/visibility/focus/pageshow; natural and early finishes both save real elapsed time).
 - [x] Paths page: create custom path, add/check/delete steps, link a commit to a step; dashboard resume card shows next step.
 - [x] Official paths: 36 read-only templates across 12 technologies, each with beginner/intermediate/advanced steps linking only to first-party docs, guides, or specs. Users can preview, join, leave, and rejoin without losing step progress or commit links.
-- [ ] Skills page: skill cards with level/XP/progress, commit count, recent commits; skill create/rename/delete (merge duplicates? defer).
-- [ ] Stats page: totals, focus minutes chart, top skills (SVG/Recharts), momentum calendar.
+- [x] Skills page: skill cards with level/XP/progress, commit count, recent commits; skill create/rename/delete (merge duplicates? defer).
+- [x] Stats page: totals, focus minutes chart, top skills, momentum strip and contribution calendar. Charts use text-first sorted bars rather than pie charts.
 - [x] Persist timer draft/prefs locally (theme, timer minutes, energy check-in stay in local storage; durable content stays in Postgres).
 
 **Done when:** focus -> commit flow works end to end; path step completion shows on dashboard; skill levels update after commit.

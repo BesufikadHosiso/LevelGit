@@ -26,6 +26,8 @@ import Today from './pages/Today'
 import Commits from './pages/Commits'
 import Focus from './pages/Focus'
 import Paths from './pages/Paths'
+import Skills from './pages/Skills'
+import Stats from './pages/Stats'
 
 const appRoutes = [
   {
@@ -101,9 +103,16 @@ function App() {
             <Route path="/commits" element={<Commits />} />
             <Route path="/focus" element={<Focus />} />
             <Route path="/paths" element={<Paths />} />
+            <Route path="/skills" element={<Skills />} />
+            <Route path="/stats" element={<Stats />} />
             <Route path="/settings" element={<Settings />} />
             {appRoutes
-              .filter((route) => !['/today', '/commits', '/focus', '/paths'].includes(route.path))
+              .filter(
+                (route) =>
+                  !['/today', '/commits', '/focus', '/paths', '/skills', '/stats'].includes(
+                    route.path,
+                  ),
+              )
               .map((route) => (
                 <Route key={route.path} path={route.path} element={<Placeholder {...route} />} />
               ))}

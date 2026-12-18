@@ -347,6 +347,15 @@ progress.progress-track::-moz-progress-bar {
   border-radius: 9999px;
 }
 
+/* Skill progress uses indigo; other determinate progress stays accent. */
+progress.progress-track--indigo::-webkit-progress-value {
+  background: var(--indigo);
+}
+
+progress.progress-track--indigo::-moz-progress-bar {
+  background: var(--indigo);
+}
+
 @utility container-page {
   width: 100%;
   max-width: 1200px;

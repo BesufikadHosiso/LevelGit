@@ -1,25 +1,16 @@
-import { useMemo, useRef, useState } from 'react'
-import { Compass, Route as RouteIcon } from 'lucide-react'
+import { useMemo, useState } from 'react'
+import { Compass, Plus, Route as RouteIcon } from 'lucide-react'
 import Badge from '../components/ui/Badge'
 import Button from '../components/ui/Button'
-import Card from '../components/ui/Card'
 import EmptyState from '../components/ui/EmptyState'
-import Input from '../components/ui/Input'
 import Modal from '../components/ui/Modal'
-import Select from '../components/ui/Select'
 import Skeleton from '../components/ui/Skeleton'
+import CreatePathDialog from '../components/paths/CreatePathDialog'
+import ExplorePathsDialog from '../components/paths/ExplorePathsDialog'
 import MyPathCard from '../components/paths/MyPathCard'
-import OfficialPathCard from '../components/paths/OfficialPathCard'
 import { useAuth } from '../app/useAuth'
 import { usePageTitle } from '../lib/usePageTitle'
-import {
-  filterOfficialPaths,
-  getOfficialPathForRow,
-  OFFICIAL_LANGUAGES,
-  OFFICIAL_PATHS,
-  OFFICIAL_TRACK_COUNT,
-  PATH_LEVELS,
-} from '../data/officialPaths'
+import { getOfficialPathForRow } from '../data/officialPaths'
 import { useRecentCommits } from '../features/commits/queries'
 import {
   useAddStep,
@@ -34,20 +25,29 @@ import {
   useUpdatePath,
 } from '../features/paths/queries'
 
-const LEVEL_OPTIONS = [
-  { value: '', label: 'All levels' },
-  ...PATH_LEVELS.map((level) => ({ value: level.value, label: level.label })),
-]
-const LANGUAGE_OPTIONS = [
-  { value: '', label: 'All languages' },
-  ...OFFICIAL_LANGUAGES.map((language) => ({ value: language, label: language })),
-]
+const PathActions = ({ onExplore, onCreate, stacked = false }) => (
+  <div
+    className={
+      stacked
+        ? 'flex flex-col gap-2'
+        : 'flex flex-wrap items-center gap-2'
+    }
+  >
+    <Button variant="secondary" onClick={onExplore}>
+      <Compass className="h-4 w-4" aria-hidden="true" />
+      Explore paths
+    </Button>
+    <Button onClick={onCreate}>
+      <Plus className="h-4 w-4" aria-hidden="true" />
+      Create path
+    </Button>
+  </div>
+)
 
 const Paths = () => {
   usePageTitle('Paths · LevelGit')
   const { user } = useAuth()
   const userId = user?.id
-  const catalogRef = useRef(null)
 
   const pathsQuery = usePaths(userId)
   const commitsQuery = useRecentCommits(userId, { limit: 50 })
@@ -61,11 +61,8 @@ const Paths = () => {
   const deleteStep = useDeleteStep(userId)
   const reorder = useReorderSteps(userId)
 
-  const [query, setQuery] = useState('')
-  const [language, setLanguage] = useState('')
-  const [level, setLevel] = useState('')
-  const [customTitle, setCustomTitle] = useState('')
-  const [customDescription, setCustomDescription] = useState('')
+  const [exploreOpen, setExploreOpen] = useState(false)
+  const [createOpen, setCreateOpen] = useState(false)
   const [notice, setNotice] = useState('')
   const [error, setError] = useState('')
   const [joiningId, setJoiningId] = useState('')
@@ -75,6 +72,7 @@ const Paths = () => {
   const commits = useMemo(() => commitsQuery.data ?? [], [commitsQuery.data])
   const activePaths = paths.filter((path) => path.status !== 'archived')
   const leftPaths = paths.filter((path) => path.status === 'archived')
+  const hasPaths = paths.length > 0
 
   const joinedRows = useMemo(() => {
     const rows = new Map()
@@ -83,11 +81,6 @@ const Paths = () => {
     }
     return rows
   }, [paths])
-
-  const catalog = useMemo(
-    () => filterOfficialPaths({ query, level, language }),
-    [query, level, language],
-  )
 
   const busy = [
     join,
@@ -101,42 +94,59 @@ const Paths = () => {
     reorder,
   ].some((mutation) => mutation.isPending)
 
-  const run = async (mutation, variables, message) => {
+  const perform = async (mutation, variables, message, { announceError = true } = {}) => {
     setError('')
     try {
       await mutation.mutateAsync(variables)
-      setNotice(message)
-      return true
+      if (message) setNotice(message)
+      return { ok: true, error: '' }
     } catch (mutationError) {
-      setError(mutationError?.message || 'That change could not be saved. Try again.')
-      return false
+      const text = mutationError?.message || 'That change could not be saved. Try again.'
+      if (announceError) setError(text)
+      return { ok: false, error: text }
     }
   }
 
-  const clearFilters = () => {
-    setQuery('')
-    setLanguage('')
-    setLevel('')
+  const run = async (mutation, variables, message) =>
+    (await perform(mutation, variables, message)).ok
+
+  const openExplore = () => {
+    setError('')
+    setExploreOpen(true)
   }
 
-  const scrollToCatalog = () => {
-    catalogRef.current?.scrollIntoView({ block: 'start' })
+  const openCreate = () => {
+    setError('')
+    setCreateOpen(true)
   }
 
   const handleJoin = async (officialPath) => {
     setJoiningId(officialPath.templateId)
-    await run(
+    const result = await perform(
       join,
       officialPath,
       `${officialPath.language} · ${officialPath.levelLabel} added to your paths.`,
+      { announceError: false },
     )
     setJoiningId('')
+    return result
   }
 
-  const handleOpen = (path) => {
-    const row = joinedRows.get(`${path.trackId}-${path.level}`)
+  const handleCreate = ({ title, description }) =>
+    perform(
+      createCustom,
+      { title, description },
+      'Path created.',
+      { announceError: false },
+    )
+
+  const handleOpen = (officialPath) => {
+    const row = joinedRows.get(`${officialPath.trackId}-${officialPath.level}`)
+    setExploreOpen(false)
     if (!row) return
-    document.getElementById(`path-${row.id}`)?.scrollIntoView({ block: 'start' })
+    requestAnimationFrame(() => {
+      document.getElementById(`path-${row.id}`)?.scrollIntoView({ block: 'start' })
+    })
   }
 
   const handleRejoin = (path) => {
@@ -180,13 +190,15 @@ const Paths = () => {
   }
 
   return (
-    <div className="space-y-10">
-      <header className="max-w-2xl">
-        <h1 className="text-headline font-semibold text-ink">Paths</h1>
-        <p className="mt-3 text-base leading-relaxed text-muted">
-          Follow a reading path assembled from the language&apos;s own documentation. Use one,
-          leave it, or come back — your steps and commit links stay yours.
-        </p>
+    <div className="space-y-8">
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div className="max-w-2xl">
+          <h1 className="text-headline font-semibold text-ink">Paths</h1>
+          <p className="mt-3 text-base leading-relaxed text-muted">
+            Your paths stay front and center. Explore paths or create a path in a focused dialog.
+          </p>
+        </div>
+        {hasPaths && <PathActions onExplore={openExplore} onCreate={openCreate} />}
       </header>
 
       {notice && (
@@ -215,150 +227,61 @@ const Paths = () => {
           </div>
         ) : activePaths.length > 0 ? (
           <div className="space-y-5">
-            {activePaths.map((path) => (
-              <MyPathCard key={path.id} path={path} {...pathProps} />
+            {activePaths.map((path, index) => (
+              <MyPathCard
+                key={path.id}
+                path={path}
+                defaultOpen={index === 0}
+                {...pathProps}
+              />
             ))}
           </div>
         ) : (
           <EmptyState
             icon={RouteIcon}
-            title="No paths yet"
-            description="Pick a beginner, intermediate, or advanced path built from official docs — or make your own."
-            action={<Button onClick={scrollToCatalog}>Explore official paths</Button>}
-          />
-        )}
-      </section>
-
-      <Card className="p-5 sm:p-6">
-        <h2 className="text-lg font-semibold text-ink">Make your own path</h2>
-        <p className="mt-1 text-sm text-muted">A blank path you can shape however you like.</p>
-        <form
-          className="mt-5 flex flex-col gap-3"
-          onSubmit={async (event) => {
-            event.preventDefault()
-            const ok = await run(
-              createCustom,
-              { title: customTitle, description: customDescription },
-              'Custom path created.',
-            )
-            if (ok) {
-              setCustomTitle('')
-              setCustomDescription('')
-            }
-          }}
-        >
-          <Input
-            label="Path title"
-            value={customTitle}
-            onChange={(event) => setCustomTitle(event.target.value)}
-            placeholder="e.g. Ship my first API"
-            maxLength={120}
-          />
-          <Input
-            label="Description"
-            textarea
-            rows={2}
-            value={customDescription}
-            onChange={(event) => setCustomDescription(event.target.value)}
-            placeholder="What does finishing this path mean?"
-            maxLength={1000}
-          />
-          <Button type="submit" variant="secondary" disabled={busy || !customTitle.trim()}>
-            Create custom path
-          </Button>
-        </form>
-      </Card>
-
-      <section ref={catalogRef} aria-labelledby="catalog-heading" className="scroll-mt-24 space-y-5">
-        <div>
-          <h2 id="catalog-heading" className="text-xl font-semibold tracking-tight text-ink">
-            Explore official paths
-          </h2>
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
-            {OFFICIAL_PATHS.length} paths across {OFFICIAL_TRACK_COUNT} technologies. Every step
-            links to first-party docs from projects like MDN, Python, Rust, Go, React, and Microsoft.
-            Nothing is added to your journal until you choose a path.
-          </p>
-        </div>
-
-        <search>
-          <form
-            className="grid gap-3 sm:grid-cols-3"
-            onSubmit={(event) => event.preventDefault()}
-          >
-            <Input
-              label="Search paths"
-              type="search"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Try python, hooks, or ownership"
-            />
-            <Select
-              label="Language"
-              value={language}
-              onChange={(event) => setLanguage(event.target.value)}
-              options={LANGUAGE_OPTIONS}
-            />
-            <Select
-              label="Level"
-              value={level}
-              onChange={(event) => setLevel(event.target.value)}
-              options={LEVEL_OPTIONS}
-            />
-          </form>
-        </search>
-
-        <p className="text-sm text-muted" role="status">
-          {catalog.length} {catalog.length === 1 ? 'path' : 'paths'} available
-        </p>
-
-        {catalog.length > 0 ? (
-          <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-            {catalog.map((path) => {
-              const joined = joinedRows.get(path.templateId)
-              return (
-                <OfficialPathCard
-                  key={path.templateId}
-                  path={path}
-                  joinedStatus={joined?.status}
-                  joining={joiningId === path.templateId}
-                  onJoin={() => handleJoin(path)}
-                  onOpen={() => handleOpen(path)}
-                />
-              )
-            })}
-          </div>
-        ) : (
-          <EmptyState
-            icon={Compass}
-            title="No official path matches that"
-            description="Try a language name, a keyword, or clear the filters. The catalog only contains first-party documentation."
+            title={hasPaths ? 'No active paths' : 'No paths yet'}
+            description="Find an official path or make your own. You can leave and return whenever you like."
             action={
-              <Button variant="secondary" onClick={clearFilters}>
-                Clear filters
-              </Button>
+              <PathActions onExplore={openExplore} onCreate={openCreate} stacked />
             }
           />
         )}
+
+        {leftPaths.length > 0 && (
+          <details className="rounded-card border border-border bg-surface/60 px-5 py-4">
+            <summary className="cursor-pointer text-sm font-medium text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+              Left paths ({leftPaths.length})
+            </summary>
+            <div className="mt-5 space-y-5">
+              {leftPaths.map((path) => (
+                <MyPathCard key={path.id} path={path} {...pathProps} />
+              ))}
+            </div>
+          </details>
+        )}
       </section>
 
-      {leftPaths.length > 0 && (
-        <section aria-labelledby="left-paths-heading" className="space-y-5">
-          <h2 id="left-paths-heading" className="text-xl font-semibold tracking-tight text-ink">
-            Paths you left
-          </h2>
-          <p className="text-sm text-muted">Progress is kept here — rejoin whenever it fits.</p>
-          {leftPaths.map((path) => (
-            <MyPathCard key={path.id} path={path} {...pathProps} />
-          ))}
-        </section>
-      )}
+      <ExplorePathsDialog
+        isOpen={exploreOpen}
+        onClose={() => setExploreOpen(false)}
+        joinedRows={joinedRows}
+        joiningId={joiningId}
+        onJoin={handleJoin}
+        onOpen={handleOpen}
+      />
+
+      <CreatePathDialog
+        isOpen={createOpen}
+        onClose={() => setCreateOpen(false)}
+        onCreate={handleCreate}
+        busy={createCustom.isPending}
+      />
 
       <Modal
         isOpen={Boolean(confirm)}
         onClose={() => setConfirm(null)}
         variant="warning"
-        title={confirm?.type === 'delete' ? 'Delete this path?' : 'Leave this path?'}
+        title={confirm?.type === 'delete' ? 'Delete path?' : 'Leave path?'}
         confirmText={confirm?.type === 'delete' ? 'Delete path' : 'Leave path'}
         onConfirm={handleConfirm}
       >

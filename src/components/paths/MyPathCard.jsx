@@ -15,6 +15,7 @@ const STATUS_STYLES = {
 
 const MyPathCard = ({
   path,
+  defaultOpen = false,
   commits,
   busy,
   onToggleStep,
@@ -103,17 +104,17 @@ const MyPathCard = ({
       <div className="mt-5 flex flex-wrap gap-2">
         {path.status === 'active' && (
           <Button variant="ghost" size="sm" disabled={busy} onClick={() => onLeave(path)}>
-            Leave this path
+            Leave path
           </Button>
         )}
         {isArchived && (
           <Button variant="secondary" size="sm" disabled={busy} onClick={() => onRejoin(path)}>
-            Rejoin this path
+            Rejoin path
           </Button>
         )}
         {path.status === 'completed' && (
           <Button variant="secondary" size="sm" disabled={busy} onClick={() => onRejoin(path)}>
-            Reopen this path
+            Reopen path
           </Button>
         )}
         <Button variant="ghost" size="sm" disabled={busy} onClick={() => onDelete(path)}>
@@ -122,7 +123,7 @@ const MyPathCard = ({
         </Button>
       </div>
 
-      <details className="mt-5 border-t border-border pt-4" defaultOpen={path.status === 'active'}>
+      <details className="mt-5 border-t border-border pt-4" defaultOpen={defaultOpen}>
         <summary className="cursor-pointer text-sm font-medium text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
           Steps
         </summary>
@@ -291,7 +292,7 @@ function RenameForm({ path, busy, onRename }) {
         maxLength={1000}
       />
       <Button type="submit" size="sm" disabled={busy || !title.trim()}>
-        Save path details
+        Save path
       </Button>
     </form>
   )

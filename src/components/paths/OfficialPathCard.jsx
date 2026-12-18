@@ -4,9 +4,9 @@ import Button from '../ui/Button'
 import Card from '../ui/Card'
 
 const JOINED_LABELS = {
-  active: 'Open your path',
-  archived: 'Rejoin this path',
-  completed: 'View your path',
+  active: 'Open path',
+  archived: 'Rejoin path',
+  completed: 'Open path',
 }
 
 const OfficialPathCard = ({ path, joinedStatus, joining, onJoin, onOpen }) => {
@@ -37,7 +37,7 @@ const OfficialPathCard = ({ path, joinedStatus, joining, onJoin, onOpen }) => {
 
       <details className="mt-4 border-t border-border pt-3">
         <summary className="cursor-pointer text-sm font-medium text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
-          Preview the official steps
+          Preview steps
         </summary>
         <ol className="mt-3 space-y-2.5">
           {path.steps.map((step) => (
@@ -61,11 +61,11 @@ const OfficialPathCard = ({ path, joinedStatus, joining, onJoin, onOpen }) => {
 
       {joinedStatus ? (
         <Button variant="secondary" className="mt-5 w-full" onClick={onOpen}>
-          {JOINED_LABELS[joinedStatus] ?? 'View your path'}
+          {JOINED_LABELS[joinedStatus] ?? 'Open path'}
         </Button>
       ) : (
         <Button className="mt-5 w-full" loading={joining} onClick={onJoin}>
-          Use this path
+          Use path
         </Button>
       )}
     </Card>

@@ -59,12 +59,28 @@ const WrappedView = ({
     try {
       const { toPng } = await import('html-to-image')
       const surface = getComputedStyle(document.documentElement).getPropertyValue('--surface').trim()
-      const pixelRatio = Math.max(2, 1080 / Math.max(node.offsetWidth, 1))
-      const dataUrl = await toPng(node, {
+      
+      // Create a temporary clone for a clean export without UI artifacts/constraints
+      const clone = node.cloneNode(true)
+      clone.style.position = 'absolute'
+      clone.style.top = '-9999px'
+      clone.style.maxWidth = '1080px'
+      clone.style.height = 'auto'
+      document.body.appendChild(clone)
+      
+      const pixelRatio = 2 // Fixed high-res ratio for crisp 1080px-based exports
+      const dataUrl = await toPng(clone, {
         cacheBust: true,
         pixelRatio,
         backgroundColor: surface || undefined,
+        style: {
+          transform: 'none',
+          boxShadow: 'none',
+        }
       })
+      
+      document.body.removeChild(clone)
+      
       const link = document.createElement('a')
       link.download = `levelgit-${username}-wrapped-${period}.png`
       link.href = dataUrl

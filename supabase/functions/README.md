@@ -28,3 +28,23 @@ const { data, error } = await supabase.functions.invoke('sync-github', { method:
 
 The function returns `{ synced: true, username, days, totalContributions, syncedAt }`,
 or `{ synced: false, rateLimited: true, retryAfterSeconds, syncedAt }` when called too soon.
+
+## `delete-account`
+
+Permanently deletes the signed-in user, their profile, and all dependent rows.
+
+- Verifies the caller's Supabase JWT.
+- Removes objects under `avatars/<user id>/` before deleting the auth user.
+- Uses the service role, because clients cannot delete `auth.users` directly.
+
+### Deploy
+
+```bash
+supabase functions deploy delete-account --project-ref ovkwkyhffkxdpygqrrmb
+```
+
+### Invoke from the client
+
+```js
+const { error } = await supabase.functions.invoke('delete-account', { method: 'POST' })
+```

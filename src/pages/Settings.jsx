@@ -1,5 +1,9 @@
 import { Monitor, Moon, Sun } from 'lucide-react'
 import Card from '../components/ui/Card'
+import DangerZone from '../components/settings/DangerZone'
+import ProfileForm from '../components/settings/ProfileForm'
+import SharePanel from '../components/settings/SharePanel'
+import { useAuth } from '../app/useAuth'
 import { useTheme } from '../app/useTheme'
 import { usePageTitle } from '../lib/usePageTitle'
 
@@ -11,6 +15,7 @@ const THEME_OPTIONS = [
 
 const Settings = () => {
   usePageTitle('Settings · LevelGit')
+  const { profile, refreshProfile } = useAuth()
   const { theme, preference, setPreference } = useTheme()
 
   return (
@@ -18,9 +23,20 @@ const Settings = () => {
       <header className="max-w-2xl">
         <h1 className="text-headline font-semibold text-ink">Settings</h1>
         <p className="mt-3 text-base leading-relaxed text-muted sm:text-lg">
-          Profile, visibility, GitHub sync, and appearance.
+          Profile, visibility, GitHub sync, sharing, and appearance.
         </p>
       </header>
+
+      {profile ? (
+        <>
+          <ProfileForm profile={profile} refreshProfile={refreshProfile} />
+          <SharePanel profile={profile} />
+        </>
+      ) : (
+        <Card className="max-w-2xl p-5 sm:p-6">
+          <p className="text-sm leading-relaxed text-muted">Your profile is still loading.</p>
+        </Card>
+      )}
 
       <Card className="max-w-2xl p-5 sm:p-6">
         <div>
@@ -61,6 +77,10 @@ const Settings = () => {
           </p>
         </fieldset>
       </Card>
+
+      <div className="max-w-2xl">
+        <DangerZone />
+      </div>
     </div>
   )
 }

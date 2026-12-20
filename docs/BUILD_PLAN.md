@@ -66,14 +66,16 @@ Work top to bottom. Each phase ends with something demoable and (after phase 1) 
 
 ## Phase 4 — Public Proof (profile, wrapped, widget)
 
-- [ ] Public profile route `/u/:username` (unauthenticated, RLS public reads): header, graph-paper hero, heatmap, momentum, skill levels, recent commits, links to wrapped.
-- [ ] Settings page: edit profile, avatar (Supabase Storage bucket `avatars`), visibility toggle, GitHub username + "Sync now", sign out, delete account.
-- [ ] Wrapped page `/wrapped`: week/month toggle, poster card 4:5, PNG download (`html-to-image`), copy share link; public view `/u/:username/wrapped/:period`.
-- [ ] Embeddable README widget: `/api/widget/:username.svg` or static SVG route showing level, momentum, top 3 skills; "Copy README snippet" in settings.
-- [ ] Per-profile OG meta tags (title/description/image) via Vercel edge or static fallback.
-- [ ] Share/referral: `?ref=username` stored in localStorage and attached at onboarding.
+- [x] Public profile route `/u/:username` (unauthenticated, RLS public reads): header, graph-paper hero, heatmap, momentum, skill levels, recent commits, links to wrapped.
+- [x] Settings page: edit profile, avatar (Supabase Storage bucket `avatars`), visibility toggle, GitHub username + "Sync now", sign out, delete account.
+- [x] Wrapped page `/wrapped`: week/month toggle, poster card 4:5, PNG download (`html-to-image`), copy share link; public view `/u/:username/wrapped/:period`.
+- [x] Embeddable README widget: `/api/widget/:username.svg` or static SVG route showing level, momentum, top 3 skills; "Copy README snippet" in settings.
+- [x] Per-profile OG meta tags (title/description/image) via Vercel edge or static fallback.
+- [x] Share/referral: `?ref=username` stored in localStorage and attached at onboarding.
 
 **Done when:** a logged-out visitor can open a public profile, see live data, download a wrapped card; toggling private hides everything.
+
+**Notes:** Public profile/wrapped data is read through Supabase RLS (`profiles.is_public = true`); `focus_sessions` remain owner-only, so public time totals use public commit durations. `/u/demo` stays a static sample because Landing links to it. The README widget is served by `api/widget/[username].svg.js` (Vercel) and local Vite middleware. OG uses static `index.html` fallbacks plus client-side `useProfileMeta` updates on profile routes. Apply `profiles.referred_by` migration and deploy `sync-github` / `delete-account` before production use.
 
 ## Phase 5 — Polish, testing, launch
 

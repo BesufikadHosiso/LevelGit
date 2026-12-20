@@ -14,6 +14,7 @@ import Onboarding from './pages/Onboarding'
 import AuthCallback from './pages/AuthCallback'
 import PublicProfile from './pages/PublicProfile'
 import Settings from './pages/Settings'
+import ProfileSettings from './pages/ProfileSettings'
 import Today from './pages/Today'
 import Commits from './pages/Commits'
 import Focus from './pages/Focus'
@@ -53,6 +54,7 @@ function App() {
             <Route path="/stats" element={<Stats />} />
             <Route path="/wrapped" element={<Wrapped />} />
             <Route path="/settings" element={<Settings />} />
+            <Route path="/settings/profile" element={<ProfileSettings />} />
           </Route>
         </Route>
 

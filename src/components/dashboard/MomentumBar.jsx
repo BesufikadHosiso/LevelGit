@@ -1,4 +1,4 @@
-import { Activity, Check, PauseCircle, Snowflake } from 'lucide-react'
+import { Activity, PauseCircle } from 'lucide-react'
 import Card from '../ui/Card'
 import { cn } from '../../lib/utils'
 import { addDaysToKey, formatDateKey } from '../../lib/dates'
@@ -107,26 +107,19 @@ const MomentumBar = ({ momentum, activeDates = [], todayKey }) => {
                 <li key={dateKey}>
                   <span
                     className={cn(
-                      'flex aspect-square flex-col items-center justify-center gap-1 rounded-input border',
+                      'flex aspect-square flex-col items-center justify-center rounded-input border font-sans',
                       isActive
-                        ? 'border-moss/30 bg-moss-soft text-moss'
+                        ? 'border-moss/40 bg-moss text-on-accent font-semibold shadow-sm'
                         : isFrozen
-                          ? 'border-amber/30 bg-amber-soft text-amber'
-                          : 'border-border bg-surface-2 text-faint',
-                      isToday && 'outline outline-2 outline-offset-2 outline-accent',
+                          ? 'border-amber/40 bg-amber text-on-accent font-semibold shadow-sm'
+                          : 'border-border bg-surface-2 text-muted',
+                      isToday && 'ring-2 ring-accent ring-offset-1 ring-offset-surface',
                     )}
                     aria-hidden="true"
                   >
-                    <span className="font-mono text-[0.6875rem] leading-none tabular-nums">
+                    <span className="text-xs sm:text-sm leading-none tabular-nums font-medium">
                       {dayNumber}
                     </span>
-                    {isActive ? (
-                      <Check className="h-3 w-3" strokeWidth={2.25} />
-                    ) : isFrozen ? (
-                      <Snowflake className="h-3 w-3" strokeWidth={2} />
-                    ) : (
-                      <span className="h-1.5 w-1.5 rounded-full bg-border-strong" />
-                    )}
                   </span>
                   <span className="sr-only">
                     {isToday ? 'Today, ' : ''}
@@ -139,19 +132,15 @@ const MomentumBar = ({ momentum, activeDates = [], todayKey }) => {
 
           <ul className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted">
             <li className="inline-flex items-center gap-1.5">
-              <span className="flex h-3 w-3 items-center justify-center rounded-[3px] border border-moss/30 bg-moss-soft">
-                <Check className="h-2.5 w-2.5 text-moss" strokeWidth={2.5} />
-              </span>
+              <span className="h-3 w-3 rounded-[3px] bg-moss" />
               Active
             </li>
             <li className="inline-flex items-center gap-1.5">
-              <span className="flex h-3 w-3 items-center justify-center rounded-[3px] border border-amber/30 bg-amber-soft">
-                <Snowflake className="h-2.5 w-2.5 text-amber" strokeWidth={2.5} />
-              </span>
+              <span className="h-3 w-3 rounded-[3px] bg-amber" />
               Frozen
             </li>
             <li className="inline-flex items-center gap-1.5">
-              <span className="h-3 w-3 rounded-[3px] border border-border bg-surface-2 outline outline-2 outline-offset-1 outline-accent" />
+              <span className="h-3 w-3 rounded-[3px] border border-border bg-surface-2 ring-2 ring-accent ring-offset-1 ring-offset-surface" />
               Today
             </li>
           </ul>

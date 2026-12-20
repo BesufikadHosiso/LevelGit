@@ -1,14 +1,5 @@
 import { useEffect } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
-import {
-  BarChart3,
-  GitCommitHorizontal,
-  LayoutDashboard,
-  Route as RouteIcon,
-  Sparkles,
-  Timer,
-  Trophy,
-} from 'lucide-react'
 import AppShell from './components/layout/AppShell'
 import ScrollToTop from './components/ui/ScrollToTop'
 import { captureReferral } from './lib/referral'
@@ -21,7 +12,6 @@ import Landing from './pages/Landing'
 import Login from './pages/Login'
 import Onboarding from './pages/Onboarding'
 import AuthCallback from './pages/AuthCallback'
-import Placeholder from './pages/Placeholder'
 import PublicProfile from './pages/PublicProfile'
 import Settings from './pages/Settings'
 import Today from './pages/Today'
@@ -32,58 +22,6 @@ import Skills from './pages/Skills'
 import Stats from './pages/Stats'
 import Wrapped from './pages/Wrapped'
 import PublicWrapped from './pages/PublicWrapped'
-
-const appRoutes = [
-  {
-    path: '/today',
-    eyebrow: 'Dashboard',
-    title: 'Today',
-    description: 'Your momentum, the commits you made today, and exactly where to pick up.',
-    icon: LayoutDashboard,
-  },
-  {
-    path: '/commits',
-    eyebrow: 'Timeline',
-    title: 'Commits',
-    description: 'Every learning session, logged as a commit with meaning and evidence.',
-    icon: GitCommitHorizontal,
-  },
-  {
-    path: '/focus',
-    eyebrow: 'Deep work',
-    title: 'Focus',
-    description: 'A distraction-free timer that ends in a commit — so the session turns into proof.',
-    icon: Timer,
-  },
-  {
-    path: '/paths',
-    eyebrow: 'Direction',
-    title: 'Paths',
-    description: 'Break a learning goal into milestones and connect each step to a real commit.',
-    icon: RouteIcon,
-  },
-  {
-    path: '/skills',
-    eyebrow: 'Skill tree',
-    title: 'Skills',
-    description: 'Watch tags roll up into levels built from what you actually committed.',
-    icon: Sparkles,
-  },
-  {
-    path: '/stats',
-    eyebrow: 'Diagnostics',
-    title: 'Stats',
-    description: 'Trends for focus time, commits, and the technologies that dominate your learning.',
-    icon: BarChart3,
-  },
-  {
-    path: '/wrapped',
-    eyebrow: 'Recap',
-    title: 'Wrapped',
-    description: 'Your week in commits, compiled into a shareable poster.',
-    icon: Trophy,
-  },
-]
 
 function App() {
   useEffect(() => {
@@ -115,22 +53,6 @@ function App() {
             <Route path="/stats" element={<Stats />} />
             <Route path="/wrapped" element={<Wrapped />} />
             <Route path="/settings" element={<Settings />} />
-            {appRoutes
-              .filter(
-                (route) =>
-                  ![
-                    '/today',
-                    '/commits',
-                    '/focus',
-                    '/paths',
-                    '/skills',
-                    '/stats',
-                    '/wrapped',
-                  ].includes(route.path),
-              )
-              .map((route) => (
-                <Route key={route.path} path={route.path} element={<Placeholder {...route} />} />
-              ))}
           </Route>
         </Route>
 

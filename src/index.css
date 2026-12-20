@@ -318,6 +318,49 @@
   }
 }
 
+/* Activity heatmap: container-driven cell sizing keeps 20 weeks readable from
+   320px up without page-level overflow. Layout only; colors come from tokens. */
+.heatmap {
+  container-type: inline-size;
+  --heat-cell: clamp(9px, 3.4cqw, 24px);
+  --heat-gap: clamp(2px, 0.9cqw, 6px);
+}
+
+.heatmap-months,
+.heatmap-days {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: var(--heat-cell);
+  justify-content: start;
+  gap: var(--heat-gap);
+}
+
+.heatmap-months > span {
+  white-space: nowrap;
+}
+
+.heatmap-weekdays,
+.heatmap-days {
+  grid-template-rows: repeat(7, var(--heat-cell));
+}
+
+.heatmap-weekdays {
+  display: grid;
+  gap: var(--heat-gap);
+  align-items: center;
+}
+
+.heatmap-cell {
+  inline-size: var(--heat-cell);
+  block-size: var(--heat-cell);
+}
+
+@container (max-width: 420px) {
+  .heatmap-weekdays {
+    display: none;
+  }
+}
+
 /* Trim internal leading on compact UI labels so chips hug their text. */
 .focus-energy-label {
   text-box: trim-both cap alphabetic;

@@ -23,7 +23,7 @@ const WrappedPoster = forwardRef(function WrappedPoster(
   return (
     <article
       ref={ref}
-      className="aspect-[4/5] w-full max-w-[480px] mx-auto overflow-hidden rounded-[24px] border border-border bg-surface text-ink shadow-2xl relative"
+      className="aspect-[4/5] w-full max-w-[480px] h-full max-h-[85vh] mx-auto overflow-hidden rounded-[24px] border border-border bg-surface text-ink shadow-2xl relative flex flex-col"
       aria-label={`LevelGit ${summary.periodLabel.toLowerCase()} recap for @${username}`}
     >
       {/* Editorial design: subtle line-based separators and precise grid alignment */}

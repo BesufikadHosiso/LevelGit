@@ -8,6 +8,7 @@ import Input from '../ui/Input'
 import SkillPicker from './SkillPicker'
 import CommitStamp from './CommitStamp'
 import { useAuth } from '../../app/useAuth'
+import { useToast } from '../ui/useToast'
 import { useSkills } from '../../features/skills/queries'
 import { useCreateCommit, useUpdateCommit } from '../../features/commits/queries'
 import {
@@ -38,6 +39,7 @@ const CommitComposer = ({
   const openedKeyRef = useRef(null)
   const navigate = useNavigate()
   const { user, profile } = useAuth()
+  const toast = useToast()
 
   const timeZone = getProfileTimeZone(profile)
   const todayKey = todayKeyInTimeZone(timeZone)
@@ -121,7 +123,9 @@ const CommitComposer = ({
       .map((id) => skills.find((skill) => skill.id === id))
       .filter(Boolean)
     if (selectedSkills.length !== values.skill_ids.length) {
-      setFormError('One of the selected skills is no longer available. Pick it again.')
+      const message = 'One of the selected skills is no longer available. Pick it again.'
+      setFormError(message)
+      toast.error(message)
       return
     }
 
@@ -145,10 +149,13 @@ const CommitComposer = ({
             focusSessionId,
           })
       setSavedCommit(saved)
+      toast.success(isEdit ? 'Commit updated.' : 'Commit saved.')
       if (!isEdit) onSaved?.(saved)
     } catch (error) {
       console.error('Could not save commit:', error)
-      setFormError(error?.message || 'Could not save this commit. Please try again.')
+      const message = error?.message || 'Could not save this commit. Please try again.'
+      setFormError(message)
+      toast.error(message)
     }
   }
 

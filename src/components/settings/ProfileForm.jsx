@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
+import { useToast } from '../ui/useToast'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { ImagePlus, RefreshCw } from 'lucide-react'
@@ -40,10 +41,9 @@ function initialsFor(profile) {
 
 const ProfileForm = ({ profile, refreshProfile }) => {
   const inputRef = useRef(null)
+  const toast = useToast()
   const [avatarFailed, setAvatarFailed] = useState(false)
-  const [status, setStatus] = useState('')
   const [formError, setFormError] = useState('')
-  const [syncMessage, setSyncMessage] = useState('')
   const [isPublic, setIsPublic] = useState(Boolean(profile?.is_public))
   const [githubValue, setGithubValue] = useState(profile?.github_username ?? '')
 
@@ -71,14 +71,13 @@ const ProfileForm = ({ profile, refreshProfile }) => {
   const avatarUrl = profile?.avatar_url
 
   const onSubmit = async (values) => {
-    setStatus('')
     setFormError('')
     try {
       await updateProfile.mutateAsync(values)
       await refreshProfile()
       setIsPublic(values.is_public)
       setGithubValue(values.github_username)
-      setStatus('Profile saved.')
+      toast.success('Profile saved.')
     } catch (error) {
       if (error?.code === '23505') {
         setError('username', {
@@ -86,7 +85,9 @@ const ProfileForm = ({ profile, refreshProfile }) => {
           message: 'That username is already taken. Try another.',
         })
       } else {
-        setFormError(error?.message || 'The profile could not be saved.')
+        const message = error?.message || 'The profile could not be saved.'
+        setFormError(message)
+        toast.error(message)
       }
     }
   }
@@ -95,23 +96,23 @@ const ProfileForm = ({ profile, refreshProfile }) => {
     const input = event.target
     const file = input.files?.[0]
     if (!file) return
-    setStatus('')
     setFormError('')
     try {
       const url = await uploadAvatar.mutateAsync({ file, previousUrl: avatarUrl })
       await updateProfile.mutateAsync({ avatar_url: url })
       await refreshProfile()
       setAvatarFailed(false)
-      setStatus('Image uploaded.')
+      toast.success('Image uploaded.')
     } catch (error) {
-      setFormError(error?.message || 'The image could not be uploaded.')
+      const message = error?.message || 'The image could not be uploaded.'
+      setFormError(message)
+      toast.error(message)
     } finally {
       input.value = ''
     }
   }
 
   const onSync = async () => {
-    setSyncMessage('')
     setFormError('')
     const clean = githubValue.trim()
     if (clean && !githubPattern.test(clean)) {
@@ -129,12 +130,14 @@ const ProfileForm = ({ profile, refreshProfile }) => {
       }
       const result = await syncGithub.mutateAsync()
       if (result?.rateLimited) {
-        setSyncMessage(`Sync limited. Try again in ${result.retryAfterSeconds ?? 60} seconds.`)
+        toast.warning(`Sync limited. Try again in ${result.retryAfterSeconds ?? 60} seconds.`)
       } else {
-        setSyncMessage(`Synced ${result?.totalContributions ?? 0} contributions.`)
+        toast.info(`GitHub synced. ${result?.totalContributions ?? 0} contributions found.`)
       }
     } catch (error) {
-      setFormError(error?.message || 'GitHub activity could not be synced.')
+      const message = error?.message || 'GitHub activity could not be synced.'
+      setFormError(message)
+      toast.error(message)
     }
   }
 
@@ -266,21 +269,12 @@ const ProfileForm = ({ profile, refreshProfile }) => {
             Sync now
           </Button>
         </div>
-        {syncMessage && (
-          <p className="mt-3 text-sm text-muted" role="status" aria-live="polite">
-            {syncMessage}
-          </p>
-        )}
+
       </Card>
 
       {formError && (
         <p role="alert" className="rounded-input border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger">
           {formError}
-        </p>
-      )}
-      {status && (
-        <p role="status" aria-live="polite" className="text-sm text-moss">
-          {status}
         </p>
       )}
 

@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Plus, Sparkles } from 'lucide-react'
+import { useToast } from '../components/ui/useToast'
 import Badge from '../components/ui/Badge'
 import Button from '../components/ui/Button'
 import Card from '../components/ui/Card'
@@ -72,8 +73,7 @@ const Skills = () => {
   const [search, setSearch] = useState('')
   const [form, setForm] = useState(null)
   const [deleteTarget, setDeleteTarget] = useState(null)
-  const [notice, setNotice] = useState('')
-  const [actionError, setActionError] = useState('')
+  const toast = useToast()
 
   const skills = useMemo(() => skillsQuery.data ?? [], [skillsQuery.data])
   const levels = useMemo(() => levelsQuery.data ?? [], [levelsQuery.data])
@@ -112,29 +112,23 @@ const Skills = () => {
   const busy =
     createSkill.isPending || renameSkill.isPending || deleteSkill.isPending
 
-  const perform = async (mutation, variables, message) => {
-    setNotice('')
-    setActionError('')
+  const perform = async (mutation, variables, message, variant = 'success') => {
     try {
       await mutation.mutateAsync(variables)
-      setNotice(message)
+      toast[variant](message)
       return { ok: true }
     } catch (error) {
       const text = error?.message || 'That change could not be saved. Try again.'
-      setActionError(text)
+      toast.error(text)
       return { ok: false, error: text }
     }
   }
 
   const openCreate = () => {
-    setNotice('')
-    setActionError('')
     setForm({ mode: 'create' })
   }
 
   const openRename = (skill) => {
-    setNotice('')
-    setActionError('')
     setForm({ mode: 'rename', skill })
   }
 
@@ -143,14 +137,15 @@ const Skills = () => {
   const submitSkill = async ({ name, startLevel }) => {
     if (!form) return { ok: false }
     if (form.mode === 'create') {
-      const result = await perform(createSkill, { name, startLevel }, 'Skill created.')
+      const result = await perform(createSkill, { name, startLevel }, 'Skill created.', 'success')
       if (result.ok) closeForm()
       return result
     }
     const result = await perform(
       renameSkill,
       { skillId: form.skill.id, name },
-      'Skill renamed.',
+      'Skill updated.',
+      'info',
     )
     if (result.ok) closeForm()
     return result
@@ -160,7 +155,7 @@ const Skills = () => {
     if (!deleteTarget) return
     const target = deleteTarget
     setDeleteTarget(null)
-    await perform(deleteSkill, target.id, `${target.name} was deleted.`)
+    await perform(deleteSkill, target.id, `${target.name} was deleted.`, 'warning')
   }
 
   return (
@@ -178,19 +173,6 @@ const Skills = () => {
         </Button>
       </header>
 
-      {notice && (
-        <p role="status" className="rounded-input bg-moss-soft px-4 py-3 text-sm text-ink">
-          {notice}
-        </p>
-      )}
-      {actionError && (
-        <p
-          role="alert"
-          className="rounded-input border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger"
-        >
-          {actionError}
-        </p>
-      )}
 
       {isError && (
         <Card>

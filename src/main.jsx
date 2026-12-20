@@ -16,6 +16,7 @@ import App from './App.jsx'
 import { ThemeProvider } from './app/ThemeProvider.jsx'
 import { AuthProvider } from './app/AuthProvider.jsx'
 import { queryClient } from './app/queryClient.js'
+import { ToastProvider } from './components/ui/ToastProvider.jsx'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
@@ -23,7 +24,9 @@ createRoot(document.getElementById('root')).render(
       <ThemeProvider>
         <QueryClientProvider client={queryClient}>
           <AuthProvider>
-            <App />
+            <ToastProvider>
+              <App />
+            </ToastProvider>
           </AuthProvider>
         </QueryClientProvider>
       </ThemeProvider>

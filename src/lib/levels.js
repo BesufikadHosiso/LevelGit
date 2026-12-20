@@ -1,5 +1,18 @@
 export const LEVEL_THRESHOLDS = [0, 60, 150, 300, 600, 1000, 1600, 2500, 4000, 6500]
 
+export const LEVEL_LABELS = [
+  'Beginner',
+  'Learner',
+  'Practitioner',
+  'Builder',
+  'Skilled',
+  'Advanced',
+  'Expert',
+  'Mentor',
+  'Master',
+  'Legend',
+]
+
 export function commitXp(commit) {
   const duration = Math.max(0, Math.min(Number(commit?.duration_minutes) || 0, 120))
   const evidenceBonus = commit?.evidence_url ? 10 : 0
@@ -8,6 +21,11 @@ export function commitXp(commit) {
 
 export function sumCommitXp(commits = []) {
   return commits.reduce((total, commit) => total + commitXp(commit), 0)
+}
+
+export function xpForLevelStart(level) {
+  const safeLevel = Math.max(1, Math.min(Number(level) || 1, LEVEL_THRESHOLDS.length))
+  return LEVEL_THRESHOLDS[safeLevel - 1] ?? 0
 }
 
 export function levelProgress(totalXp) {

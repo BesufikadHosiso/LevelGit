@@ -11,7 +11,7 @@ import Button from '../components/ui/Button'
 import Pill from '../components/ui/Pill'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../app/useAuth'
-import { SUGGESTED_SKILLS, slugifySkill } from '../lib/skills'
+import { slugifySkill } from '../lib/skills'
 import { captureReferral, clearReferral, readReferral } from '../lib/referral'
 import { usePageTitle } from '../lib/usePageTitle'
 
@@ -104,14 +104,6 @@ const Onboarding = () => {
     setSkills((current) => current.filter((skill) => skill !== name))
   }
 
-  const toggleSuggestion = (name) => {
-    if (hasSkill(name)) {
-      removeSkill(skills.find((skill) => skill.toLowerCase() === name.toLowerCase()))
-    } else {
-      addSkill(name)
-    }
-  }
-
   const handleSkillKeyDown = (event) => {
     if (event.key === 'Enter' || event.key === ',') {
       event.preventDefault()
@@ -123,10 +115,6 @@ const Onboarding = () => {
   const onSubmit = async (values) => {
     setFormError('')
     if (!user) return
-    if (skills.length === 0) {
-      setSkillsError('Add at least one skill you are learning.')
-      return
-    }
     setSubmitting(true)
     try {
       // Upsert the profile before touching skills so the skills.user_id foreign
@@ -259,7 +247,7 @@ const Onboarding = () => {
             <div>
               <h2 className="text-base font-semibold text-ink">Skills you&apos;re learning</h2>
               <p className="mt-1 text-sm leading-relaxed text-muted">
-                Commits tagged with these skills will level them up.
+                Optional. Add skills when you want to track them. Skill XP comes from commits you log.
               </p>
             </div>
 
@@ -300,20 +288,7 @@ const Onboarding = () => {
               </Button>
             </div>
 
-            <div>
-              <p className="mb-2 text-sm font-medium text-ink">Suggestions</p>
-              <div className="flex flex-wrap gap-1.5">
-                {SUGGESTED_SKILLS.map((name) => (
-                  <Pill
-                    key={name}
-                    selected={hasSkill(name)}
-                    onClick={() => toggleSuggestion(name)}
-                  >
-                    {name}
-                  </Pill>
-                ))}
-              </div>
-            </div>
+
           </Card>
 
           <Card>

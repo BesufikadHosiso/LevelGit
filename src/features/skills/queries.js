@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '../../lib/supabase'
 import { slugifySkill } from '../../lib/skills'
+import { xpForLevelStart } from '../../lib/levels'
 import { COMMIT_FIELDS } from '../commits/queries'
 import { normalizeCommit } from '../../lib/commits'
 
@@ -73,55 +74,37 @@ export function useCommitsWithSkills(userId, { enabled = true, limit = 500 } = {
 
 export function useCreateSkill(userId) {
   const queryClient = useQueryClient()
-
   return useMutation({
-    mutationFn: async (rawName) => {
-      const name = rawName.trim().replace(/\s+/g, ' ')
-      if (!name) throw new Error('Give the skill a name.')
-      if (name.length > 40) throw new Error('Keep skill names under 40 characters.')
-
-      const { data: existing, error: existingError } = await supabase
+    mutationFn: async ({ name, startLevel = 1 }) => {
+      const trimmedName = String(name || '').trim()
+      const baselineXp = xpForLevelStart(startLevel)
+      const payload = {
+        user_id: userId,
+        name: trimmedName,
+        slug: slugifySkill(trimmedName),
+        baseline_xp: baselineXp,
+      }
+      let { data, error } = await supabase
         .from('skills')
-        .select(SKILL_FIELDS)
-        .eq('user_id', userId)
-        .ilike('name', name)
-        .maybeSingle()
-      if (existingError) throw existingError
-      if (existing) return existing
-
-      const { data, error } = await supabase
-        .from('skills')
-        .insert({
-          user_id: userId,
-          name,
-          slug: slugifySkill(name),
-          color_key: 'indigo',
-        })
+        .insert(payload)
         .select(SKILL_FIELDS)
         .single()
 
-      if (error) {
-        if (error.code === '23505') {
-          const { data: duplicate, error: duplicateError } = await supabase
-            .from('skills')
-            .select(SKILL_FIELDS)
-            .eq('user_id', userId)
-            .ilike('name', name)
-            .maybeSingle()
-          if (duplicateError) throw duplicateError
-          if (duplicate) return duplicate
-        }
-        throw error
+      // Backward-compatible fallback if baseline_xp migration hasn't been applied yet.
+      if (error && /baseline_xp/.test(error.message || '')) {
+        const retry = await supabase
+          .from('skills')
+          .insert({ user_id: userId, name: trimmedName, slug: slugifySkill(trimmedName) })
+          .select(SKILL_FIELDS)
+          .single()
+        data = retry.data
+        error = retry.error
       }
+
+      if (error) throw error
       return data
     },
-    onSuccess: (skill) => {
-      queryClient.setQueryData(skillsKey(userId), (current = []) => {
-        if (current.some((item) => item.id === skill.id)) return current
-        return [...current, skill]
-      })
-      invalidateSkillData(queryClient, userId)
-    },
+    onSuccess: () => invalidateSkillData(queryClient, userId),
   })
 }
 

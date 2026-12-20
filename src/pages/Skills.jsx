@@ -140,10 +140,10 @@ const Skills = () => {
 
   const closeForm = () => setForm(null)
 
-  const submitSkill = async (name) => {
+  const submitSkill = async ({ name, startLevel }) => {
     if (!form) return { ok: false }
     if (form.mode === 'create') {
-      const result = await perform(createSkill, name, 'Skill created.')
+      const result = await perform(createSkill, { name, startLevel }, 'Skill created.')
       if (result.ok) closeForm()
       return result
     }
@@ -169,7 +169,7 @@ const Skills = () => {
         <div className="max-w-2xl">
           <h1 className="text-headline font-semibold text-ink">Skills</h1>
           <p className="mt-3 text-base leading-relaxed text-muted">
-            Every tag becomes a level built from the commits you actually made.
+            Add the skills you want to track. Levels grow from commits you log.
           </p>
         </div>
         <Button onClick={openCreate}>

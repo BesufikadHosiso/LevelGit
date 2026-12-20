@@ -178,6 +178,12 @@ create table if not exists public.skills (
 
 create unique index if not exists skills_user_name_lower_key
   on public.skills (user_id, lower(name));
+alter table public.skills
+  add column if not exists baseline_xp integer not null default 0,
+  drop constraint if exists skills_baseline_xp_check,
+  add constraint skills_baseline_xp_check
+    check (baseline_xp >= 0 and baseline_xp <= 10000);
+
 create index if not exists skills_user_id_idx on public.skills (user_id);
 
 alter table public.skills enable row level security;
@@ -474,55 +480,28 @@ select
   s.color_key,
   count(distinct c.id)::integer as commit_count,
   coalesce(sum(c.duration_minutes), 0)::integer as total_minutes,
-  coalesce(sum(
+  (coalesce(s.baseline_xp, 0) + coalesce(sum(
     25
     + least(coalesce(c.duration_minutes, 0), 120)::numeric / 4
     + case when c.evidence_url is not null then 10 else 0 end
-  ), 0)::integer as xp,
+  ), 0))::integer as xp,
   max(c.committed_at) as last_committed_at,
   case
-    when coalesce(sum(
-      25 + least(coalesce(c.duration_minutes, 0), 120) / 4
-      + case when c.evidence_url is not null then 10 else 0 end
-    ), 0) >= 6500 then 10
-    when coalesce(sum(
-      25 + least(coalesce(c.duration_minutes, 0), 120) / 4
-      + case when c.evidence_url is not null then 10 else 0 end
-    ), 0) >= 4000 then 9
-    when coalesce(sum(
-      25 + least(coalesce(c.duration_minutes, 0), 120) / 4
-      + case when c.evidence_url is not null then 10 else 0 end
-    ), 0) >= 2500 then 8
-    when coalesce(sum(
-      25 + least(coalesce(c.duration_minutes, 0), 120) / 4
-      + case when c.evidence_url is not null then 10 else 0 end
-    ), 0) >= 1600 then 7
-    when coalesce(sum(
-      25 + least(coalesce(c.duration_minutes, 0), 120) / 4
-      + case when c.evidence_url is not null then 10 else 0 end
-    ), 0) >= 1000 then 6
-    when coalesce(sum(
-      25 + least(coalesce(c.duration_minutes, 0), 120) / 4
-      + case when c.evidence_url is not null then 10 else 0 end
-    ), 0) >= 600 then 5
-    when coalesce(sum(
-      25 + least(coalesce(c.duration_minutes, 0), 120) / 4
-      + case when c.evidence_url is not null then 10 else 0 end
-    ), 0) >= 300 then 4
-    when coalesce(sum(
-      25 + least(coalesce(c.duration_minutes, 0), 120) / 4
-      + case when c.evidence_url is not null then 10 else 0 end
-    ), 0) >= 150 then 3
-    when coalesce(sum(
-      25 + least(coalesce(c.duration_minutes, 0), 120) / 4
-      + case when c.evidence_url is not null then 10 else 0 end
-    ), 0) >= 60 then 2
+    when (coalesce(s.baseline_xp, 0) + coalesce(sum(25 + least(coalesce(c.duration_minutes, 0), 120)::numeric / 4 + case when c.evidence_url is not null then 10 else 0 end), 0)) >= 6500 then 10
+    when (coalesce(s.baseline_xp, 0) + coalesce(sum(25 + least(coalesce(c.duration_minutes, 0), 120)::numeric / 4 + case when c.evidence_url is not null then 10 else 0 end), 0)) >= 4000 then 9
+    when (coalesce(s.baseline_xp, 0) + coalesce(sum(25 + least(coalesce(c.duration_minutes, 0), 120)::numeric / 4 + case when c.evidence_url is not null then 10 else 0 end), 0)) >= 2500 then 8
+    when (coalesce(s.baseline_xp, 0) + coalesce(sum(25 + least(coalesce(c.duration_minutes, 0), 120)::numeric / 4 + case when c.evidence_url is not null then 10 else 0 end), 0)) >= 1600 then 7
+    when (coalesce(s.baseline_xp, 0) + coalesce(sum(25 + least(coalesce(c.duration_minutes, 0), 120)::numeric / 4 + case when c.evidence_url is not null then 10 else 0 end), 0)) >= 1000 then 6
+    when (coalesce(s.baseline_xp, 0) + coalesce(sum(25 + least(coalesce(c.duration_minutes, 0), 120)::numeric / 4 + case when c.evidence_url is not null then 10 else 0 end), 0)) >= 600 then 5
+    when (coalesce(s.baseline_xp, 0) + coalesce(sum(25 + least(coalesce(c.duration_minutes, 0), 120)::numeric / 4 + case when c.evidence_url is not null then 10 else 0 end), 0)) >= 300 then 4
+    when (coalesce(s.baseline_xp, 0) + coalesce(sum(25 + least(coalesce(c.duration_minutes, 0), 120)::numeric / 4 + case when c.evidence_url is not null then 10 else 0 end), 0)) >= 150 then 3
+    when (coalesce(s.baseline_xp, 0) + coalesce(sum(25 + least(coalesce(c.duration_minutes, 0), 120)::numeric / 4 + case when c.evidence_url is not null then 10 else 0 end), 0)) >= 60 then 2
     else 1
   end as level
 from public.skills s
 left join public.commit_skills cs on cs.skill_id = s.id
 left join public.commits c on c.id = cs.commit_id
-group by s.id, s.user_id, s.name, s.slug, s.color_key;
+group by s.id, s.user_id, s.name, s.slug, s.color_key, s.baseline_xp;
 
 grant select on public.skill_levels to anon, authenticated;
 

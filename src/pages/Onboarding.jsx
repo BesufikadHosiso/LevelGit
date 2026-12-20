@@ -12,6 +12,7 @@ import Pill from '../components/ui/Pill'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../app/useAuth'
 import { SUGGESTED_SKILLS, slugifySkill } from '../lib/skills'
+import { captureReferral, clearReferral, readReferral } from '../lib/referral'
 import { usePageTitle } from '../lib/usePageTitle'
 
 const schema = z.object({
@@ -133,6 +134,8 @@ const Onboarding = () => {
       // handle_new_user trigger existed. Keep onboarded=false until skills are
       // saved so a partial failure leaves the user safely on onboarding.
       const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
+      const referral = captureReferral(window.location.search) || readReferral()
+      const referredBy = referral && referral !== values.username ? referral : null
       const { error: profileError } = await supabase.from('profiles').upsert(
         {
           id: user.id,
@@ -141,6 +144,7 @@ const Onboarding = () => {
           goal: values.goal || null,
           is_public: values.is_public,
           timezone,
+          referred_by: referredBy,
         },
         { onConflict: 'id' },
       )
@@ -189,6 +193,7 @@ const Onboarding = () => {
       if (updateError) throw updateError
 
       await refreshProfile()
+      clearReferral()
       navigate('/today', { replace: true })
     } catch (error) {
       console.error('Onboarding failed:', error)

@@ -21,6 +21,7 @@ One row per auth user. `id` = `auth.users.id`.
 - `username` (unique, lowercase, 3–24 chars `[a-z0-9_]`) — public handle.
 - `display_name`, `avatar_url`, `bio`, `goal`.
 - `github_username` — used for activity import.
+- `referred_by` — public handle captured from `?ref=username`, stored at onboarding; nullable and validated as a username.
 - `is_public` (default false) — gates public reads of commits, skills, GitHub activity.
 - `onboarded` (default false) — set true when the user finishes `/onboarding`; route guards use it to choose between `/onboarding` and `/today`.
 - `timezone` (IANA string, default `UTC`) — day boundary for heatmap/momentum.
@@ -97,5 +98,5 @@ Helper function `public.has_public_profile(uid uuid)` is `security definer` with
 
 - Dashboard: today's commits (user tz), last 30 active days, momentum/freeze state, last commit for resume card, active path + next undone step, skills summary.
 - Commits page: paginated (20/page, keyset on `committed_at`), filter by skill_id / date range / text search (`ilike` on title/insight/built), sorted newest first.
-- Public profile: profile by username, commits (limit 50), skills with levels, github activity last 365 days.
+- Public profile: profile by username, commits (limit 50), skills with levels, github activity last 365 days. Public profile, wrapped, and widget time totals come from public commits; `focus_sessions` rows remain owner-only and are not exposed through RLS.
 - Wrapped: commits + focus sessions + commit_skills for date range; top 3 skills by commits, busiest weekday, total focus minutes, standout commit (longest duration or with evidence).

@@ -48,6 +48,7 @@ create table if not exists public.profiles (
   bio text check (char_length(bio) <= 280),
   goal text,
   github_username text,
+  referred_by text check (referred_by is null or referred_by ~ '^[a-z0-9_]{3,24}$'),
   is_public boolean not null default false,
   onboarded boolean not null default false,
   timezone text not null default 'UTC',
@@ -59,6 +60,12 @@ create table if not exists public.profiles (
   updated_at timestamptz not null default now(),
   constraint profiles_username_format check (username ~ '^[a-z0-9_]{3,24}$')
 );
+
+-- Migration for databases created before referral tracking existed.
+alter table public.profiles add column if not exists referred_by text;
+alter table public.profiles drop constraint if exists profiles_referred_by_format;
+alter table public.profiles add constraint profiles_referred_by_format
+  check (referred_by is null or referred_by ~ '^[a-z0-9_]{3,24}$');
 
 create unique index if not exists profiles_username_lower_key
   on public.profiles (lower(username));

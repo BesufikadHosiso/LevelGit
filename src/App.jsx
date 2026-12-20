@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import {
   BarChart3,
@@ -10,6 +11,7 @@ import {
 } from 'lucide-react'
 import AppShell from './components/layout/AppShell'
 import ScrollToTop from './components/ui/ScrollToTop'
+import { captureReferral } from './lib/referral'
 import {
   RedirectIfAuthed,
   RequireAuth,
@@ -28,6 +30,8 @@ import Focus from './pages/Focus'
 import Paths from './pages/Paths'
 import Skills from './pages/Skills'
 import Stats from './pages/Stats'
+import Wrapped from './pages/Wrapped'
+import PublicWrapped from './pages/PublicWrapped'
 
 const appRoutes = [
   {
@@ -82,6 +86,10 @@ const appRoutes = [
 ]
 
 function App() {
+  useEffect(() => {
+    captureReferral(window.location.search)
+  }, [])
+
   return (
     <>
       <ScrollToTop />
@@ -105,13 +113,20 @@ function App() {
             <Route path="/paths" element={<Paths />} />
             <Route path="/skills" element={<Skills />} />
             <Route path="/stats" element={<Stats />} />
+            <Route path="/wrapped" element={<Wrapped />} />
             <Route path="/settings" element={<Settings />} />
             {appRoutes
               .filter(
                 (route) =>
-                  !['/today', '/commits', '/focus', '/paths', '/skills', '/stats'].includes(
-                    route.path,
-                  ),
+                  ![
+                    '/today',
+                    '/commits',
+                    '/focus',
+                    '/paths',
+                    '/skills',
+                    '/stats',
+                    '/wrapped',
+                  ].includes(route.path),
               )
               .map((route) => (
                 <Route key={route.path} path={route.path} element={<Placeholder {...route} />} />
@@ -119,6 +134,7 @@ function App() {
           </Route>
         </Route>
 
+        <Route path="/u/:username/wrapped/:period" element={<PublicWrapped />} />
         <Route path="/u/:username" element={<PublicProfile />} />
 
         <Route path="*" element={<Navigate to="/" replace />} />

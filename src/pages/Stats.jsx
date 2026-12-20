@@ -1,20 +1,17 @@
 import { useMemo, useState } from 'react'
-import { BarChart3, Timer } from 'lucide-react'
-import Badge from '../components/ui/Badge'
 import Button from '../components/ui/Button'
 import Card from '../components/ui/Card'
-import EmptyState from '../components/ui/EmptyState'
-import Select from '../components/ui/Select'
 import Skeleton from '../components/ui/Skeleton'
 import ContributionHeatmap from '../components/dashboard/ContributionHeatmap'
+import FocusMinutesCard from '../components/dashboard/FocusMinutesCard'
 import MomentumBar from '../components/dashboard/MomentumBar'
+import TopSkillsCard from '../components/dashboard/TopSkillsCard'
 import { useAuth } from '../app/useAuth'
 import { usePageTitle } from '../lib/usePageTitle'
 import {
   addDaysToKey,
   dateKeyInTimeZone,
   formatCount,
-  formatDateKey,
   formatDuration,
   getProfileTimeZone,
   todayKeyInTimeZone,
@@ -31,12 +28,6 @@ import {
   useGithubActivity,
 } from '../features/dashboard/queries'
 import { useSkillLevels } from '../features/skills/queries'
-
-const RANGE_OPTIONS = [
-  { value: '7', label: 'Last 7 days' },
-  { value: '14', label: 'Last 14 days' },
-  { value: '30', label: 'Last 30 days' },
-]
 
 function focusMinutesByDate(sessions = [], timeZone) {
   const totals = {}
@@ -113,7 +104,6 @@ const Stats = () => {
     [days, todayKey, focusTotals, byDate],
   )
   const chartMinutes = chartRows.reduce((total, row) => total + row.minutes, 0)
-  const maxMinutes = Math.max(60, ...chartRows.map((row) => row.minutes))
 
   const topSkills = useMemo(
     () =>
@@ -198,127 +188,15 @@ const Stats = () => {
           </Card>
 
           <div className="grid gap-5 lg:grid-cols-2">
-            <Card
-              as="section"
-              padded={false}
-              aria-labelledby="focus-chart-heading"
-              className="p-4 sm:p-5"
-            >
-              <div className="flex flex-wrap items-end justify-between gap-3">
-                <div className="min-w-0">
-                  <h2 id="focus-chart-heading" className="text-lg font-semibold tracking-tight text-ink">
-                    Focus minutes
-                  </h2>
-                  <p className="mt-1 text-sm text-muted">
-                    {formatDuration(chartMinutes) || 'No focus time'} in the selected range.
-                  </p>
-                </div>
-                <Select
-                  label="Chart range"
-                  value={rangeDays}
-                  onChange={(event) => setRangeDays(event.target.value)}
-                  options={RANGE_OPTIONS}
-                  className="min-w-44"
-                />
-              </div>
-
-              {chartMinutes > 0 ? (
-                <ol
-                  className="mt-6 grid h-36 items-end gap-1"
-                  style={{ gridTemplateColumns: `repeat(${days}, minmax(0, 1fr))` }}
-                  aria-label={`Focus minutes over the last ${days} days`}
-                >
-                  {chartRows.map((row, index) => {
-                    const showLabel =
-                      index === 0 || index === chartRows.length - 1 || index % 5 === 0
-                    const label = formatDateKey(row.date, { includeYear: false })
-                    return (
-                      <li key={row.date} className="flex h-full min-w-0 flex-col justify-end gap-2">
-                        <span className="sr-only">
-                          {label}: {row.minutes} {row.minutes === 1 ? 'minute' : 'minutes'} of focus,{' '}
-                          {row.commits} {row.commits === 1 ? 'commit' : 'commits'}
-                        </span>
-                        <span
-                          className={`block w-full rounded-t-sm ${
-                            row.minutes ? 'bg-moss' : 'bg-surface-2'
-                          }`}
-                          style={{
-                            height: row.minutes
-                              ? `${Math.max(4, Math.round((row.minutes / maxMinutes) * 100))}%`
-                              : '2px',
-                          }}
-                          aria-hidden="true"
-                        />
-                        <span className="text-center text-xs text-muted" aria-hidden="true">
-                          {showLabel ? label.replace(/\s/g, '') : ''}
-                        </span>
-                      </li>
-                    )
-                  })}
-                </ol>
-              ) : (
-                <EmptyState
-                  icon={Timer}
-                  showBox={false}
-                  title="No focus minutes yet"
-                  description="Finish a focus session and its minutes will appear here."
-                  className="mt-4"
-                />
-              )}
-            </Card>
-
-            <Card
-              as="section"
-              padded={false}
-              aria-labelledby="top-skills-heading"
-              className="p-4 sm:p-5"
-            >
-              <div className="flex flex-wrap items-end justify-between gap-3">
-                <div className="min-w-0">
-                  <h2 id="top-skills-heading" className="text-lg font-semibold tracking-tight text-ink">
-                    Top skills
-                  </h2>
-                  <p className="mt-1 text-sm text-muted">Ranked by XP from tagged commits.</p>
-                </div>
-                <Badge color="neutral">All time</Badge>
-              </div>
-
-              {topSkills.length > 0 ? (
-                <ol className="mt-6 space-y-5">
-                  {topSkills.map((skill) => {
-                    const xp = Number(skill.xp) || 0
-                    return (
-                      <li key={skill.skill_id} className="min-w-0">
-                        <div className="flex flex-wrap items-baseline justify-between gap-2">
-                          <span className="font-medium text-ink break-words">{skill.name}</span>
-                          <span className="font-mono text-xs text-muted">
-                            {formatCount(xp)} XP
-                          </span>
-                        </div>
-                        <div className="mt-2 h-2 overflow-hidden rounded-full bg-surface-2">
-                          <div
-                            className="h-full rounded-full bg-indigo"
-                            style={{ width: `${Math.round((xp / maxSkillXp) * 100)}%` }}
-                            aria-hidden="true"
-                          />
-                        </div>
-                        <p className="mt-1.5 text-xs text-muted">
-                          Level {skill.level} · {formatCount(skill.commit_count)} commits
-                        </p>
-                      </li>
-                    )
-                  })}
-                </ol>
-              ) : (
-                <EmptyState
-                  icon={BarChart3}
-                  showBox={false}
-                  title="No skill XP yet"
-                  description="Tag a commit with a skill and it will appear here."
-                  className="mt-4"
-                />
-              )}
-            </Card>
+            <FocusMinutesCard
+              rows={chartRows}
+              days={days}
+              totalMinutes={chartMinutes}
+              todayKey={todayKey}
+              rangeDays={rangeDays}
+              onRangeChange={setRangeDays}
+            />
+            <TopSkillsCard skills={topSkills} maxXp={maxSkillXp} />
           </div>
 
           <MomentumBar momentum={momentum} activeDates={activeDates} todayKey={todayKey} />

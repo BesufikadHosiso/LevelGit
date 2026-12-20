@@ -1,5 +1,5 @@
 import { forwardRef } from 'react'
-import { addDaysToKey, formatDateKey } from '../../lib/dates'
+import { addDaysToKey } from '../../lib/dates'
 
 const HEAT_CLASSES = ['bg-heat-0', 'bg-heat-1', 'bg-heat-2', 'bg-heat-3', 'bg-heat-4']
 
@@ -21,72 +21,82 @@ const WrappedPoster = forwardRef(function WrappedPoster(
   )
 
   return (
-    <article
-      ref={ref}
-      className="aspect-[4/5] w-full max-w-[480px] h-full max-h-[85vh] mx-auto overflow-hidden rounded-[24px] border border-border bg-surface text-ink shadow-2xl relative flex flex-col"
-      aria-label={`LevelGit ${summary.periodLabel.toLowerCase()} recap for @${username}`}
-    >
-      {/* Editorial design: subtle line-based separators and precise grid alignment */}
-      <div className="flex h-full flex-col p-8">
-        <header className="flex justify-between items-start mb-12">
-          <div>
-            <div className="font-display font-semibold text-ink text-sm">LevelGit</div>
-            <div className="font-mono text-[10px] text-muted tracking-widest mt-0.5">U/{username.toUpperCase()}</div>
-          </div>
-          <div className="text-right">
-            <div className="font-mono text-[10px] text-muted uppercase tracking-widest">Recap</div>
-            <div className="font-mono text-sm font-medium text-ink mt-0.5">
-              {formatDateKey(summary.startKey, { includeYear: false })} – {formatDateKey(summary.endKey, { includeYear: false })}
+    <div className="w-full" style={{ aspectRatio: '9/16' }}>
+      <article
+        ref={ref}
+        className="relative w-[1080px] h-[1920px] bg-[#0B0D12] text-white overflow-hidden shadow-2xl select-none"
+        style={{ transformOrigin: 'top left' }}
+        aria-label={`LevelGit ${summary.periodLabel.toLowerCase()} recap for @${username}`}
+      >
+        {/* Mesh Gradient Background */}
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_var(--tw-gradient-stops))] from-indigo-500/20 via-transparent to-transparent" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_bottom_left,_var(--tw-gradient-stops))] from-accent/20 via-transparent to-transparent" />
+
+        {/* Content Container with Safe Zones */}
+        <div className="relative h-full flex flex-col justify-between p-[120px_80px]">
+          
+          {/* Header */}
+          <header className="flex justify-between items-start">
+            <div>
+              <div className="font-sans font-bold text-2xl tracking-tighter">LevelGit</div>
+              <div className="font-mono text-xl text-white/50 tracking-widest mt-2">U/{username.toUpperCase()}</div>
             </div>
-          </div>
-        </header>
-
-        <section className="flex-1">
-          <h1 className="font-display text-[2.5rem] leading-[0.9] font-bold tracking-tight text-ink mb-10">
-            Your {summary.periodLabel.toLowerCase()}<br/>
-            <span className="text-muted/60">in commits</span>
-          </h1>
-
-          <div className="space-y-8">
-            <div className="relative">
-              <div className="text-[11px] font-semibold uppercase tracking-widest text-muted mb-2">Total XP</div>
-              <div className="font-mono text-6xl font-bold tracking-tighter text-ink">{summary.xpLabel.replace(' XP', '')}</div>
-              <div className="absolute top-0 right-0 h-full w-px bg-border/50" />
+            <div className="text-right">
+              <div className="font-mono text-xl text-white/50 tracking-widest uppercase">Recap</div>
+              <div className="font-mono text-2xl font-medium mt-1">
+                {summary.periodLabel.toUpperCase()}
+              </div>
             </div>
+          </header>
 
-            <div className="grid grid-cols-2 gap-x-8 gap-y-6">
+          {/* Hero Achievement */}
+          <section className="flex flex-col justify-center flex-1">
+            <h1 className="font-sans text-[120px] leading-[0.9] font-black tracking-tighter text-white mb-16">
+              YOUR {summary.periodLabel.toUpperCase()}<br/>
+              <span className="text-white/40">IN COMMITS</span>
+            </h1>
+
+            {/* Bento Grid */}
+            <div className="grid grid-cols-2 gap-6">
+              <div className="col-span-2 rounded-[32px] bg-white/5 p-10 border border-white/10 backdrop-blur-md">
+                <div className="font-mono text-8xl font-black tracking-tighter">{summary.xpLabel.replace(' XP', '')}</div>
+                <div className="text-2xl font-medium text-white/60 uppercase tracking-widest mt-2">Skill XP Earned</div>
+              </div>
+              
               {[
                 { label: 'Commits', value: summary.commitCount },
                 { label: summary.timeLabel || 'Focus', value: summary.focusLabel },
-                { label: 'Active days', value: summary.activeDays },
+                { label: 'Active Days', value: summary.activeDays },
                 { label: 'Streak', value: `${summary.momentum.currentRunDays}d` },
               ].map((stat, i) => (
-                <div key={i} className="border-t border-border/50 pt-3">
-                  <div className="text-[10px] uppercase tracking-wider text-muted font-bold mb-0.5">{stat.label}</div>
-                  <div className="font-mono text-lg font-semibold text-ink">{stat.value}</div>
+                <div key={i} className="rounded-[32px] bg-white/5 p-8 border border-white/10 backdrop-blur-md">
+                  <div className="text-sm uppercase tracking-widest text-white/50 font-bold mb-2">{stat.label}</div>
+                  <div className="font-mono text-4xl font-bold">{stat.value}</div>
                 </div>
               ))}
             </div>
-          </div>
-        </section>
+          </section>
 
-        <footer className="mt-10 border-t border-border/50 pt-6">
-          <div className="flex items-end justify-between">
-            <div className="grid grid-flow-col gap-0.5" style={{ gridTemplateRows: 'repeat(7, 1fr)' }}>
-              {heatDays.map((dateKey) => (
-                <div
-                  key={dateKey}
-                  className={`h-1.5 w-1.5 rounded-[1px] ${HEAT_CLASSES[heatLevel(summary.byDate[dateKey]?.heat ?? 0)]}`}
-                />
-              ))}
+          {/* Footer */}
+          <footer className="mt-12 flex items-end justify-between">
+            <div className="flex flex-col gap-3">
+              <div className="text-sm text-white/50 font-mono tracking-widest uppercase">Commit Activity</div>
+              <div className="grid gap-1.5" style={{ gridTemplateRows: 'repeat(7, 1fr)', gridAutoFlow: 'column' }}>
+                {heatDays.map((dateKey) => (
+                  <div
+                    key={dateKey}
+                    className={`h-4 w-4 rounded-sm ${HEAT_CLASSES[heatLevel(summary.byDate[dateKey]?.heat ?? 0)]}`}
+                  />
+                ))}
+              </div>
             </div>
-            <div className="font-mono text-[10px] text-muted uppercase tracking-widest text-right">
+            <div className="font-mono text-2xl text-white/70 uppercase tracking-widest text-right">
               levelgit.app<br/>U/{username}
             </div>
-          </div>
-        </footer>
-      </div>
-    </article>
+          </footer>
+        </div>
+      </article>
+    </div>
   )
 })
 

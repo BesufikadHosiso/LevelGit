@@ -124,8 +124,8 @@ const FocusMinutesCard = ({
                       <div className="h-6 flex items-center justify-center overflow-hidden">
                         <span
                           className={cn(
-                            'text-[10px] sm:text-xs font-mono text-muted whitespace-nowrap tracking-tighter',
-                            isToday && 'font-bold text-accent',
+                            'text-[10px] sm:text-xs text-muted whitespace-nowrap tracking-tighter',
+                            isToday && 'font-semibold text-accent',
                           )}
                           aria-hidden="true"
                           title={shortDate}

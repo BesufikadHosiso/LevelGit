@@ -63,12 +63,17 @@ const WrappedView = ({
       // Create a temporary clone for a clean export without UI artifacts/constraints
       const clone = node.cloneNode(true)
       clone.style.position = 'absolute'
-      clone.style.top = '-9999px'
-      clone.style.maxWidth = '1080px'
-      clone.style.height = 'auto'
+      clone.style.top = '0'
+      clone.style.left = '0'
+      clone.style.zIndex = '-1'
+      clone.style.width = '1080px'
+      clone.style.height = '1350px'
+      clone.style.maxWidth = 'none'
+      clone.style.opacity = '1'
+      clone.style.visibility = 'visible'
       document.body.appendChild(clone)
       
-      const pixelRatio = 2 // Fixed high-res ratio for crisp 1080px-based exports
+      const pixelRatio = 1
       const dataUrl = await toPng(clone, {
         cacheBust: true,
         pixelRatio,

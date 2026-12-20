@@ -102,7 +102,7 @@ const WrappedView = ({
     )
   } else {
     body = (
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_240px] lg:items-start">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_240px] lg:items-start pb-safe">
         <div className="mx-auto w-full max-w-xl">
           <WrappedPoster
             ref={posterRef}

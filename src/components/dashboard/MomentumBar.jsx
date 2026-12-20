@@ -109,9 +109,9 @@ const MomentumBar = ({ momentum, activeDates = [], todayKey }) => {
                     className={cn(
                       'flex aspect-square flex-col items-center justify-center rounded-input border font-sans',
                       isActive
-                        ? 'border-moss/40 bg-moss text-on-accent font-semibold shadow-sm'
+                        ? 'border-moss/40 bg-moss-soft text-moss font-semibold'
                         : isFrozen
-                          ? 'border-amber/40 bg-amber text-on-accent font-semibold shadow-sm'
+                          ? 'border-amber/40 bg-amber-soft text-amber font-semibold'
                           : 'border-border bg-surface-2 text-muted',
                       isToday && 'ring-2 ring-accent ring-offset-1 ring-offset-surface',
                     )}
@@ -132,11 +132,11 @@ const MomentumBar = ({ momentum, activeDates = [], todayKey }) => {
 
           <ul className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted">
             <li className="inline-flex items-center gap-1.5">
-              <span className="h-3 w-3 rounded-[3px] bg-moss" />
+              <span className="h-3 w-3 rounded-[3px] border border-moss/40 bg-moss-soft" />
               Active
             </li>
             <li className="inline-flex items-center gap-1.5">
-              <span className="h-3 w-3 rounded-[3px] bg-amber" />
+              <span className="h-3 w-3 rounded-[3px] border border-amber/40 bg-amber-soft" />
               Frozen
             </li>
             <li className="inline-flex items-center gap-1.5">

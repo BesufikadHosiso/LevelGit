@@ -322,8 +322,8 @@
    320px up without page-level overflow. Layout only; colors come from tokens. */
 .heatmap {
   container-type: inline-size;
-  --heat-cell: clamp(9px, 3.4cqw, 24px);
-  --heat-gap: clamp(2px, 0.9cqw, 6px);
+  --heat-cell: clamp(10px, 3.8cqw, 28px);
+  --heat-gap: clamp(3px, 1.2cqw, 8px);
 }
 
 .heatmap-months,

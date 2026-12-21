@@ -3,16 +3,14 @@ import { GitCommitHorizontal, Plus, RotateCcw } from 'lucide-react'
 import Button from '../components/ui/Button'
 import Card from '../components/ui/Card'
 import EmptyState from '../components/ui/EmptyState'
-import Input from '../components/ui/Input'
 import Modal from '../components/ui/Modal'
-import Select from '../components/ui/Select'
 import Skeleton from '../components/ui/Skeleton'
 import CommitCard from '../components/commits/CommitCard'
 import CommitComposer from '../components/commits/CommitComposer'
+import CommitsToolbar from '../components/commits/CommitsToolbar'
 import { useAuth } from '../app/useAuth'
 import { usePageTitle } from '../lib/usePageTitle'
 import { getProfileTimeZone, todayKeyInTimeZone } from '../lib/dates'
-import { DATE_RANGE_OPTIONS } from '../lib/commits'
 import { useDebouncedValue } from '../hooks/useDebouncedValue'
 import { COMMITS_PAGE_SIZE, useCommits, useDeleteCommit } from '../features/commits/queries'
 import { useSkills } from '../features/skills/queries'
@@ -104,50 +102,18 @@ const Commits = () => {
         </Button>
       </header>
 
-      <Card className="p-4 sm:p-5">
-        <search>
-          <form
-            role="search"
-            aria-label="Filter commits"
-            onSubmit={(event) => event.preventDefault()}
-            className="grid gap-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1fr)_auto] lg:items-end"
-          >
-            <Input
-              containerClassName="sm:col-span-2 lg:col-span-1"
-              label="Search"
-              type="search"
-              placeholder="Title, insight, or what you built"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              autoComplete="off"
-              enterKeyHint="search"
-            />
-            <Select
-              label="Skill"
-              options={skillOptions}
-              value={skillId}
-              onChange={(event) => setSkillId(event.target.value)}
-              disabled={skillsQuery.isLoading}
-            />
-            <Select
-              label="Date"
-              options={DATE_RANGE_OPTIONS}
-              value={dateRange}
-              onChange={(event) => setDateRange(event.target.value)}
-            />
-            <Button
-              type="button"
-              variant="ghost"
-              onClick={clearFilters}
-              disabled={!hasFilters}
-              className="w-full justify-center sm:col-span-2 lg:col-span-1 lg:w-auto"
-            >
-              <RotateCcw className="h-4 w-4" aria-hidden="true" />
-              Clear
-            </Button>
-          </form>
-        </search>
-      </Card>
+      <CommitsToolbar
+        search={search}
+        onSearchChange={setSearch}
+        skillId={skillId}
+        onSkillChange={setSkillId}
+        dateRange={dateRange}
+        onDateRangeChange={setDateRange}
+        skillOptions={skillOptions}
+        skillsLoading={skillsQuery.isLoading}
+        onClear={clearFilters}
+        hasFilters={hasFilters}
+      />
 
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm text-muted" aria-live="polite">
@@ -160,9 +126,6 @@ const Commits = () => {
             <span className="ml-2 text-xs">Updating…</span>
           ) : null}
         </p>
-        {hasFilters && (
-          <p className="text-xs text-muted">Filters are applied to your timeline.</p>
-        )}
       </div>
 
       {actionError && (

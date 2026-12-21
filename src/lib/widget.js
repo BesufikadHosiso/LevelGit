@@ -3,8 +3,8 @@ import { levelProgress, sumCommitXp } from './levels.js'
 import { buildDailyActivity, computeMomentum, getActiveDates } from './momentum.js'
 
 const WIDGET_DAYS = 365
-const WIDTH = 920
-const HEIGHT = 360
+const WIDTH = 1200
+const HEIGHT = 630
 
 function escapeXml(value) {
   return String(value ?? '')
@@ -48,14 +48,14 @@ export function buildWidgetViewModel({
     .sort((a, b) => (Number(b.xp) || 0) - (Number(a.xp) || 0))
     .slice(0, 3)
     .map((skill) => ({
-      name: truncate(skill.name, 22),
+      name: truncate(skill.name, 26),
       xp: Math.max(0, Number(skill.xp) || 0),
       level: Math.max(1, Number(skill.level) || 1),
     }))
 
   return {
     username: profile?.username || '',
-    displayName: truncate(profile?.display_name || `@${profile?.username || 'developer'}`, 34),
+    displayName: truncate(profile?.display_name || `@${profile?.username || 'developer'}`, 38),
     commitCount: commits.length,
     totalXp,
     level: levelProgress(totalXp).level,
@@ -120,12 +120,13 @@ export async function fetchWidgetData({ username, supabaseUrl, anonKey, fetchImp
   })
 }
 
-function statCard({ x, y, label, value, accent }) {
+function stat({ x, y, label, value, accent }) {
   return `
     <g transform="translate(${x} ${y})">
-      <rect width="176" height="86" rx="18" fill="#141821" stroke="#273041" />
-      <text class="label" x="20" y="32">${escapeXml(label)}</text>
-      <text class="value" x="20" y="66" fill="${accent}">${escapeXml(value)}</text>
+      <rect width="236" height="132" rx="26" fill="#FFFFFF" fill-opacity="0.045" stroke="#FFFFFF" stroke-opacity="0.12" />
+      <rect x="1" y="1" width="234" height="130" rx="25" fill="url(#glassSheen)" fill-opacity="0.35" />
+      <text class="label" x="28" y="42">${escapeXml(label)}</text>
+      <text class="value" x="28" y="96" fill="${accent}">${escapeXml(value)}</text>
     </g>`
 }
 
@@ -142,87 +143,136 @@ export function renderWidgetSvg(view) {
   const skillRows = skills.length
     ? skills
         .map((skill, index) => {
-          const y = 212 + index * 42
-          const barWidth = Math.max(10, Math.round((skill.xp / maxXp) * 420))
+          const y = 398 + index * 54
+          const track = 470
+          const barWidth = Math.max(14, Math.round((skill.xp / maxXp) * track))
           return `
-    <text class="skill" x="56" y="${y}">${escapeXml(skill.name)}</text>
-    <text class="skill-meta" x="500" y="${y}" text-anchor="end">L${escapeXml(skill.level)} · ${formatCount(skill.xp)} XP</text>
-    <rect x="520" y="${y - 11}" width="344" height="10" rx="5" fill="#202633"/>
-    <rect x="520" y="${y - 11}" width="${barWidth > 344 ? 344 : barWidth}" height="10" rx="5" fill="url(#bar)" />`
+    <g transform="translate(96 ${y})">
+      <text class="skill" x="0" y="0">${escapeXml(skill.name)}</text>
+      <text class="skill-meta" x="500" y="0" text-anchor="end">L${escapeXml(skill.level)} · ${formatCount(skill.xp)} XP</text>
+      <rect x="530" y="-14" width="${track}" height="12" rx="6" fill="#FFFFFF" fill-opacity="0.08" />
+      <rect x="530" y="-14" width="${Math.min(track, barWidth)}" height="12" rx="6" fill="url(#bar)" />
+      <rect x="530" y="-14" width="${Math.min(track, barWidth)}" height="12" rx="6" fill="url(#barGlow)" fill-opacity="0.35" />
+    </g>`
         })
         .join('')
     : `
-    <text class="empty" x="56" y="238">Tag a commit to grow your first skill.</text>
-    <text class="empty-sub" x="56" y="266">Your top skills will appear here automatically.</text>`
+    <g transform="translate(96 418)">
+      <text class="empty">Tag a commit to grow your first skill.</text>
+      <text class="empty-sub" y="34">Your top skills will appear here automatically.</text>
+    </g>`
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}" role="img" aria-labelledby="title desc">
   <title id="title">LevelGit progress for ${username}</title>
   <desc id="desc">Level ${level}, ${escapeXml(streakValue)} streak, ${commitsValue} commits, ${xpValue} XP.</desc>
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#10141B" />
-      <stop offset="100%" stop-color="#0B0D12" />
+      <stop offset="0%" stop-color="#0E1117" />
+      <stop offset="55%" stop-color="#0B0D12" />
+      <stop offset="100%" stop-color="#121018" />
     </linearGradient>
-    <linearGradient id="glow" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#7CFFB2" stop-opacity="0.32" />
-      <stop offset="100%" stop-color="#7C8CFF" stop-opacity="0.0" />
+    <radialGradient id="glowA" cx="0" cy="0" r="1" gradientTransform="translate(980 70) rotate(90) scale(320 420)">
+      <stop offset="0%" stop-color="#7CFFB2" stop-opacity="0.34" />
+      <stop offset="100%" stop-color="#7CFFB2" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="glowB" cx="0" cy="0" r="1" gradientTransform="translate(220 560) rotate(90) scale(260 360)">
+      <stop offset="0%" stop-color="#7C8CFF" stop-opacity="0.28" />
+      <stop offset="100%" stop-color="#7C8CFF" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="glowC" cx="0" cy="0" r="1" gradientTransform="translate(860 520) rotate(90) scale(180 260)">
+      <stop offset="0%" stop-color="#FF8B6A" stop-opacity="0.16" />
+      <stop offset="100%" stop-color="#FF8B6A" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="0.3" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.14" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.03" />
+    </linearGradient>
+    <linearGradient id="glassSheen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.18" />
+      <stop offset="45%" stop-color="#FFFFFF" stop-opacity="0.0" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.06" />
     </linearGradient>
     <linearGradient id="bar" x1="0" y1="0" x2="1" y2="0">
       <stop offset="0%" stop-color="#7CFFB2" />
-      <stop offset="100%" stop-color="#44C27A" />
+      <stop offset="100%" stop-color="#3ECF8E" />
     </linearGradient>
-    <pattern id="grid" x="0" y="0" width="32" height="32" patternUnits="userSpaceOnUse">
-      <path d="M32 0H0V32" fill="none" stroke="#FFFFFF" stroke-opacity="0.03" />
+    <linearGradient id="barGlow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.9" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+    </linearGradient>
+    <pattern id="grid" x="0" y="0" width="36" height="36" patternUnits="userSpaceOnUse">
+      <path d="M36 0H0V36" fill="none" stroke="#FFFFFF" stroke-opacity="0.028" />
     </pattern>
+    <filter id="noise">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch" result="noise" />
+      <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 0.06 0" />
+    </filter>
+    <filter id="softShadow" x="-5%" y="-10%" width="110%" height="130%">
+      <feDropShadow dx="0" dy="18" stdDeviation="18" flood-color="#000000" flood-opacity="0.35" />
+    </filter>
   </defs>
   <style>
-    .sans { font-family: "Geist Sans", "Inter", "Segoe UI", Arial, sans-serif; }
-    .mono { font-family: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
-    .brand { font: 700 28px "Geist Sans", "Inter", "Segoe UI", Arial, sans-serif; fill: #F5F5F3; }
+    .sans { font-family: "Geist Sans", "Inter", "SF Pro Display", "Segoe UI", Arial, sans-serif; }
+    .mono { font-family: "Geist Mono", "SF Mono", ui-monospace, Menlo, monospace; }
+    .brand { font: 700 40px "Geist Sans", "Inter", "SF Pro Display", "Segoe UI", Arial, sans-serif; fill: #F5F5F3; letter-spacing: -0.5px; }
     .brand-accent { fill: #7CFFB2; }
-    .sub { font: 500 18px "Geist Sans", "Inter", "Segoe UI", Arial, sans-serif; fill: #A7B0BE; }
-    .handle { font: 500 17px "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace; fill: #8E98A8; }
-    .label { font: 600 13px "Geist Sans", "Inter", "Segoe UI", Arial, sans-serif; fill: #8E98A8; letter-spacing: 1.2px; text-transform: uppercase; }
-    .value { font: 700 34px "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
-    .section { font: 600 13px "Geist Sans", "Inter", "Segoe UI", Arial, sans-serif; fill: #8E98A8; letter-spacing: 1.4px; text-transform: uppercase; }
-    .skill { font: 500 20px "Geist Sans", "Inter", "Segoe UI", Arial, sans-serif; fill: #EEF2F7; }
-    .skill-meta { font: 500 15px "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace; fill: #9AA5B5; }
-    .empty { font: 500 20px "Geist Sans", "Inter", "Segoe UI", Arial, sans-serif; fill: #D7DEE8; }
-    .empty-sub { font: 400 16px "Geist Sans", "Inter", "Segoe UI", Arial, sans-serif; fill: #8E98A8; }
-    .footer { font: 500 15px "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace; fill: #8E98A8; }
+    .sub { font: 500 24px "Geist Sans", "Inter", "SF Pro Display", "Segoe UI", Arial, sans-serif; fill: #D9E1EB; }
+    .handle { font: 500 20px "Geist Mono", "SF Mono", ui-monospace, Menlo, monospace; fill: #98A4B5; }
+    .eyebrow { font: 600 14px "Geist Sans", "Inter", "SF Pro Display", "Segoe UI", Arial, sans-serif; fill: #95A2B3; letter-spacing: 2.2px; text-transform: uppercase; }
+    .label { font: 600 14px "Geist Sans", "Inter", "SF Pro Display", "Segoe UI", Arial, sans-serif; fill: #97A3B4; letter-spacing: 1.8px; text-transform: uppercase; }
+    .value { font: 700 48px "Geist Mono", "SF Mono", ui-monospace, Menlo, monospace; letter-spacing: -1px; }
+    .section { font: 600 14px "Geist Sans", "Inter", "SF Pro Display", "Segoe UI", Arial, sans-serif; fill: #97A3B4; letter-spacing: 2px; text-transform: uppercase; }
+    .skill { font: 500 24px "Geist Sans", "Inter", "SF Pro Display", "Segoe UI", Arial, sans-serif; fill: #EEF2F7; }
+    .skill-meta { font: 500 18px "Geist Mono", "SF Mono", ui-monospace, Menlo, monospace; fill: #9BA7B7; }
+    .empty { font: 500 24px "Geist Sans", "Inter", "SF Pro Display", "Segoe UI", Arial, sans-serif; fill: #D7DEE8; }
+    .empty-sub { font: 400 18px "Geist Sans", "Inter", "SF Pro Display", "Segoe UI", Arial, sans-serif; fill: #97A3B4; }
+    .footer { font: 500 18px "Geist Mono", "SF Mono", ui-monospace, Menlo, monospace; fill: #98A4B5; }
   </style>
 
-  <rect x="1" y="1" width="${WIDTH - 2}" height="${HEIGHT - 2}" rx="28" fill="url(#bg)" stroke="#2A3342" />
-  <rect x="1" y="1" width="${WIDTH - 2}" height="${HEIGHT - 2}" rx="28" fill="url(#grid)" />
-  <ellipse cx="760" cy="10" rx="260" ry="170" fill="url(#glow)" />
-  <ellipse cx="120" cy="330" rx="220" ry="120" fill="#7C8CFF" fill-opacity="0.08" />
+  <rect width="${WIDTH}" height="${HEIGHT}" rx="44" fill="url(#bg)" />
+  <rect width="${WIDTH}" height="${HEIGHT}" rx="44" fill="url(#grid)" />
+  <ellipse cx="980" cy="70" rx="420" ry="320" fill="url(#glowA)" />
+  <ellipse cx="220" cy="560" rx="360" ry="260" fill="url(#glowB)" />
+  <ellipse cx="860" cy="520" rx="260" ry="180" fill="url(#glowC)" />
+  <rect width="${WIDTH}" height="${HEIGHT}" rx="44" filter="url(#noise)" opacity="0.35" />
+  <rect x="1" y="1" width="${WIDTH - 2}" height="${HEIGHT - 2}" rx="43" fill="none" stroke="#FFFFFF" stroke-opacity="0.10" />
 
-  <g transform="translate(56 58)">
-    <text class="brand">Level<tspan class="brand-accent">Git</tspan></text>
-    <text class="sub" x="0" y="38">${displayName}</text>
-    <text class="handle" x="0" y="64">/u/${username}</text>
+  <g filter="url(#softShadow)">
+    <rect x="44" y="44" width="${WIDTH - 88}" height="${HEIGHT - 88}" rx="36" fill="url(#glass)" stroke="#FFFFFF" stroke-opacity="0.14" />
+    <rect x="45" y="45" width="${WIDTH - 90}" height="${HEIGHT - 90}" rx="35" fill="url(#glassSheen)" fill-opacity="0.28" />
+  </g>
+  <path d="M80 45 H1120" stroke="#FFFFFF" stroke-opacity="0.12" />
+
+  <g transform="translate(96 112)">
+    <text class="eyebrow">Developer momentum</text>
+    <text class="brand" y="52">Level<tspan class="brand-accent">Git</tspan></text>
+    <text class="sub" y="96">${displayName}</text>
+    <text class="handle" y="130">/u/${username}</text>
   </g>
 
-  <g transform="translate(700 34)">
-    <rect width="164" height="54" rx="27" fill="#132219" stroke="#2E6A4A" />
-    <circle cx="30" cy="27" r="5" fill="#7CFFB2" />
-    <text class="mono" x="48" y="33" font-size="20" fill="#DFFFEF">LVL ${level}</text>
+  <g transform="translate(916 84)">
+    <rect width="188" height="68" rx="34" fill="#7CFFB2" fill-opacity="0.10" stroke="#7CFFB2" stroke-opacity="0.28" />
+    <circle cx="36" cy="34" r="6" fill="#7CFFB2" />
+    <text class="mono" x="58" y="42" font-size="24" fill="#DFFFEF">LVL ${level}</text>
   </g>
 
-  ${statCard({ x: 56, y: 108, label: 'Streak', value: streakValue, accent: '#FFB08F' })}
-  ${statCard({ x: 252, y: 108, label: 'Commits', value: commitsValue, accent: '#F5F5F3' })}
-  ${statCard({ x: 448, y: 108, label: 'Total XP', value: xpValue, accent: '#7CFFB2' })}
+  ${stat({ x: 96, y: 210, label: 'Streak', value: streakValue, accent: '#FFB08F' })}
+  ${stat({ x: 352, y: 210, label: 'Commits', value: commitsValue, accent: '#F5F5F3' })}
+  ${stat({ x: 608, y: 210, label: 'Total XP', value: xpValue, accent: '#7CFFB2' })}
 
-  <rect x="644" y="108" width="220" height="86" rx="18" fill="#141821" stroke="#273041" />
-  <text class="label" x="664" y="140">Momentum</text>
-  <text class="sans" x="664" y="170" font-size="22" fill="#D7DEE8">${view.streakDays > 0 ? 'Building daily' : 'Ready to start'}</text>
+  <g transform="translate(864 210)">
+    <rect width="240" height="132" rx="26" fill="#FFFFFF" fill-opacity="0.035" stroke="#FFFFFF" stroke-opacity="0.10" />
+    <text class="label" x="28" y="42">Momentum</text>
+    <text class="sans" x="28" y="86" font-size="30" fill="#EAF0F6">${view.streakDays > 0 ? 'Building daily' : 'Ready to start'}</text>
+    <text class="mono" x="28" y="114" font-size="16" fill="#98A4B5">real work, tracked</text>
+  </g>
 
-  <text class="section" x="56" y="232">Top skills</text>
-  <line x1="56" y1="246" x2="864" y2="246" stroke="#FFFFFF" stroke-opacity="0.08" />
+  <text class="section" x="96" y="390">Top skills</text>
+  <line x1="96" y1="406" x2="1104" y2="406" stroke="#FFFFFF" stroke-opacity="0.10" />
   ${skillRows}
 
-  <text class="footer" x="56" y="332">levelgit.vercel.app/u/${username}</text>
-  <text class="footer" x="864" y="332" text-anchor="end">real work, tracked</text>
+  <text class="footer" x="96" y="574">levelgit.vercel.app/u/${username}</text>
+  <text class="footer" x="1104" y="574" text-anchor="end">proof of work</text>
 </svg>
 `
 }
@@ -235,19 +285,29 @@ export function renderWidgetError(title, description) {
   <desc id="desc">${safeDescription}</desc>
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#10141B" />
+      <stop offset="0%" stop-color="#0E1117" />
       <stop offset="100%" stop-color="#0B0D12" />
     </linearGradient>
+    <radialGradient id="glowA" cx="0" cy="0" r="1" gradientTransform="translate(980 70) rotate(90) scale(320 420)">
+      <stop offset="0%" stop-color="#7CFFB2" stop-opacity="0.30" />
+      <stop offset="100%" stop-color="#7CFFB2" stop-opacity="0" />
+    </radialGradient>
+    <pattern id="grid" x="0" y="0" width="36" height="36" patternUnits="userSpaceOnUse">
+      <path d="M36 0H0V36" fill="none" stroke="#FFFFFF" stroke-opacity="0.028" />
+    </pattern>
   </defs>
   <style>
-    .sans { font-family: "Geist Sans", "Inter", "Segoe UI", Arial, sans-serif; }
-    .mono { font-family: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .sans { font-family: "Geist Sans", "Inter", "SF Pro Display", "Segoe UI", Arial, sans-serif; }
+    .mono { font-family: "Geist Mono", "SF Mono", ui-monospace, Menlo, monospace; }
   </style>
-  <rect x="1" y="1" width="${WIDTH - 2}" height="${HEIGHT - 2}" rx="28" fill="url(#bg)" stroke="#2A3342" />
-  <text class="sans" x="56" y="72" font-size="30" font-weight="700" fill="#F5F5F3">Level<tspan fill="#7CFFB2">Git</tspan></text>
-  <text class="sans" x="56" y="150" font-size="34" font-weight="600" fill="#F5F5F3">${safeTitle}</text>
-  <text class="sans" x="56" y="190" font-size="20" fill="#A7B0BE">${safeDescription}</text>
-  <text class="mono" x="56" y="320" font-size="16" fill="#8E98A8">levelgit.vercel.app</text>
+  <rect width="${WIDTH}" height="${HEIGHT}" rx="44" fill="url(#bg)" />
+  <rect width="${WIDTH}" height="${HEIGHT}" rx="44" fill="url(#grid)" />
+  <ellipse cx="980" cy="70" rx="420" ry="320" fill="url(#glowA)" />
+  <rect x="44" y="44" width="${WIDTH - 88}" height="${HEIGHT - 88}" rx="36" fill="#FFFFFF" fill-opacity="0.05" stroke="#FFFFFF" stroke-opacity="0.14" />
+  <text class="sans" x="96" y="132" font-size="40" font-weight="700" fill="#F5F5F3">Level<tspan fill="#7CFFB2">Git</tspan></text>
+  <text class="sans" x="96" y="270" font-size="52" font-weight="600" fill="#F5F5F3">${safeTitle}</text>
+  <text class="sans" x="96" y="324" font-size="26" fill="#A7B0BE">${safeDescription}</text>
+  <text class="mono" x="96" y="548" font-size="20" fill="#98A4B5">levelgit.vercel.app</text>
 </svg>
 `
 }

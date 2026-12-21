@@ -173,26 +173,21 @@ export function renderWidgetSvg(view) {
   <title id="title">LevelGit progress for u/${username}</title>
   <desc id="desc">Level ${level}, ${escapeXml(streakValue)} streak, ${commitsValue} commits, ${xpValue} XP.</desc>
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#0B1220" />
-      <stop offset="100%" stop-color="#101827" />
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0B0D12" />
+      <stop offset="100%" stop-color="#0B0D12" />
     </linearGradient>
-    <linearGradient id="mesh" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#2F6BFF" stop-opacity="0.42" />
-      <stop offset="52%" stop-color="#7A5CFF" stop-opacity="0.24" />
-      <stop offset="100%" stop-color="#22C98F" stop-opacity="0.30" />
-    </linearGradient>
-    <radialGradient id="glowA" cx="0" cy="0" r="1" gradientTransform="translate(920 40) rotate(110) scale(420 560)">
-      <stop offset="0%" stop-color="#5B8CFF" stop-opacity="0.55" />
-      <stop offset="100%" stop-color="#5B8CFF" stop-opacity="0" />
+    <radialGradient id="glowA" cx="0" cy="0" r="1" gradientTransform="translate(1040 -20) rotate(90) scale(420 420)">
+      <stop offset="0%" stop-color="#7C8CFF" stop-opacity="0.42" />
+      <stop offset="100%" stop-color="#7C8CFF" stop-opacity="0" />
     </radialGradient>
-    <radialGradient id="glowB" cx="0" cy="0" r="1" gradientTransform="translate(180 660) rotate(20) scale(420 340)">
-      <stop offset="0%" stop-color="#34D7A1" stop-opacity="0.42" />
-      <stop offset="100%" stop-color="#34D7A1" stop-opacity="0" />
+    <radialGradient id="glowB" cx="0" cy="0" r="1" gradientTransform="translate(560 360) rotate(90) scale(260 420)">
+      <stop offset="0%" stop-color="#3ECF8E" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#3ECF8E" stop-opacity="0" />
     </radialGradient>
-    <radialGradient id="glowC" cx="0" cy="0" r="1" gradientTransform="translate(640 260) rotate(90) scale(260 420)">
-      <stop offset="0%" stop-color="#8B6CFF" stop-opacity="0.28" />
-      <stop offset="100%" stop-color="#8B6CFF" stop-opacity="0" />
+    <radialGradient id="glowC" cx="0" cy="0" r="1" gradientTransform="translate(980 640) rotate(90) scale(320 360)">
+      <stop offset="0%" stop-color="#FF6B42" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#FF6B42" stop-opacity="0" />
     </radialGradient>
     <linearGradient id="glass" x1="0" y1="0" x2="0.3" y2="1">
       <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.14" />
@@ -240,12 +235,11 @@ export function renderWidgetSvg(view) {
   </style>
 
   <rect width="${WIDTH}" height="${HEIGHT}" rx="44" fill="url(#bg)" />
-  <rect width="${WIDTH}" height="${HEIGHT}" rx="44" fill="url(#mesh)" fill-opacity="0.72" />
-  <ellipse cx="920" cy="40" rx="460" ry="340" fill="url(#glowA)" />
-  <ellipse cx="180" cy="660" rx="420" ry="300" fill="url(#glowB)" />
-  <ellipse cx="640" cy="260" rx="320" ry="220" fill="url(#glowC)" />
-  <rect width="${WIDTH}" height="${HEIGHT}" rx="44" fill="url(#grid)" opacity="0.55" />
-  <rect width="${WIDTH}" height="${HEIGHT}" rx="44" filter="url(#noise)" opacity="0.18" />
+  <ellipse cx="1040" cy="-20" rx="460" ry="420" fill="url(#glowA)" />
+  <ellipse cx="560" cy="360" rx="420" ry="260" fill="url(#glowB)" />
+  <ellipse cx="980" cy="640" rx="360" ry="300" fill="url(#glowC)" />
+  <rect width="${WIDTH}" height="${HEIGHT}" rx="44" fill="url(#grid)" opacity="0.45" />
+  <rect width="${WIDTH}" height="${HEIGHT}" rx="44" filter="url(#noise)" opacity="0.12" />
   <rect x="1" y="1" width="${WIDTH - 2}" height="${HEIGHT - 2}" rx="43" fill="none" stroke="#FFFFFF" stroke-opacity="0.10" />
 
   <g filter="url(#softShadow)">
@@ -285,18 +279,17 @@ export function renderWidgetError(title, description) {
   <title id="title">${safeTitle}</title>
   <desc id="desc">${safeDescription}</desc>
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#0B1220" />
-      <stop offset="100%" stop-color="#101827" />
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0B0D12" />
+      <stop offset="100%" stop-color="#0B0D12" />
     </linearGradient>
-    <linearGradient id="mesh" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#2F6BFF" stop-opacity="0.42" />
-      <stop offset="52%" stop-color="#7A5CFF" stop-opacity="0.24" />
-      <stop offset="100%" stop-color="#22C98F" stop-opacity="0.30" />
-    </linearGradient>
-    <radialGradient id="glowA" cx="0" cy="0" r="1" gradientTransform="translate(920 40) rotate(110) scale(420 560)">
-      <stop offset="0%" stop-color="#5B8CFF" stop-opacity="0.50" />
-      <stop offset="100%" stop-color="#5B8CFF" stop-opacity="0" />
+    <radialGradient id="glowA" cx="0" cy="0" r="1" gradientTransform="translate(1040 -20) rotate(90) scale(420 420)">
+      <stop offset="0%" stop-color="#7C8CFF" stop-opacity="0.38" />
+      <stop offset="100%" stop-color="#7C8CFF" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="glowC" cx="0" cy="0" r="1" gradientTransform="translate(980 640) rotate(90) scale(320 360)">
+      <stop offset="0%" stop-color="#FF6B42" stop-opacity="0.18" />
+      <stop offset="100%" stop-color="#FF6B42" stop-opacity="0" />
     </radialGradient>
     <pattern id="grid" x="0" y="0" width="36" height="36" patternUnits="userSpaceOnUse">
       <path d="M36 0H0V36" fill="none" stroke="#FFFFFF" stroke-opacity="0.028" />
@@ -308,9 +301,10 @@ export function renderWidgetError(title, description) {
     .desc { font: 400 26px "Geist Sans", "Inter Tight", system-ui, -apple-system, sans-serif; fill: #A7B0BE; }
   </style>
   <rect width="${WIDTH}" height="${HEIGHT}" rx="44" fill="url(#bg)" />
-  <rect width="${WIDTH}" height="${HEIGHT}" rx="44" fill="url(#mesh)" fill-opacity="0.72" />
-  <ellipse cx="920" cy="40" rx="460" ry="340" fill="url(#glowA)" />
-  <rect width="${WIDTH}" height="${HEIGHT}" rx="44" fill="url(#grid)" opacity="0.55" />
+  <ellipse cx="1040" cy="-20" rx="460" ry="420" fill="url(#glowA)" />
+  <ellipse cx="980" cy="640" rx="360" ry="300" fill="url(#glowC)" />
+  <rect width="${WIDTH}" height="${HEIGHT}" rx="44" fill="url(#grid)" opacity="0.45" />
+  <rect width="${WIDTH}" height="${HEIGHT}" rx="44" filter="url(#noise)" opacity="0.12" />
   <rect x="44" y="44" width="${WIDTH - 88}" height="${HEIGHT - 88}" rx="36" fill="#FFFFFF" fill-opacity="0.05" stroke="#FFFFFF" stroke-opacity="0.14" />
   <text class="brand" x="96" y="132">Level<tspan fill="#7CFFB2">Git</tspan></text>
   <text class="title" x="96" y="300">${safeTitle}</text>

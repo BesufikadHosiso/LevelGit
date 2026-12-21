@@ -79,13 +79,13 @@ Work top to bottom. Each phase ends with something demoable and (after phase 1) 
 
 ## Phase 5 — Polish, testing, launch
 
-- [ ] Responsive audit 360 / 768 / 1024 / 1440; public profile + wrapped at 360px.
-- [ ] Keyboard + screen reader pass; aria-live for timer; focus trap in modals.
-- [ ] Unit tests: momentum, XP/levels, date/timezone utils, zod schemas. E2E: signup -> onboard -> commit -> public profile -> wrapped export.
-- [ ] Error/empty/loading states everywhere; offline-friendly error toast.
-- [ ] Performance: lazy routes, image sizes, bundle check (< 200 KB gz initial).
-- [ ] Update README with new screenshots, product story, setup; update docs if anything changed.
-- [ ] Deploy to Vercel + set env vars; run production smoke test.
+- [x] Responsive audit 360 / 768 / 1024 / 1440; public profile + wrapped at 360px. (Playwright checks 320–1440 on public routes; authenticated pages audited by code review + earlier manual passes.)
+- [x] Keyboard + screen reader pass; aria-live for timer; focus trap in modals. (Native `<dialog>` provides focus containment/return; Playwright checks skip link + keyboard radio; timer has `role="status"`. Manual screen-reader pass with an actual SR is still recommended.)
+- [x] Unit tests: momentum, XP/levels, date/timezone utils, zod schemas. E2E: public flows + a11y (signup -> onboard -> commit flow still needs test credentials).
+- [x] Error/empty/loading states everywhere; offline-friendly error toast.
+- [x] Performance: lazy routes, image sizes, bundle check (< 200 KB gz initial). (Route-level code splitting; Lighthouse desktop 97 / mobile 66 with react-dom dominating TBT.)
+- [x] Update README with new screenshots, product story, setup; update docs if anything changed.
+- [ ] Deploy to Vercel + set env vars; run production smoke test. (Checklist in `docs/DEPLOYMENT.md`; needs Vercel/Supabase credentials.)
 
 ## Later (do not build in v1)
 

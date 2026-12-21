@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ArrowLeft, Download, RefreshCw } from 'lucide-react'
 import Button from '../ui/Button'
@@ -33,6 +33,9 @@ function PeriodPicker({ period, onChange }) {
   )
 }
 
+const POSTER_W = 1080
+const POSTER_H = 1920
+
 const WrappedView = ({
   username,
   displayName,
@@ -47,9 +50,24 @@ const WrappedView = ({
   isSample = false,
 }) => {
   const posterRef = useRef(null)
+  const previewFrameRef = useRef(null)
   const navigate = useNavigate()
   const [exporting, setExporting] = useState(false)
   const [exportError, setExportError] = useState('')
+  const [previewScale, setPreviewScale] = useState(0.35)
+
+  useEffect(() => {
+    const frame = previewFrameRef.current
+    if (!frame) return
+    const update = () => {
+      const width = frame.clientWidth
+      if (width > 0) setPreviewScale(width / POSTER_W)
+    }
+    update()
+    const ro = new ResizeObserver(update)
+    ro.observe(frame)
+    return () => ro.disconnect()
+  }, [isLoading, error, summary])
 
   const downloadPoster = async () => {
     const node = posterRef.current
@@ -57,35 +75,23 @@ const WrappedView = ({
     setExportError('')
     setExporting(true)
     try {
+      if (document.fonts?.ready) await document.fonts.ready
+
       const { toPng } = await import('html-to-image')
-      const surface = getComputedStyle(document.documentElement).getPropertyValue('--surface').trim()
-      
-      // Create a temporary clone for a clean export without UI artifacts/constraints
-      const clone = node.cloneNode(true)
-      clone.style.position = 'absolute'
-      clone.style.top = '0'
-      clone.style.left = '0'
-      clone.style.zIndex = '-1'
-      clone.style.width = '1080px'
-      clone.style.height = '1350px'
-      clone.style.maxWidth = 'none'
-      clone.style.opacity = '1'
-      clone.style.visibility = 'visible'
-      document.body.appendChild(clone)
-      
-      const pixelRatio = 1
-      const dataUrl = await toPng(clone, {
+      const dataUrl = await toPng(node, {
         cacheBust: true,
-        pixelRatio,
-        backgroundColor: surface || undefined,
+        pixelRatio: 2,
+        width: POSTER_W,
+        height: POSTER_H,
+        canvasWidth: POSTER_W * 2,
+        canvasHeight: POSTER_H * 2,
+        backgroundColor: '#0B0D12',
         style: {
           transform: 'none',
-          boxShadow: 'none',
-        }
+          margin: '0',
+        },
       })
-      
-      document.body.removeChild(clone)
-      
+
       const link = document.createElement('a')
       link.download = `levelgit-${username}-wrapped-${period}.png`
       link.href = dataUrl
@@ -102,7 +108,7 @@ const WrappedView = ({
   if (isLoading) {
     body = (
       <div className="space-y-5" role="status" aria-label="Loading wrapped">
-        <Skeleton className="mx-auto aspect-[4/5] w-full max-w-xl rounded-card" />
+        <Skeleton className="mx-auto aspect-[9/16] w-full max-w-[420px] rounded-card" />
         <Skeleton className="mx-auto h-12 w-64 rounded-input" />
       </div>
     )
@@ -123,20 +129,32 @@ const WrappedView = ({
     )
   } else {
     body = (
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_240px] lg:items-start pb-safe">
-        <div className="mx-auto w-full max-w-xl">
-          <WrappedPoster
-            ref={posterRef}
-            username={username}
-            displayName={displayName}
-            summary={summary}
-          />
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,420px)_minmax(0,280px)] lg:items-start lg:justify-center pb-safe">
+        <div className="mx-auto w-full max-w-[420px]">
+          <div
+            ref={previewFrameRef}
+            className="relative w-full overflow-hidden rounded-[24px] border border-border shadow-popover bg-[#0B0D12]"
+            style={{ height: Math.round(POSTER_H * previewScale) }}
+            aria-label="Wrapped poster preview"
+          >
+            <div
+              style={{
+                width: POSTER_W,
+                height: POSTER_H,
+                transform: `scale(${previewScale})`,
+                transformOrigin: 'top left',
+              }}
+            >
+              <WrappedPoster ref={posterRef} username={username} displayName={displayName} summary={summary} />
+            </div>
+          </div>
+          <p className="mt-3 text-center text-xs text-muted">Preview scaled to fit. Export is a full 1080×1920 PNG.</p>
         </div>
 
         <Card as="aside" padded={false} className="p-5">
           <h2 className="text-base font-semibold text-ink">Share this recap</h2>
           <p className="mt-1.5 text-sm leading-relaxed text-muted">
-            Export the 4:5 poster, or send the same view as a link.
+            Download a crisp 9:16 poster (1080×1920) made for sharing.
           </p>
           <div className="mt-4 flex flex-col gap-2">
             <Button onClick={downloadPoster} loading={exporting} fullWidth>

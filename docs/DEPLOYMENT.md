@@ -4,11 +4,11 @@ Deploy target: Vercel (static Vite build + `api/` serverless functions) and Supa
 
 ## 1. Supabase
 
-- [ ] Apply `supabase/schema.sql` to the production project.
+- [x] `supabase/schema.sql` applied to the project (done manually in the SQL editor).
 - [ ] Confirm Storage bucket `avatars` exists with its policies.
 - [ ] Auth → URL Configuration: set Site URL to the production origin and add `https://<domain>/auth/callback` (plus `http://localhost:5173/auth/callback` for local work).
-- [ ] Deploy edge functions: `supabase functions deploy sync-github --project-ref <ref>` and `supabase functions deploy delete-account --project-ref <ref>` (see `supabase/functions/README.md`).
-- [ ] Set function secrets (e.g. `GITHUB_TOKEN`) with `supabase secrets set`.
+- [x] Edge functions `sync-github` and `delete-account` are deployed and responding (verified: they return `401 Invalid session` without a user JWT, not `404`).
+- [ ] Set function secrets (e.g. `GITHUB_TOKEN`) with `supabase secrets set` if GitHub sync should have a higher rate limit.
 
 ## 2. Vercel
 

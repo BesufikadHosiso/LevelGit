@@ -35,8 +35,7 @@ test('widget SVG escapes profile text and keeps valid XML', () => {
     topSkills: [{ name: 'React', xp: 100, level: 3, commitCount: 4 }],
   })
 
-  assert.match(svg, /demo&lt;&amp;&quot;&gt;&apos;/)
-  assert.match(svg, /@demo&lt;&amp;&quot;&gt;&apos;/)
+  assert.match(svg, /u\/demo&lt;&amp;&quot;&gt;&apos;/)
   assert.match(svg, /LVL 3/)
   assert.match(svg, /<svg xmlns=/)
 })

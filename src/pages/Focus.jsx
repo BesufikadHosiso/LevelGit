@@ -18,6 +18,13 @@ import {
   suggestFocusMinutes,
   writeFocusPrefs,
 } from '../lib/focusTimer'
+import {
+  alertTimerEnd,
+  getNotificationPermission,
+  primeChime,
+  requestNotificationPermission,
+  showTimerNotification,
+} from '../lib/notifications'
 
 const NO_PREFILL = {}
 const ENERGY_CHOICES = [
@@ -40,11 +47,6 @@ const ENERGY_DOT_STYLES = {
   high: 'bg-accent',
 }
 
-function getNotificationState() {
-  if (typeof Notification === 'undefined') return 'unsupported'
-  return Notification.permission
-}
-
 const Focus = () => {
   usePageTitle('Focus · LevelGit')
   const { user } = useAuth()
@@ -60,7 +62,7 @@ const Focus = () => {
   const [completion, setCompletion] = useState(null)
   const [composer, setComposer] = useState(null)
   const [discardOpen, setDiscardOpen] = useState(false)
-  const [notificationState, setNotificationState] = useState(getNotificationState)
+  const [notificationState, setNotificationState] = useState(getNotificationPermission)
 
   useEffect(() => {
     writeFocusPrefs({ minutes, energy })
@@ -88,15 +90,10 @@ const Focus = () => {
         setCompletion((current) =>
           current ? { ...current, saving: false, session } : current,
         )
-        if (getNotificationState() === 'granted') {
-          try {
-            new Notification('Focus session complete', {
-              body: `${finishedTimer.minutes} minutes saved. Add a commit when you are ready.`,
-            })
-          } catch {
-            // Notifications are a convenience; the in-app notice is enough.
-          }
-        }
+        alertTimerEnd({
+          title: 'Focus session complete',
+          body: `${finishedTimer.minutes} minutes saved. Add a commit when you are ready.`,
+        })
       } catch (saveError) {
         const message = saveError?.message || 'Could not save this focus session.'
         setError(message)
@@ -117,9 +114,17 @@ const Focus = () => {
   }
 
   const requestAlerts = async () => {
-    if (getNotificationState() === 'unsupported') return
-    const permission = await Notification.requestPermission()
+    if (notificationState === 'unsupported') return
+    const permission = await requestNotificationPermission()
     setNotificationState(permission)
+    if (permission === 'granted') {
+      primeChime()
+      showTimerNotification({
+        title: 'Timer alerts are on',
+        body: 'You will hear a chime when a focus session ends.',
+        tag: 'levelgit-alerts-enabled',
+      })
+    }
   }
 
   const logCommit = () => {
@@ -377,7 +382,10 @@ const Focus = () => {
             size="lg"
             fullWidth
             className="mt-7"
-            onClick={() => start({ minutes, energy })}
+            onClick={() => {
+              primeChime()
+              start({ minutes, energy })
+            }}
           >
             <Play className="h-4 w-4" aria-hidden="true" />
             Start {minutes} minute focus
@@ -386,6 +394,20 @@ const Focus = () => {
             <Timer className="h-3.5 w-3.5" aria-hidden="true" />
             Switching tabs will not reset this timer.
           </p>
+          {notificationState === 'default' && (
+            <div className="mt-1 flex justify-center">
+              <Button variant="ghost" size="sm" onClick={requestAlerts}>
+                <Bell className="h-4 w-4" aria-hidden="true" />
+                Enable sound and timer alerts
+              </Button>
+            </div>
+          )}
+          {notificationState === 'denied' && (
+            <p className="mt-1 text-center text-xs text-muted">
+              Alerts are blocked. Allow notifications for this site in your browser settings to
+              hear the timer chime.
+            </p>
+          )}
         </Card>
       )}
 

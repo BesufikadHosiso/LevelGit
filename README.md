@@ -5,6 +5,16 @@
 [![Live App](https://img.shields.io/badge/live-app-success.svg?style=flat-square)](https://levelgit.vercel.app)
 [![Built With](https://img.shields.io/badge/built%20with-React%2019%20%2B%20Tailwind%20v4%20%2B%20Supabase-blue.svg?style=flat-square)](https://levelgit.vercel.app)
 
+## Screenshots
+
+| Landing (light) | Sample profile (light) |
+| --- | --- |
+| ![Landing page](docs/screenshots/landing-light.png) | ![Sample public profile](docs/screenshots/profile-sample-light.png) |
+
+| Wrapped recap (dark) | Landing (dark) |
+| --- | --- |
+| ![Wrapped recap](docs/screenshots/wrapped-sample-dark.png) | ![Landing page in dark mode](docs/screenshots/landing-dark.png) |
+
 ## What is LevelGit?
 
 Most developer productivity tools are private habit trackers with streaks that punish you for missing a day. LevelGit treats your learning like a codebase:

@@ -50,6 +50,7 @@ const Modal = ({
     <dialog
       ref={dialogRef}
       aria-labelledby={typeof title === 'string' ? titleId : undefined}
+      closedby="any"
       onCancel={handleCancel}
       onClick={handleBackdropClick}
       className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md bg-transparent p-0 text-ink backdrop:bg-scrim backdrop:backdrop-blur-sm"

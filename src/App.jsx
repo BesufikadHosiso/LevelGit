@@ -1,5 +1,6 @@
-import { useEffect } from 'react'
+import { Suspense, lazy, useEffect } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
+import { toast } from 'sonner'
 import AppShell from './components/layout/AppShell'
 import ScrollToTop from './components/ui/ScrollToTop'
 import { captureReferral } from './lib/referral'
@@ -8,31 +9,52 @@ import {
   RequireAuth,
   RequireOnboarding,
 } from './components/auth/RouteGuards'
-import Landing from './pages/Landing'
-import Login from './pages/Login'
-import Onboarding from './pages/Onboarding'
-import AuthCallback from './pages/AuthCallback'
-import PublicProfile from './pages/PublicProfile'
-import Settings from './pages/Settings'
-import ProfileSettings from './pages/ProfileSettings'
-import Profile from './pages/Profile'
-import Today from './pages/Today'
-import Commits from './pages/Commits'
-import Focus from './pages/Focus'
-import Paths from './pages/Paths'
-import Skills from './pages/Skills'
-import Stats from './pages/Stats'
-import Wrapped from './pages/Wrapped'
-import PublicWrapped from './pages/PublicWrapped'
+
+const Landing = lazy(() => import('./pages/Landing'))
+const Login = lazy(() => import('./pages/Login'))
+const Onboarding = lazy(() => import('./pages/Onboarding'))
+const AuthCallback = lazy(() => import('./pages/AuthCallback'))
+const PublicProfile = lazy(() => import('./pages/PublicProfile'))
+const Settings = lazy(() => import('./pages/Settings'))
+const ProfileSettings = lazy(() => import('./pages/ProfileSettings'))
+const Profile = lazy(() => import('./pages/Profile'))
+const Today = lazy(() => import('./pages/Today'))
+const Commits = lazy(() => import('./pages/Commits'))
+const Focus = lazy(() => import('./pages/Focus'))
+const Paths = lazy(() => import('./pages/Paths'))
+const Skills = lazy(() => import('./pages/Skills'))
+const Stats = lazy(() => import('./pages/Stats'))
+const Wrapped = lazy(() => import('./pages/Wrapped'))
+const PublicWrapped = lazy(() => import('./pages/PublicWrapped'))
+
+function RouteFallback() {
+  return (
+    <div className="flex min-h-[40vh] items-center justify-center px-6 py-16" role="status" aria-live="polite">
+      <p className="text-sm text-muted">Loading…</p>
+    </div>
+  )
+}
 
 function App() {
   useEffect(() => {
     captureReferral(window.location.search)
   }, [])
 
+  useEffect(() => {
+    const handleOffline = () => toast.error('You are offline. Changes may not save until you reconnect.')
+    const handleOnline = () => toast.success('Back online.')
+    window.addEventListener('offline', handleOffline)
+    window.addEventListener('online', handleOnline)
+    return () => {
+      window.removeEventListener('offline', handleOffline)
+      window.removeEventListener('online', handleOnline)
+    }
+  }, [])
+
   return (
     <>
       <ScrollToTop />
+      <Suspense fallback={<RouteFallback />}>
       <Routes>
         <Route path="/" element={<Landing />} />
         <Route path="/auth/callback" element={<AuthCallback />} />
@@ -65,6 +87,7 @@ function App() {
 
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      </Suspense>
     </>
   )
 }

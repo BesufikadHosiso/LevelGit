@@ -6,9 +6,14 @@ import {
 
 export const config = { runtime: 'edge' }
 
+const FALLBACK_SUPABASE_URL = 'https://ovkwkyhffkxdpygqrrmb.supabase.co'
+const FALLBACK_SUPABASE_ANON_KEY =
+  'sb_publishable_ORBwQee-1uZawHoIyxp9GA_MQ33R2bj'
+
 const svgHeaders = {
   'Content-Type': 'image/svg+xml; charset=utf-8',
-  'Cache-Control': 'public, max-age=300, s-maxage=900',
+  'Cache-Control': 'public, max-age=0, s-maxage=300, stale-while-revalidate=600',
+  'Access-Control-Allow-Origin': '*',
 }
 
 function svgResponse(body, status = 200) {
@@ -20,11 +25,12 @@ export default async function handler(request, context) {
   const username = decodeURIComponent(context?.params?.username || fromPath || '')
 
   const env = globalThis.process?.env ?? {}
-  const supabaseUrl = env.SUPABASE_URL || env.VITE_SUPABASE_URL
+  const supabaseUrl = env.SUPABASE_URL || env.VITE_SUPABASE_URL || FALLBACK_SUPABASE_URL
   const anonKey =
     env.SUPABASE_ANON_KEY ||
     env.SUPABASE_PUBLISHABLE_KEY ||
-    env.VITE_SUPABASE_ANON_KEY
+    env.VITE_SUPABASE_ANON_KEY ||
+    FALLBACK_SUPABASE_ANON_KEY
 
   if (!supabaseUrl || !anonKey) {
     return svgResponse(
@@ -37,7 +43,7 @@ export default async function handler(request, context) {
     const view = await fetchWidgetData({ username, supabaseUrl, anonKey })
     if (!view) {
       return svgResponse(
-        renderWidgetError('Private profile', 'This LevelGit profile is not public.'),
+        renderWidgetError('Profile not public', 'Make your LevelGit profile public to show this badge.'),
         404,
       )
     }

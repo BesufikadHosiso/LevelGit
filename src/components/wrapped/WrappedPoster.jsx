@@ -124,10 +124,10 @@ const WrappedPoster = forwardRef(function WrappedPoster({ username, displayName,
 
             <div className="mt-8 rounded-[28px] border border-white/10 bg-[#0F131A] p-7">
               <div
-                className="grid gap-3"
+                className="grid gap-2"
                 style={{
-                  gridTemplateColumns: `repeat(${Math.ceil(heatDays.length / 7)}, minmax(0, 1fr))`,
-                  gridTemplateRows: 'repeat(7, 28px)',
+                  gridTemplateColumns: `repeat(${Math.ceil(heatDays.length / 7)}, 20px)`,
+                  gridTemplateRows: 'repeat(7, 20px)',
                   gridAutoFlow: 'column',
                 }}
                 aria-label="Commit activity heatmap"
@@ -138,7 +138,7 @@ const WrappedPoster = forwardRef(function WrappedPoster({ username, displayName,
                   return (
                     <span
                       key={dateKey}
-                      className="block h-full w-full rounded-[6px]"
+                      className="block h-5 w-5 rounded-[5px]"
                       style={{
                         backgroundColor: ['#1A1F27', '#1E5A3A', '#2A8552', '#3ECF8E', '#8CFFC0'][level],
                         boxShadow: level > 0 ? 'inset 0 1px 0 rgba(255,255,255,0.12)' : 'inset 0 1px 0 rgba(255,255,255,0.03)',
@@ -148,11 +148,11 @@ const WrappedPoster = forwardRef(function WrappedPoster({ username, displayName,
                   )
                 })}
               </div>
-              <div className="mt-6 flex items-center justify-between gap-4">
+              <div className="mt-6 flex items-center gap-3">
                 <p className="text-[16px] text-white/38">Less</p>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1.5">
                   {['#1A1F27', '#1E5A3A', '#2A8552', '#3ECF8E', '#8CFFC0'].map((color) => (
-                    <span key={color} className="h-4 w-4 rounded-[4px]" style={{ backgroundColor: color }} />
+                    <span key={color} className="h-3.5 w-3.5 rounded-[3px]" style={{ backgroundColor: color }} />
                   ))}
                 </div>
                 <p className="text-[16px] text-white/38">More</p>
@@ -211,7 +211,7 @@ const WrappedPoster = forwardRef(function WrappedPoster({ username, displayName,
             </p>
           </div>
           <div className="shrink-0 text-right">
-            <p className="text-[24px] font-medium text-white/80">levelgit.app</p>
+            <p className="text-[24px] font-medium text-white/80">levelgit.vercel.app</p>
             <p className="mt-2 text-[20px] text-white/40" style={{ fontFamily: '"Geist Mono", ui-monospace, monospace' }}>
               U/{username}
             </p>

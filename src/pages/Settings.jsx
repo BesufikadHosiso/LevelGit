@@ -1,7 +1,6 @@
 import { ChevronRight, Monitor, Moon, Sun } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import Card from '../components/ui/Card'
-import DangerZone from '../components/settings/DangerZone'
 import { useAuth } from '../app/useAuth'
 import { useTheme } from '../app/useTheme'
 import { usePageTitle } from '../lib/usePageTitle'
@@ -35,7 +34,7 @@ const Settings = () => {
 
       <Card padded={false} className="max-w-2xl overflow-hidden">
         <Link
-          to="/settings/profile"
+          to="/profile"
           className="group flex min-h-11 items-center gap-4 p-4 transition-colors duration-150 hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:p-5"
         >
           {profile?.avatar_url ? (
@@ -59,11 +58,11 @@ const Settings = () => {
               {profile?.display_name || profile?.username || 'Your profile'}
             </p>
             <p className="mt-0.5 truncate text-sm text-muted">
-              {profile?.username ? `@${profile.username}` : 'Profile details, GitHub sync, and sharing'}
+              {profile?.username ? `@${profile.username}` : 'Account, profiles, and session'}
             </p>
           </div>
           <span className="flex shrink-0 items-center gap-1 text-sm font-medium text-muted">
-            <span className="hidden sm:inline">Edit profile</span>
+            <span className="hidden sm:inline">Manage account</span>
             <ChevronRight
               className="h-5 w-5 transition-transform duration-150 group-hover:translate-x-0.5"
               strokeWidth={1.75}
@@ -113,9 +112,6 @@ const Settings = () => {
         </fieldset>
       </Card>
 
-      <div className="max-w-2xl">
-        <DangerZone />
-      </div>
     </div>
   )
 }

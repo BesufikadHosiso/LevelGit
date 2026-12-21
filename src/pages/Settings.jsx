@@ -43,6 +43,8 @@ const Settings = () => {
               alt=""
               width={56}
               height={56}
+              loading="lazy"
+              decoding="async"
               className="h-14 w-14 shrink-0 rounded-full border border-border object-cover"
             />
           ) : (

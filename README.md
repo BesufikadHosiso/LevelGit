@@ -10,18 +10,21 @@
 Most developer productivity tools are private habit trackers with streaks that punish you for missing a day. LevelGit treats your learning like a codebase:
 
 - **Commits** — every session is a commit: what you learned, what you built, optional evidence (GitHub commit/PR, live URL), and skill tags.
-- **Momentum, not guilt** — auto-imported GitHub activity fills the graph; freezes cover missed days instead of resetting everything.
+- **Momentum, not guilt** — GitHub activity can fill the graph; momentum/freezes are designed to avoid reset punishment.
 - **Skills that level up** — tags roll up into levels and XP based on real commits.
-- **Proof in public** — opt-in public profile, weekly Dev Wrapped card, and an embeddable README widget.
+- **Proof in public** — opt-in public profile, wrapped recap card (PNG export), and an embeddable README widget.
 - **Focus timer + paths** — deep-work timer that ends in a commit, plus learning paths with milestones.
 
-## Status
+## Current status (v2 rebuild)
 
-This repository is mid-rebuild ("Editorial Commit" v2):
+- ✅ **Phase 0** — design system (paper & ink + dark mode), fonts, UI primitives, app shell, landing.
+- ✅ **Phase 1** — Supabase auth (magic link + GitHub OAuth), route guards, onboarding, schema/RLS, `sync-github` edge function.
+- ✅ **Phase 2** — commit composer + timeline/dashboard core loop.
+- ✅ **Phase 3** — focus timer, paths, skills, stats.
+- ✅ **Phase 4** — public profile, settings/share, wrapped recap, README widget, OG/referral plumbing.
+- 🚧 **Phase 5** — polish/testing/launch (lazy routes, a11y/perf pass, unit tests expanded; responsive/E2E/deploy smoke still in progress).
 
-- ✅ **Phase 0** — new design system (paper & ink light theme + dark mode), fonts, UI primitives, app shell, public landing page.
-- ✅ **Phase 1** — Supabase backend wiring: magic-link + GitHub auth, route guards, onboarding, schema with RLS, and the `sync-github` edge function.
-- ⏳ **Phases 2–5** — commit composer + timeline, dashboard, focus/paths/skills, public profile, Wrapped, tests, launch polish. See [`docs/BUILD_PLAN.md`](docs/BUILD_PLAN.md).
+See [`docs/BUILD_PLAN.md`](docs/BUILD_PLAN.md) for the full plan.
 
 ## Tech Stack
 
@@ -59,8 +62,18 @@ npm run dev
 Supabase setup:
 
 1. Run [`supabase/schema.sql`](supabase/schema.sql) in the Supabase SQL Editor.
-2. In **Authentication → URL Configuration**, set Site URL and add `http://localhost:5173/auth/callback` (plus `https://levelgit.vercel.app/auth/callback` for production).
-3. Optional — deploy the GitHub sync function: see [`supabase/functions/README.md`](supabase/functions/README.md).
+2. In **Authentication → URL Configuration**, set Site URL and add `http://localhost:5173/auth/callback` (plus your production `/auth/callback`).
+3. Optional: deploy GitHub sync function — see [`supabase/functions/README.md`](supabase/functions/README.md).
+
+## Scripts
+
+```bash
+npm run dev      # local dev server
+npm run lint     # ESLint
+npm run test     # Node tests (utils/schemas/widget/wrapped)
+npm run build    # production build
+npm run preview  # preview production build
+```
 
 ## Live
 

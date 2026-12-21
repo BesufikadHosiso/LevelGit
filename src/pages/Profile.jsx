@@ -110,6 +110,8 @@ const Profile = () => {
                   alt=""
                   width={64}
                   height={64}
+                  loading="lazy"
+                  decoding="async"
                   className="h-16 w-16 shrink-0 rounded-full border border-border object-cover"
                 />
               ) : (

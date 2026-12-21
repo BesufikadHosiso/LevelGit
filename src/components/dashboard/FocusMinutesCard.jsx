@@ -78,9 +78,9 @@ const FocusMinutesCard = ({
 
             <div className="w-full overflow-x-auto pb-2 scrollbar-thin scrollbar-thumb-border">
               <div 
-                className="grid h-40 sm:h-44 items-end min-w-[340px] sm:min-w-full"
+                className="grid h-40 sm:h-44 items-end min-w-[280px] sm:min-w-full"
                 style={{ 
-                  gridTemplateColumns: `repeat(${days}, minmax(${days > 14 ? '22px' : '28px'}, 1fr))`,
+                  gridTemplateColumns: `repeat(${days}, minmax(${days > 14 ? '20px' : '28px'}, 1fr))`,
                   gap: days > 14 ? '4px' : '8px'
                 }}
                 aria-label={`Focus minutes over the last ${days} days`}

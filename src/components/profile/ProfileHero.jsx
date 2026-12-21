@@ -27,6 +27,8 @@ const ProfileHero = ({ profile, stats, shareUrl, wrappedHref, isSample = false }
                 alt=""
                 width={72}
                 height={72}
+                loading="lazy"
+                decoding="async"
                 onError={() => setAvatarFailed(true)}
                 className="h-16 w-16 shrink-0 rounded-full border border-border object-cover"
               />

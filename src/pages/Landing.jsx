@@ -268,17 +268,17 @@ const Landing = () => {
               </p>
 
               <dl className="mt-5 grid grid-cols-3 divide-x divide-border border-y border-border text-center">
-                <div className="px-2 py-4">
+                <div className="min-w-0 px-2 py-4">
                   <dt className="text-xs font-medium text-muted">Commits</dt>
-                  <dd className="mt-1 font-mono text-xl text-ink">38</dd>
+                  <dd className="mt-1 font-mono text-lg text-ink sm:text-xl">38</dd>
                 </div>
-                <div className="px-2 py-4">
+                <div className="min-w-0 px-2 py-4">
                   <dt className="text-xs font-medium text-muted">Focused</dt>
-                  <dd className="mt-1 font-mono text-xl text-ink">14h</dd>
+                  <dd className="mt-1 font-mono text-lg text-ink sm:text-xl">14h</dd>
                 </div>
-                <div className="px-2 py-4">
+                <div className="min-w-0 px-2 py-4">
                   <dt className="text-xs font-medium text-muted">Skills</dt>
-                  <dd className="mt-1 font-mono text-xl text-ink">6</dd>
+                  <dd className="mt-1 font-mono text-lg text-ink sm:text-xl">6</dd>
                 </div>
               </dl>
 

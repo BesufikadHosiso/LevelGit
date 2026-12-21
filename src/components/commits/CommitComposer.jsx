@@ -321,7 +321,7 @@ const CommitComposer = ({
               <fieldset>
                 <legend className="text-sm font-medium text-ink">Energy</legend>
                 <p className="mt-1 text-sm text-muted">Optional — how the session felt.</p>
-                <div className="mt-2 grid grid-cols-4 gap-1 rounded-input border border-border bg-surface-2 p-1">
+                <div className="mt-2 grid grid-cols-2 gap-1 rounded-input border border-border bg-surface-2 p-1 sm:grid-cols-4">
                   {ENERGY_OPTIONS.map((option) => (
                     <label key={option.value} className="relative cursor-pointer">
                       <input

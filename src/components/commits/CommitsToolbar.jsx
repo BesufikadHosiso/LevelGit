@@ -1,26 +1,12 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import { Filter, RotateCcw, Search, X } from 'lucide-react'
-import Button from '../ui/Button'
-import Card from '../ui/Card'
-import Input from '../ui/Input'
-import Select from '../ui/Select'
+import { RotateCcw, Search, X } from 'lucide-react'
 import { DATE_RANGE_OPTIONS } from '../../lib/commits'
-import { cn } from '../../lib/utils'
+import { ActiveFilterChip, FilterGroup, OptionChip } from './filterChips'
 
-function FilterChip({ label, onRemove }) {
-  return (
-    <button
-      type="button"
-      onClick={onRemove}
-      className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-border bg-surface-2 px-3 text-xs font-medium text-ink transition-colors duration-150 hover:border-border-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-      aria-label={`Remove filter: ${label}`}
-    >
-      <span className="max-w-40 truncate">{label}</span>
-      <X className="h-3.5 w-3.5 shrink-0 text-muted" aria-hidden="true" />
-    </button>
-  )
-}
-
+/**
+ * Desktop search bar: a Pinterest-style pill that reveals skill and date
+ * chips on focus. Mobile uses CommitsSearchSheet instead.
+ */
 const CommitsToolbar = ({
   search,
   onSearchChange,
@@ -33,169 +19,159 @@ const CommitsToolbar = ({
   onClear,
   hasFilters,
 }) => {
-  const searchFieldId = useId()
-  const filtersId = useId()
-  const searchInputRef = useRef(null)
-  const triggerRef = useRef(null)
-  const filtersButtonRef = useRef(null)
-  const [mobileOpen, setMobileOpen] = useState(false)
-  const [filtersOpen, setFiltersOpen] = useState(false)
-
-  const activeFilterCount =
-    (search.trim() ? 1 : 0) + (skillId ? 1 : 0) + (dateRange !== 'all' ? 1 : 0)
-  const skillLabel = skillOptions.find((option) => option.value === skillId)?.label
-  const dateLabel = DATE_RANGE_OPTIONS.find((option) => option.value === dateRange)?.label
+  const panelId = useId()
+  const rootRef = useRef(null)
+  const inputRef = useRef(null)
+  const [panelOpen, setPanelOpen] = useState(false)
 
   useEffect(() => {
-    if (mobileOpen) searchInputRef.current?.focus()
-  }, [mobileOpen])
-
-  const closePanels = () => {
-    if (mobileOpen) {
-      setMobileOpen(false)
-      triggerRef.current?.focus()
-      return
+    if (!panelOpen) return undefined
+    const handlePointerDown = (event) => {
+      if (!rootRef.current?.contains(event.target)) setPanelOpen(false)
     }
-    if (filtersOpen) {
-      setFiltersOpen(false)
-      filtersButtonRef.current?.focus()
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') setPanelOpen(false)
     }
-  }
-
-  const handleKeyDown = (event) => {
-    if (event.key === 'Escape') {
-      event.stopPropagation()
-      closePanels()
+    document.addEventListener('pointerdown', handlePointerDown)
+    document.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown)
+      document.removeEventListener('keydown', handleKeyDown)
     }
-  }
+  }, [panelOpen])
 
-  // Each state maps to at most one display utility per breakpoint, avoiding
-  // Tailwind class-order conflicts.
-  const filtersPanelClass = mobileOpen
-    ? filtersOpen
-      ? 'grid'
-      : 'grid lg:hidden'
-    : filtersOpen
-      ? 'hidden lg:grid'
-      : 'hidden'
+  // "/" focuses search from anywhere on the page, like docs and issue trackers.
+  useEffect(() => {
+    const handleKeyDown = (event) => {
+      if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey) return
+      const target = event.target
+      if (
+        target instanceof HTMLElement &&
+        (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))
+      ) {
+        return
+      }
+      event.preventDefault()
+      inputRef.current?.focus()
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [])
+
+  const skillChips = skillOptions.filter((option) => option.value)
+  const skillLabel = skillChips.find((option) => option.value === skillId)?.label
+  const dateLabel = DATE_RANGE_OPTIONS.find((option) => option.value === dateRange)?.label
 
   return (
-    <Card className="p-3 sm:p-4">
+    <div ref={rootRef} className="relative hidden lg:block">
       <search>
-        <form
-          role="search"
-          aria-label="Search and filter commits"
-          onSubmit={(event) => event.preventDefault()}
-          onKeyDown={handleKeyDown}
-        >
-          <div className="flex flex-wrap items-center gap-2">
-            <Button
-              ref={triggerRef}
-              variant="secondary"
-              className="inline-flex lg:hidden"
-              aria-expanded={mobileOpen}
-              aria-controls={`${searchFieldId} ${filtersId}`}
-              onClick={() => setMobileOpen((open) => !open)}
-            >
-              <Search className="h-4 w-4" aria-hidden="true" />
-              {mobileOpen ? 'Close search' : 'Search'}
-              {activeFilterCount > 0 && (
-                <span className="ml-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1 text-[11px] font-semibold text-on-accent tabular-nums">
-                  {activeFilterCount}
-                </span>
-              )}
-            </Button>
-
-            <div
-              id={searchFieldId}
-              className={cn('w-full min-w-0 lg:block lg:flex-1', mobileOpen ? 'block' : 'hidden')}
-            >
-              <Input
-                ref={searchInputRef}
-                label="Search"
-                type="search"
-                placeholder="Title, insight, or what you built"
-                value={search}
-                onChange={(event) => onSearchChange(event.target.value)}
-                autoComplete="off"
-                enterKeyHint="search"
-              />
-            </div>
-
-            <Button
-              ref={filtersButtonRef}
-              variant="secondary"
-              className="hidden lg:inline-flex"
-              aria-expanded={filtersOpen}
-              aria-controls={filtersId}
-              onClick={() => setFiltersOpen((open) => !open)}
-            >
-              <Filter className="h-4 w-4" aria-hidden="true" />
-              Filters
-              {activeFilterCount > 0 && (
-                <span className="ml-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1 text-[11px] font-semibold text-on-accent tabular-nums">
-                  {activeFilterCount}
-                </span>
-              )}
-            </Button>
-          </div>
-
-          <div
-            id={filtersId}
-            className={cn(
-              'mt-3 gap-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] lg:items-end',
-              filtersPanelClass,
-            )}
-          >
-            <Select
-              label="Skill"
-              options={skillOptions}
-              value={skillId}
-              onChange={(event) => onSkillChange(event.target.value)}
-              disabled={skillsLoading}
-            />
-            <Select
-              label="Date"
-              options={DATE_RANGE_OPTIONS}
-              value={dateRange}
-              onChange={(event) => onDateRangeChange(event.target.value)}
-            />
-            <Button
+        <div className="flex h-12 items-center gap-2.5 rounded-full border border-border bg-surface px-4 transition-[border-color,box-shadow] duration-150 focus-within:border-border-strong focus-within:shadow-popover">
+          <Search className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
+          <input
+            ref={inputRef}
+            type="search"
+            value={search}
+            onChange={(event) => onSearchChange(event.target.value)}
+            onFocus={() => setPanelOpen(true)}
+            placeholder="Search commits by title, insight, or what you built…"
+            aria-label="Search commits"
+            aria-expanded={panelOpen}
+            aria-controls={panelId}
+            autoComplete="off"
+            enterKeyHint="search"
+            className="h-full min-w-0 flex-1 bg-transparent text-sm text-ink outline-none placeholder:text-faint [&::-webkit-search-cancel-button]:hidden"
+          />
+          {search ? (
+            <button
               type="button"
-              variant="ghost"
-              onClick={onClear}
-              disabled={!hasFilters}
-              className="w-full justify-center sm:col-span-2 lg:col-span-1 lg:w-auto"
+              onClick={() => {
+                onSearchChange('')
+                inputRef.current?.focus()
+              }}
+              aria-label="Clear search"
+              className="-mr-1 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-muted transition-colors hover:bg-surface-2 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
-              <RotateCcw className="h-4 w-4" aria-hidden="true" />
-              Clear
-            </Button>
-          </div>
-
-          {hasFilters && (
-            <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-border pt-3">
-              <span className="text-xs text-muted">Active:</span>
-              {search.trim() && (
-                <FilterChip label={`“${search.trim()}”`} onRemove={() => onSearchChange('')} />
-              )}
-              {skillId && skillLabel && (
-                <FilterChip label={skillLabel} onRemove={() => onSkillChange('')} />
-              )}
-              {dateRange !== 'all' && dateLabel && (
-                <FilterChip label={dateLabel} onRemove={() => onDateRangeChange('all')} />
-              )}
-              <button
-                type="button"
-                onClick={onClear}
-                className="ml-auto inline-flex min-h-8 items-center rounded-full px-2 text-xs font-medium text-accent underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-              >
-                Clear all
-              </button>
-            </div>
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
+          ) : (
+            <kbd
+              className="hidden shrink-0 rounded-md border border-border bg-surface-2 px-1.5 py-0.5 font-mono text-[11px] text-muted xl:inline-block"
+              aria-hidden="true"
+            >
+              /
+            </kbd>
           )}
-        </form>
+        </div>
+
+        {panelOpen && (
+          <div
+            id={panelId}
+            className="absolute inset-x-0 top-full z-20 mt-2 space-y-4 rounded-card border border-border bg-surface p-4 shadow-popover"
+          >
+            <FilterGroup label="Skill">
+              {skillsLoading ? (
+                <p className="text-xs text-muted">Loading skills…</p>
+              ) : skillChips.length === 0 ? (
+                <p className="text-xs text-muted">No skills yet. Tag a commit to create one.</p>
+              ) : (
+                skillChips.map((option) => (
+                  <OptionChip
+                    key={option.value}
+                    label={option.label}
+                    selected={skillId === option.value}
+                    onClick={() => onSkillChange(skillId === option.value ? '' : option.value)}
+                  />
+                ))
+              )}
+            </FilterGroup>
+
+            <FilterGroup label="When">
+              {DATE_RANGE_OPTIONS.map((option) => (
+                <OptionChip
+                  key={option.value}
+                  label={option.label}
+                  selected={dateRange === option.value}
+                  onClick={() => onDateRangeChange(option.value)}
+                />
+              ))}
+            </FilterGroup>
+
+            {hasFilters && (
+              <div className="flex items-center justify-between gap-3 border-t border-border pt-3">
+                <p className="text-xs text-muted">Filters apply instantly.</p>
+                <button
+                  type="button"
+                  onClick={onClear}
+                  className="inline-flex min-h-8 items-center gap-1.5 rounded-full px-2 text-xs font-medium text-accent underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                  Clear all
+                </button>
+              </div>
+            )}
+          </div>
+        )}
       </search>
-    </Card>
+
+      {hasFilters && (
+        <div className="mt-2 flex flex-wrap items-center gap-2">
+          <span className="text-xs text-muted">Active:</span>
+          {skillId && skillLabel && (
+            <ActiveFilterChip label={skillLabel} onRemove={() => onSkillChange('')} />
+          )}
+          {dateRange !== 'all' && dateLabel && (
+            <ActiveFilterChip label={dateLabel} onRemove={() => onDateRangeChange('all')} />
+          )}
+          <button
+            type="button"
+            onClick={onClear}
+            className="inline-flex min-h-8 items-center rounded-full px-2 text-xs font-medium text-accent underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          >
+            Clear all
+          </button>
+        </div>
+      )}
+    </div>
   )
 }
 

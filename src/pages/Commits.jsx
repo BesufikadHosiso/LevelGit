@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { GitCommitHorizontal, Plus, RotateCcw } from 'lucide-react'
+import { GitCommitHorizontal, Plus, RotateCcw, Search } from 'lucide-react'
 import Button from '../components/ui/Button'
 import Card from '../components/ui/Card'
 import EmptyState from '../components/ui/EmptyState'
@@ -8,6 +8,7 @@ import Skeleton from '../components/ui/Skeleton'
 import CommitCard from '../components/commits/CommitCard'
 import CommitComposer from '../components/commits/CommitComposer'
 import CommitsToolbar from '../components/commits/CommitsToolbar'
+import CommitsSearchSheet from '../components/commits/CommitsSearchSheet'
 import { useAuth } from '../app/useAuth'
 import { usePageTitle } from '../lib/usePageTitle'
 import { getProfileTimeZone, todayKeyInTimeZone } from '../lib/dates'
@@ -26,6 +27,7 @@ const Commits = () => {
   const [dateRange, setDateRange] = useState('all')
   const debouncedSearch = useDebouncedValue(search, 250)
 
+  const [searchSheetOpen, setSearchSheetOpen] = useState(false)
   const [composer, setComposer] = useState({ open: false, commit: null })
   const [deleteTarget, setDeleteTarget] = useState(null)
   const [actionError, setActionError] = useState('')
@@ -50,6 +52,13 @@ const Commits = () => {
   const hasFilters = Boolean(search.trim() || skillId || dateRange !== 'all')
   const isLoading = commitsQuery.isLoading
   const isInitialError = commitsQuery.isError && !commitsQuery.data
+  const matchLabel = isLoading
+    ? 'Searching…'
+    : commits.length === 0
+      ? 'No commits match'
+      : `${commits.length} ${commits.length === 1 ? 'commit matches' : 'commits match'}${
+          commitsQuery.hasNextPage ? '+' : ''
+        }`
 
   const clearFilters = () => {
     setSearch('')
@@ -91,7 +100,24 @@ const Commits = () => {
     <div className="space-y-7">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
-          <h1 className="text-headline font-semibold text-ink">Commits</h1>
+          <div className="flex items-start justify-between gap-3">
+            <h1 className="text-headline font-semibold text-ink">Commits</h1>
+            <button
+              type="button"
+              onClick={() => setSearchSheetOpen(true)}
+              aria-label="Search and filter commits"
+              aria-haspopup="dialog"
+              className="relative inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-border bg-surface text-muted transition-colors duration-150 hover:border-border-strong hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent lg:hidden"
+            >
+              <Search className="h-5 w-5" aria-hidden="true" />
+              {hasFilters && (
+                <span
+                  className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-accent"
+                  aria-hidden="true"
+                />
+              )}
+            </button>
+          </div>
           <p className="mt-2 max-w-2xl text-base leading-relaxed text-muted sm:text-lg">
             Every learning session, logged with meaning and evidence.
           </p>
@@ -113,6 +139,22 @@ const Commits = () => {
         skillsLoading={skillsQuery.isLoading}
         onClear={clearFilters}
         hasFilters={hasFilters}
+      />
+
+      <CommitsSearchSheet
+        open={searchSheetOpen}
+        onClose={() => setSearchSheetOpen(false)}
+        search={search}
+        onSearchChange={setSearch}
+        skillId={skillId}
+        onSkillChange={setSkillId}
+        dateRange={dateRange}
+        onDateRangeChange={setDateRange}
+        skillOptions={skillOptions}
+        skillsLoading={skillsQuery.isLoading}
+        onClear={clearFilters}
+        hasFilters={hasFilters}
+        matchLabel={matchLabel}
       />
 
       <div className="flex flex-wrap items-center justify-between gap-2">

@@ -143,13 +143,13 @@ const WrappedPoster = forwardRef(function WrappedPoster({ username, displayName,
                 })}
               </div>
               <div className="mt-6 flex items-center gap-3">
-                <p className="text-[16px] text-white/38">Less</p>
+                <p className="text-[16px] text-white/55">Less</p>
                 <div className="flex items-center gap-1.5">
                   {['#1A1F27', '#1E5A3A', '#2A8552', '#3ECF8E', '#8CFFC0'].map((color) => (
                     <span key={color} className="h-3.5 w-3.5 rounded-[3px]" style={{ backgroundColor: color }} />
                   ))}
                 </div>
-                <p className="text-[16px] text-white/38">More</p>
+                <p className="text-[16px] text-white/55">More</p>
               </div>
             </div>
 

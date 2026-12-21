@@ -18,4 +18,10 @@ export default defineConfig([
       parserOptions: { ecmaFeatures: { jsx: true } },
     },
   },
+  {
+    files: ['playwright.config.js', 'tests/**/*.js', '**/*.test.js'],
+    languageOptions: {
+      globals: { ...globals.node },
+    },
+  },
 ])

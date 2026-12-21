@@ -51,20 +51,14 @@ const WrappedPoster = forwardRef(function WrappedPoster({ username, displayName,
       <div className="relative flex h-full flex-col overflow-hidden" style={{ padding: '120px 80px', boxSizing: 'border-box' }}>
         {/* Header */}
         <header className="flex items-start justify-between gap-8 shrink-0">
-          <div className="flex items-center gap-5 min-w-0">
-            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-white/10 border border-white/10 backdrop-blur-sm">
-              <svg width="34" height="34" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path d="M7 7L3 12l4 5" stroke="#F5F5F3" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-                <path d="M17 7l4 5-4 5" stroke="#F5F5F3" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-                <path d="M13 5l-2 14" stroke="#7CFFB2" strokeWidth="1.8" strokeLinecap="round" />
-              </svg>
-            </div>
-            <div className="min-w-0">
-              <p className="text-[28px] font-semibold tracking-tight text-white">LevelGit</p>
-              <p className="mt-1 truncate text-[20px] text-white/55" style={{ fontFamily: '"Geist Mono", ui-monospace, monospace' }}>
-                U/{username}
-              </p>
-            </div>
+          <div className="min-w-0">
+            <p className="text-[28px] font-semibold tracking-tight text-white">
+              <span className="text-white">Level</span>
+              <span className="text-[#7CFFB2]">Git</span>
+            </p>
+            <p className="mt-1 truncate text-[20px] text-white/55" style={{ fontFamily: '"Geist Mono", ui-monospace, monospace' }}>
+              U/{username}
+            </p>
           </div>
           <div className="shrink-0 rounded-full border border-white/15 bg-white/5 px-6 py-3 text-[20px] font-medium tracking-wide text-white/80 backdrop-blur-sm">
             {summary.periodLabel} Recap

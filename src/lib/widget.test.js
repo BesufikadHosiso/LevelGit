@@ -12,7 +12,7 @@ test('widget view model aggregates public activity into a compact level summary'
     profile: { username: 'demo', display_name: 'Demo Learner', timezone: 'UTC', momentum_started_on: '2026-12-01' },
     commits,
     githubActivity: [],
-    skillLevels: [{ name: 'React', xp: 300, level: 4 }],
+    skillLevels: [{ name: 'React', xp: 300, level: 4, commit_count: 12 }],
     todayKey: '2026-12-18',
   })
 
@@ -20,22 +20,23 @@ test('widget view model aggregates public activity into a compact level summary'
   assert.equal(view.commitCount, 2)
   assert.equal(view.streakDays, 2)
   assert.equal(view.topSkills[0].name, 'React')
+  assert.equal(view.topSkills[0].commitCount, 12)
   assert.ok(view.totalXp > 0)
   assert.ok(view.level >= 1)
 })
 
 test('widget SVG escapes profile text and keeps valid XML', () => {
   const svg = renderWidgetSvg({
-    username: 'demo',
-    displayName: '<Demo & Team>',
+    username: 'demo<&">\'',
     level: 3,
     streakDays: 2,
     commitCount: 2,
     totalXp: 100,
-    topSkills: [{ name: 'React', xp: 100, level: 3 }],
+    topSkills: [{ name: 'React', xp: 100, level: 3, commitCount: 4 }],
   })
 
-  assert.match(svg, /&lt;Demo &amp; Team&gt;/)
+  assert.match(svg, /demo&lt;&amp;&quot;&gt;&apos;/)
+  assert.match(svg, /@demo&lt;&amp;&quot;&gt;&apos;/)
   assert.match(svg, /LVL 3/)
   assert.match(svg, /<svg xmlns=/)
 })

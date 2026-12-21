@@ -129,15 +129,16 @@ const WrappedView = ({
     )
   } else {
     body = (
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,420px)_minmax(0,280px)] lg:items-start lg:justify-center pb-safe">
-        <div className="mx-auto w-full max-w-[420px]">
+      <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,420px)_minmax(0,280px)] lg:items-start lg:justify-center pb-safe">
+        <div className="mx-auto w-full min-w-0 max-w-[420px]">
           <div
             ref={previewFrameRef}
-            className="relative w-full overflow-hidden rounded-[24px] border border-border shadow-popover bg-[#0B0D12]"
+            className="relative w-full max-w-full min-w-0 overflow-hidden rounded-[24px] border border-border shadow-popover bg-[#0B0D12]"
             style={{ height: Math.round(POSTER_H * previewScale) }}
             aria-label="Wrapped poster preview"
           >
             <div
+              className="absolute left-0 top-0"
               style={{
                 width: POSTER_W,
                 height: POSTER_H,
@@ -182,7 +183,7 @@ const WrappedView = ({
   }
 
   return (
-    <div className="mx-auto w-full max-w-5xl space-y-6">
+    <div className="mx-auto w-full max-w-5xl min-w-0 space-y-6 overflow-x-clip">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
           {backHref && (

@@ -1,8 +1,6 @@
 import { forwardRef } from 'react'
 import { addDaysToKey } from '../../lib/dates'
 
-const HEAT_CLASSES = ['bg-[#1A1D24]', 'bg-[#1F5C3A]', 'bg-[#2E8B57]', 'bg-[#44C27A]', 'bg-[#7CFFB2]']
-
 function heatLevel(count) {
   if (!count) return 0
   if (count <= 2) return 1
@@ -108,58 +106,61 @@ const WrappedPoster = forwardRef(function WrappedPoster({ username, displayName,
           </div>
         </section>
 
-        {/* Developer visual + hero stat */}
+        {/* Commit activity + hero stat */}
         <section className="mt-10 grid grid-cols-[1.12fr_0.88fr] gap-6 items-stretch shrink-0">
           <div className="relative overflow-hidden rounded-[36px] border border-white/10 bg-white/[0.04] p-8 backdrop-blur-sm">
             <div className="absolute top-0 right-0 h-56 w-56 rounded-full bg-[#7CFFB2]/10 blur-2xl" />
             <div className="flex items-center justify-between gap-4">
-              <p className="text-[18px] uppercase tracking-[0.2em] text-white/45">Code in motion</p>
-              <p className="text-[18px] text-white/45" style={{ fontFamily: '"Geist Mono", ui-monospace, monospace' }}>
-                {summary.activeDays} active days
-              </p>
+              <div>
+                <p className="text-[18px] uppercase tracking-[0.2em] text-white/45">Commit activity</p>
+                <p className="mt-2 text-[18px] text-white/40" style={{ fontFamily: '"Geist Mono", ui-monospace, monospace' }}>
+                  {summary.commitCount} commits • {summary.activeDays} active days
+                </p>
+              </div>
+              <div className="shrink-0 rounded-full border border-white/10 bg-white/[0.03] px-4 py-2 text-[16px] text-white/55" style={{ fontFamily: '"Geist Mono", ui-monospace, monospace' }}>
+                {summary.periodLabel}
+              </div>
             </div>
 
-            {/* Developer workspace illustration (inline SVG: no external image/CORS risk) */}
-            <div className="mt-7 rounded-[28px] border border-white/10 bg-[#0F131A] p-6">
-              <div className="flex items-center gap-2 border-b border-white/10 pb-5">
-                <span className="h-3.5 w-3.5 rounded-full bg-[#FF6B5E]" />
-                <span className="h-3.5 w-3.5 rounded-full bg-[#F5C26B]" />
-                <span className="h-3.5 w-3.5 rounded-full bg-[#56D68A]" />
-                <span className="ml-4 truncate text-[18px] text-white/35" style={{ fontFamily: '"Geist Mono", ui-monospace, monospace' }}>
-                  ~/build/log — shipping this {summary.periodLabel.toLowerCase()}
-                </span>
-              </div>
-              <svg viewBox="0 0 760 280" className="mt-6 h-[230px] w-full" aria-hidden="true">
-                <defs>
-                  <linearGradient id="barG" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#7CFFB2" />
-                    <stop offset="100%" stopColor="#2E8B57" />
-                  </linearGradient>
-                </defs>
-                <rect x="0" y="18" width="260" height="14" rx="7" fill="rgba(255,255,255,0.16)" />
-                <rect x="0" y="48" width="180" height="14" rx="7" fill="rgba(124,140,255,0.55)" />
-                <rect x="0" y="78" width="220" height="14" rx="7" fill="rgba(255,255,255,0.12)" />
-                <rect x="0" y="108" width="140" height="14" rx="7" fill="rgba(255,107,66,0.55)" />
-                <rect x="0" y="138" width="200" height="14" rx="7" fill="rgba(255,255,255,0.12)" />
-                <rect x="0" y="178" width="120" height="14" rx="7" fill="rgba(255,255,255,0.10)" />
-                <rect x="0" y="208" width="240" height="14" rx="7" fill="rgba(62,207,142,0.35)" />
-                <rect x="0" y="238" width="160" height="14" rx="7" fill="rgba(255,255,255,0.10)" />
-                {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((i) => {
-                  const h = [60, 105, 80, 150, 115, 190, 145, 220, 170, 135, 200, 235][i]
+            <div className="mt-8 rounded-[28px] border border-white/10 bg-[#0F131A] p-7">
+              <div
+                className="grid gap-3"
+                style={{
+                  gridTemplateColumns: `repeat(${Math.ceil(heatDays.length / 7)}, minmax(0, 1fr))`,
+                  gridTemplateRows: 'repeat(7, 28px)',
+                  gridAutoFlow: 'column',
+                }}
+                aria-label="Commit activity heatmap"
+                role="img"
+              >
+                {heatDays.map((dateKey) => {
+                  const level = heatLevel(summary.byDate[dateKey]?.heat ?? 0)
                   return (
-                    <g key={i}>
-                      <rect x={360 + i * 33} y={270 - h} width="18" height={h} rx="9" fill="rgba(255,255,255,0.07)" />
-                      <rect x={360 + i * 33} y={270 - h} width="18" height={Math.max(24, h * 0.72)} rx="9" fill="url(#barG)" />
-                    </g>
+                    <span
+                      key={dateKey}
+                      className="block h-full w-full rounded-[6px]"
+                      style={{
+                        backgroundColor: ['#1A1F27', '#1E5A3A', '#2A8552', '#3ECF8E', '#8CFFC0'][level],
+                        boxShadow: level > 0 ? 'inset 0 1px 0 rgba(255,255,255,0.12)' : 'inset 0 1px 0 rgba(255,255,255,0.03)',
+                      }}
+                      title={dateKey}
+                    />
                   )
                 })}
-                <path d="M360 232 C430 205, 470 112, 540 128 C610 146, 660 66, 740 38" stroke="#7CFFB2" strokeWidth="4" fill="none" strokeLinecap="round" />
-                <circle cx="740" cy="38" r="7" fill="#7CFFB2" />
-              </svg>
+              </div>
+              <div className="mt-6 flex items-center justify-between gap-4">
+                <p className="text-[16px] text-white/38">Less</p>
+                <div className="flex items-center gap-2">
+                  {['#1A1F27', '#1E5A3A', '#2A8552', '#3ECF8E', '#8CFFC0'].map((color) => (
+                    <span key={color} className="h-4 w-4 rounded-[4px]" style={{ backgroundColor: color }} />
+                  ))}
+                </div>
+                <p className="text-[16px] text-white/38">More</p>
+              </div>
             </div>
 
             <p className="mt-6 text-[24px] leading-[1.4] text-white/62">
-              Small commits. Real evidence. Momentum that compounds.
+              Every square is a day you showed up.
             </p>
           </div>
 
@@ -204,17 +205,9 @@ const WrappedPoster = forwardRef(function WrappedPoster({ username, displayName,
         {/* Footer */}
         <footer className="mt-auto flex items-end justify-between gap-8 border-t border-white/10 pt-8">
           <div className="min-w-0">
-            <p className="text-[16px] uppercase tracking-[0.2em] text-white/40">Commit activity</p>
-            <div className="mt-4 grid gap-2" style={{ gridTemplateColumns: `repeat(${Math.ceil(heatDays.length / 7)}, 16px)`, gridTemplateRows: 'repeat(7, 16px)', gridAutoFlow: 'column' }}>
-              {heatDays.map((dateKey) => (
-                <span
-                  key={dateKey}
-                  className={`h-[16px] w-[16px] rounded-[4px] ${HEAT_CLASSES[heatLevel(summary.byDate[dateKey]?.heat ?? 0)]}`}
-                />
-              ))}
-            </div>
-            <p className="mt-4 text-[16px] text-white/35" style={{ fontFamily: '"Geist Mono", ui-monospace, monospace' }}>
-              {summary.activeDays} active days • {summary.commitCount} commits
+            <p className="text-[18px] uppercase tracking-[0.2em] text-white/40">Proof of work</p>
+            <p className="mt-3 max-w-[560px] text-[24px] leading-[1.35] text-white/62">
+              Consistency beats intensity. Keep shipping.
             </p>
           </div>
           <div className="shrink-0 text-right">

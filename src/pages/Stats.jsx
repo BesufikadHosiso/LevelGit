@@ -4,7 +4,6 @@ import Card from '../components/ui/Card'
 import Skeleton from '../components/ui/Skeleton'
 import ContributionHeatmap from '../components/dashboard/ContributionHeatmap'
 import FocusMinutesCard from '../components/dashboard/FocusMinutesCard'
-import MomentumBar from '../components/dashboard/MomentumBar'
 import TopSkillsCard from '../components/dashboard/TopSkillsCard'
 import { useAuth } from '../app/useAuth'
 import { usePageTitle } from '../lib/usePageTitle'
@@ -17,11 +16,7 @@ import {
   todayKeyInTimeZone,
 } from '../lib/dates'
 import { sumCommitXp } from '../lib/levels'
-import {
-  buildDailyActivity,
-  computeMomentum,
-  getActiveDates,
-} from '../lib/momentum'
+import { buildDailyActivity, computeMomentum, getActiveDates } from '../lib/momentum'
 import {
   useActivityCommits,
   useFocusSessions,
@@ -132,9 +127,9 @@ const Stats = () => {
 
   const summaryItems = [
     { label: 'Commits', value: formatCount(commits.length) },
-    { label: 'Focus time', value: formatDuration(totalFocusMinutes) || '—' },
+    { label: 'Focus session time', value: formatDuration(totalFocusMinutes) || '—' },
     { label: 'Total XP', value: formatCount(totalXp) },
-    { label: 'Active days', value: formatCount(activeDates.length) },
+    { label: 'Active days', value: `${formatCount(activeDates.length)} ${activeDates.length === 1 ? 'day' : 'days'}` },
     {
       label: 'Current streak',
       value: `${formatCount(momentum.currentRunDays)} ${momentum.currentRunDays === 1 ? 'day' : 'days'}`,
@@ -176,16 +171,16 @@ const Stats = () => {
         </div>
       ) : !error ? (
         <>
-          <Card padded={false} className="p-4 sm:p-5">
-            <dl className="grid grid-cols-2 gap-x-4 gap-y-4 sm:grid-cols-3 lg:grid-cols-6">
+          <section aria-label="Summary" className="border-y border-border py-4">
+            <dl className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3 lg:grid-cols-6">
               {summaryItems.map((item) => (
                 <div key={item.label} className="min-w-0">
-                  <dt className="text-xs text-muted">{item.label}</dt>
-                  <dd className="mt-1 font-mono text-lg text-ink break-words">{item.value}</dd>
+                  <dt className="text-[13px] text-muted">{item.label}</dt>
+                  <dd className="mt-1 text-[20px] font-semibold tracking-tight text-ink tabular-nums break-words">{item.value}</dd>
                 </div>
               ))}
             </dl>
-          </Card>
+          </section>
 
           <div className="grid gap-5 lg:grid-cols-2">
             <FocusMinutesCard
@@ -199,7 +194,6 @@ const Stats = () => {
             <TopSkillsCard skills={topSkills} maxXp={maxSkillXp} />
           </div>
 
-          <MomentumBar momentum={momentum} activeDates={activeDates} todayKey={todayKey} />
           <ContributionHeatmap byDate={byDate} todayKey={todayKey} />
         </>
       ) : null}

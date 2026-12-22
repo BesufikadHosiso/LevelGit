@@ -110,7 +110,9 @@ const Focus = () => {
 
   const chooseEnergy = (value) => {
     setEnergy(value)
-    setMinutes(suggestFocusMinutes({ energy: value, hour: new Date().getHours() }))
+    if (value) {
+      setMinutes(suggestFocusMinutes({ energy: value }))
+    }
   }
 
   const requestAlerts = async () => {
@@ -348,9 +350,9 @@ const Focus = () => {
                     onChange={() => chooseEnergy(option.value)}
                     className="peer sr-only"
                   />
-                  <span className="flex min-h-11 flex-col justify-center rounded-input border border-border bg-surface px-3.5 py-2 text-sm transition-colors duration-150 peer-checked:border-indigo peer-checked:bg-indigo-soft peer-checked:text-indigo peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent">
+                  <span className="flex min-h-11 flex-col justify-center rounded-input border border-border bg-surface px-3.5 py-2 text-sm transition-colors duration-150 peer-checked:border-ink peer-checked:bg-ink peer-checked:text-bg peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent">
                     <span className="font-medium">{option.label}</span>
-                    <span className="text-xs text-muted">{option.hint}</span>
+                    <span className="text-[13px] text-muted peer-checked:text-bg/80">{option.hint}</span>
                   </span>
                 </label>
               ))}
@@ -359,7 +361,7 @@ const Focus = () => {
 
           <fieldset className="mt-6">
             <legend className="text-sm font-medium text-ink">Session length</legend>
-            <div className="mt-2 grid grid-cols-3 gap-2 rounded-input border border-border bg-surface-2 p-1">
+            <div className="mt-2 grid grid-cols-3 gap-2">
               {FOCUS_PRESETS.map((option) => (
                 <label key={option} className="relative cursor-pointer">
                   <input
@@ -370,7 +372,7 @@ const Focus = () => {
                     onChange={() => setMinutes(option)}
                     className="peer sr-only"
                   />
-                  <span className="flex min-h-11 items-center justify-center rounded-input border border-transparent px-2 text-sm font-medium text-muted transition-colors duration-150 peer-checked:border-border peer-checked:bg-surface peer-checked:text-ink peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent">
+                  <span className="flex min-h-11 items-center justify-center rounded-input border border-border bg-surface px-2 text-sm font-medium text-muted transition-colors duration-150 peer-checked:border-ink peer-checked:bg-ink peer-checked:text-bg peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent">
                     {option} min
                   </span>
                 </label>

@@ -28,7 +28,7 @@ test('timezone boundaries determine the active day', () => {
   assert.deepEqual(getActiveDates(tokyo), ['2026-01-01'])
 })
 
-test('active days require a commit or a focus session of at least 10 minutes', () => {
+test('active days require at least one commit (focus time does not count)', () => {
   const byDate = buildDailyActivity({
     commits: [{ committed_at: '2026-03-02T15:00:00.000Z' }],
     focusSessions: [
@@ -46,8 +46,9 @@ test('active days require a commit or a focus session of at least 10 minutes', (
     timeZone: 'UTC',
   })
 
-  assert.deepEqual(getActiveDates(byDate).sort(), ['2026-03-02', '2026-03-04'])
+  assert.deepEqual(getActiveDates(byDate).sort(), ['2026-03-02'])
   assert.equal(byDate['2026-03-04'].focusMinutes, 10)
+  assert.equal(byDate['2026-03-04'].active, false)
 })
 
 test('heat combines manual commits with GitHub contributions', () => {

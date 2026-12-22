@@ -1,6 +1,7 @@
 import Card from '../ui/Card'
 import { cn } from '../../lib/utils'
 import { addDaysToKey, dateKeyToUtcDate } from '../../lib/dates'
+import { isActiveDay } from '../../lib/momentum'
 
 const HEAT_CLASSES = ['bg-heat-0', 'bg-heat-1', 'bg-heat-2', 'bg-heat-3', 'bg-heat-4']
 const WEEKS = 20
@@ -25,9 +26,10 @@ const ContributionHeatmap = ({ byDate = {}, todayKey }) => {
   let activeDays = 0
   for (const dateKey of days) {
     if (dateKey > todayKey) continue
-    const heat = byDate[dateKey]?.heat ?? 0
-    if (heat > 0) {
-      total += heat
+    const day = byDate[dateKey]
+    const heat = day?.heat ?? 0
+    total += heat
+    if (isActiveDay(day)) {
       activeDays += 1
     }
   }
@@ -91,7 +93,7 @@ const ContributionHeatmap = ({ byDate = {}, todayKey }) => {
               ))}
             </div>
 
-            <div className="min-w-0 flex-1">
+            <div className="min-w-0 flex-1 pr-2 sm:pr-0">
               <div className="heatmap-months mb-1.5 text-[0.625rem] leading-none text-muted" aria-hidden="true">
                 {monthLabels.map((label, index) => (
                   <span key={index}>{label}</span>

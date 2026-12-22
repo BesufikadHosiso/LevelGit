@@ -39,20 +39,20 @@ const SkillSummary = ({ skills, levels }) => {
     { label: 'Active skills', value: formatCount(activeSkills) },
     { label: 'Skill commits', value: formatCount(totalCommits) },
     { label: 'Skill XP', value: formatCount(totalXp) },
-    { label: 'Focus time', value: formatDuration(totalMinutes) || '—' },
+    { label: 'Commit time', value: formatDuration(totalMinutes) || '—' },
   ]
 
   return (
-    <Card padded={false} className="p-4 sm:p-5">
-      <dl className="grid grid-cols-2 gap-x-4 gap-y-4 sm:grid-cols-3 lg:grid-cols-5">
+    <section aria-label="Skills summary" className="border-y border-border py-4">
+      <dl className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3 lg:grid-cols-5">
         {items.map((item) => (
           <div key={item.label} className="min-w-0">
-            <dt className="text-xs text-muted">{item.label}</dt>
-            <dd className="mt-1 font-mono text-lg text-ink break-words">{item.value}</dd>
+            <dt className="text-[13px] text-muted">{item.label}</dt>
+            <dd className="mt-1 text-[20px] font-semibold tracking-tight text-ink tabular-nums break-words">{item.value}</dd>
           </div>
         ))}
       </dl>
-    </Card>
+    </section>
   )
 }
 
@@ -165,6 +165,9 @@ const Skills = () => {
           <h1 className="text-headline font-semibold text-ink">Skills</h1>
           <p className="mt-3 text-base leading-relaxed text-muted">
             Add the skills you want to track. Levels grow from commits you log.
+          </p>
+          <p className="mt-2 text-sm leading-relaxed text-muted">
+            Commit time is time tagged to this skill in commits. Focus session time is tracked on Stats.
           </p>
         </div>
         <Button onClick={openCreate}>

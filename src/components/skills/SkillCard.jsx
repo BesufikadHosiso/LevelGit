@@ -1,12 +1,13 @@
 import {
   CalendarDays,
   GitCommitHorizontal,
+  MoreHorizontal,
   Pencil,
   Timer,
   Trash2,
 } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import Badge from '../ui/Badge'
-import Button from '../ui/Button'
 import Card from '../ui/Card'
 import {
   formatCommitTimestamp,
@@ -32,6 +33,24 @@ const SkillCard = ({
   const progressText = progress.isMaxLevel
     ? 'Maximum level reached'
     : `${progress.xpForNext} XP to level ${progress.level + 1}`
+  const [menuOpen, setMenuOpen] = useState(false)
+  const menuRef = useRef(null)
+
+  useEffect(() => {
+    if (!menuOpen) return
+    const onPointerDown = (event) => {
+      if (!menuRef.current?.contains(event.target)) setMenuOpen(false)
+    }
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') setMenuOpen(false)
+    }
+    document.addEventListener('pointerdown', onPointerDown)
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown)
+      document.removeEventListener('keydown', onKeyDown)
+    }
+  }, [menuOpen])
 
   return (
     <Card
@@ -54,7 +73,7 @@ const SkillCard = ({
       <div>
         <div className="flex flex-wrap items-baseline justify-between gap-2 text-sm">
           <span className="font-medium text-ink">Level {progress.level}</span>
-          <span className="font-mono text-xs text-muted">{progress.xp} XP</span>
+          <span className="text-xs text-muted tabular-nums">{progress.xp} XP</span>
         </div>
         <progress
           className="progress-track progress-track--indigo mt-2 w-full"
@@ -68,29 +87,34 @@ const SkillCard = ({
           }
         />
         <p className="mt-2 text-xs text-muted">{progressText}</p>
+        {(Number(level?.commit_count) || 0) === 0 && progress.xp > 0 && (
+          <p className="mt-2 text-xs text-muted">
+            Includes starting-level XP. Tag a commit with this skill to grow it.
+          </p>
+        )}
       </div>
 
-      <dl className="grid grid-cols-2 gap-3 rounded-input border border-border bg-surface-2/60 p-3 sm:grid-cols-3">
+      <dl className="grid grid-cols-2 gap-x-4 gap-y-4 border-t border-border pt-4 sm:grid-cols-3">
         <div className="min-w-0">
           <dt className="flex items-center gap-1.5 text-xs text-muted">
             <GitCommitHorizontal className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             Commits
           </dt>
-          <dd className="mt-1 font-mono text-sm text-ink">{commitCount}</dd>
+          <dd className="mt-1 text-sm font-medium text-ink tabular-nums">{commitCount}</dd>
         </div>
         <div className="min-w-0">
           <dt className="flex items-center gap-1.5 text-xs text-muted">
             <Timer className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            Focus time
+            Commit time
           </dt>
-          <dd className="mt-1 font-mono text-sm text-ink">{focusTime}</dd>
+          <dd className="mt-1 text-sm font-medium text-ink tabular-nums">{focusTime}</dd>
         </div>
         <div className="min-w-0 col-span-2 sm:col-span-1">
           <dt className="flex items-center gap-1.5 text-xs text-muted">
             <CalendarDays className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             Last active
           </dt>
-          <dd className="mt-1 font-mono text-sm break-words text-ink">
+          <dd className="mt-1 text-sm font-medium break-words text-ink tabular-nums">
             {lastCommitted ? (
               <time dateTime={level.last_committed_at} title={lastCommitted.label}>
                 {lastCommitted.dateLabel}
@@ -134,21 +158,47 @@ const SkillCard = ({
         )}
       </div>
 
-      <footer className="mt-auto flex flex-wrap items-center justify-end gap-2 border-t border-border pt-4">
-        <Button variant="ghost" size="sm" onClick={() => onRename(skill)}>
-          <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-          Rename skill
-        </Button>
-        <Button
-          variant="ghost"
-          size="sm"
-          className="text-danger"
-          onClick={() => onDelete(skill)}
-        >
-          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-          Delete skill
-        </Button>
-      </footer>
+      <div className="mt-auto flex items-center justify-end border-t border-border pt-4">
+        <div className="relative" ref={menuRef}>
+          <button
+            type="button"
+            onClick={() => setMenuOpen((open) => !open)}
+            aria-label={`Actions for ${skill.name}`}
+            aria-haspopup="menu"
+            aria-expanded={menuOpen}
+            title="More actions"
+            className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-input text-muted transition-colors hover:bg-surface-2 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          >
+            <MoreHorizontal className="h-4 w-4" aria-hidden="true" />
+          </button>
+          {menuOpen && (
+            <div
+              role="menu"
+              aria-label="Skill actions"
+              className="absolute right-0 top-full z-20 mt-1 min-w-40 rounded-input border border-border bg-surface p-1 shadow-popover"
+            >
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => { setMenuOpen(false); onRename(skill) }}
+                className="flex min-h-10 w-full items-center gap-2 rounded-[6px] px-3 text-sm text-ink hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              >
+                <Pencil className="h-4 w-4 text-muted" aria-hidden="true" />
+                Rename
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => { setMenuOpen(false); onDelete(skill) }}
+                className="flex min-h-10 w-full items-center gap-2 rounded-[6px] px-3 text-sm text-danger hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              >
+                <Trash2 className="h-4 w-4" aria-hidden="true" />
+                Delete
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
     </Card>
   )
 }

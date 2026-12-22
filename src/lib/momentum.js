@@ -8,8 +8,9 @@ export const FREEZE_EARN_EVERY = 7
 /**
  * Roll commits, focus sessions, and GitHub activity into per-day records.
  *
- * - `active` (momentum): at least one commit or a focus session of 10+ minutes.
+ * - `active` (momentum): at least one commit that day.
  * - `heat` (contribution graph): commits + GitHub contributions.
+ * Focus sessions are stored for time totals but do not make a day active.
  * All day boundaries use the profile's IANA timezone.
  */
 export function buildDailyActivity({
@@ -49,7 +50,6 @@ export function buildDailyActivity({
     if (!dateKey) continue
     const day = ensure(dateKey)
     day.focusMinutes += minutes
-    day.active = true
   }
 
   for (const row of githubActivity) {
@@ -68,8 +68,12 @@ export function buildDailyActivity({
   return byDate
 }
 
+export function isActiveDay(day) {
+  return Number(day?.commits) > 0
+}
+
 export function getActiveDates(byDate) {
-  return Object.keys(byDate).filter((dateKey) => byDate[dateKey]?.active)
+  return Object.keys(byDate).filter((dateKey) => isActiveDay(byDate[dateKey]))
 }
 
 /**

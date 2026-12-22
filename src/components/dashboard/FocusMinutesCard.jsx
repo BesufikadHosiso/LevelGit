@@ -43,11 +43,11 @@ const FocusMinutesCard = ({
               Focus Minutes
             </h2>
           </div>
-          <p className="mt-3 flex flex-wrap items-baseline gap-2">
-            <span className="font-mono text-3xl sm:text-5xl font-semibold leading-none tracking-tight text-ink tabular-nums">
+          <p className="mt-3 flex items-baseline gap-2 whitespace-nowrap">
+            <span className="font-mono text-[32px] font-semibold leading-none tracking-tight text-ink tabular-nums">
               {formatDuration(totalMinutes) || '0 min'}
             </span>
-            <span className="text-xs sm:text-sm font-medium text-muted">total focused time</span>
+            <span className="text-sm font-medium text-muted">total focused time</span>
           </p>
         </div>
 
@@ -61,9 +61,7 @@ const FocusMinutesCard = ({
         />
       </div>
 
-      <p className="mt-3 text-xs sm:text-sm leading-relaxed text-muted">
-        Deep work sessions tracked in the selected time range.
-      </p>
+
 
       {totalMinutes > 0 ? (
         <>

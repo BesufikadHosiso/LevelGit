@@ -91,6 +91,48 @@ Work top to bottom. Each phase ends with something demoable and (after phase 1) 
 
 Follows, likes, comments, leaderboards, teams/study groups, AI summaries/auto-tagging, native app, job board, public API.
 
+## UI improvement pass (2026-12-22) — in progress
+
+Context read: `AGENTS.md`, `docs/PROJECT_BRIEF.md`, `docs/DESIGN_SYSTEM.md`, `docs/TECH_STACK.md`, `docs/BUILD_PLAN.md`. Modern Web Guidance consulted (forms/menu/dialog/accessibility + responsive-design/css-layout/form-factor-adaptation) before UI changes.
+
+Conflicts/notes:
+- "A day is active if it has at least one commit" conflicts with current momentum logic/tests that also count focus sessions >=10 min as active. Following the requested definition (commit-only) and updating tests; freeze rules unchanged.
+- "Keep Momentum on Today only and Contributions on Stats only" removes ContributionHeatmap from Today (and from no other page) and removes MomentumBar from Stats. Dashboard still computes momentum for resume context? no UI change beyond removal.
+- "Remove cards inside cards" applied where safe (Stats summary/Skill summary become flat sections; chart/skill cards keep single-card container). Did not restructure data models.
+- Skills: Python showing 25 XP with 0 commits is caused by `baseline_xp` (start level) set at skill creation; this is intended. UI will explain it and XP is not erased.
+- Focus time differs because Stats totals focus-session minutes (`focus_sessions`) while Skills totals commit-tagged minutes (`commits.duration_minutes` per skill). Will label both clearly ("Focus session time" vs "Commit time tagged to this skill") and keep one shared formatter.
+
+### Phase 1 — Check and fix bugs
+- [x] Shared `isActiveDay`/active-date logic: active day = >=1 commit. Momentum and Contributions use it. Freeze rules unchanged.
+- [x] Focus energy choice sets session length (Medium = 25 min) while still letting user change it.
+- [x] Skills: explain baseline/start-level XP (e.g. Python 25 XP, 0 commits) in UI; do not erase saved XP.
+- [x] Focus time mismatch: clarify/align Stats vs Skills definitions with clear labels (or one definition).
+
+### Phase 2 — Remove repetition
+- [ ] Today: keep only header "Log a commit" button; remove other log commit buttons.
+- [ ] Keep Momentum on Today only and Contributions on Stats only.
+- [ ] Stats: remove "Leading Skill" badge.
+
+### Phase 3 — Design
+- [ ] One main orange button per screen (header buttons stay as they are). Other actions gray/text only.
+- [ ] Move Edit/Delete/Leave into "⋯" menu. Confirm before Delete or Leave.
+- [ ] One clear selected style for segmented controls/choices.
+- [ ] Remove cards inside cards; separate with spacing.
+- [ ] Use monospace only for commit IDs.
+- [ ] Spacing 8/16/24/32px; radius 12px cards, 8px buttons.
+- [ ] Content text sizes: 13, 15, 20, 32px.
+- [ ] Orange for actions, green for activity, gray for everything else.
+- [ ] Make small gray text readable in both light and dark themes.
+
+### Phase 4 — Layout and text
+- [ ] Same content width and left edge on all pages.
+- [ ] Stats: keep focus time on one line.
+- [ ] Add right padding to Contributions grid.
+- [ ] Add weekday letters to Momentum.
+- [ ] "active" becomes "Active".
+- [ ] "Ranked by verified experience... across all repositories" becomes "XP from your tagged commits".
+- [ ] Remove "Deep work sessions tracked in the selected time range".
+
 ## Guardrails for the rebuild
 
 - Never reintroduce old dark-neon tokens or hardcoded colors; all visuals through tokens in `docs/DESIGN_SYSTEM.md`.

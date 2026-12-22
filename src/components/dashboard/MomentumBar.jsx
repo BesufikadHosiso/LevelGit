@@ -92,6 +92,13 @@ const MomentumBar = ({ momentum, activeDates = [], todayKey }) => {
         </div>
 
         <div className="w-full min-w-0 shrink-0 lg:w-[26rem]">
+          <div className="grid grid-cols-7 gap-1.5 sm:gap-2 mb-1.5" aria-hidden="true">
+            {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((label, index) => (
+              <span key={index} className="text-center text-[11px] text-muted">
+                {label}
+              </span>
+            ))}
+          </div>
           <ol
             className="grid grid-cols-7 gap-1.5 sm:gap-2"
             aria-label="Activity over the last 14 days"
@@ -100,7 +107,7 @@ const MomentumBar = ({ momentum, activeDates = [], todayKey }) => {
               const isToday = dateKey === todayKey
               const isActive = activeSet.has(dateKey)
               const isFrozen = !isActive && frozenSet.has(dateKey)
-              const status = isActive ? 'active' : isFrozen ? 'frozen' : 'no activity'
+              const status = isActive ? 'Active' : isFrozen ? 'Frozen' : 'No activity'
               const dayNumber = String(Number(dateKey.slice(8, 10)))
 
               return (

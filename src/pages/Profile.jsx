@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { ArrowLeft, LogOut, Pencil, Plus, Trash2, X } from 'lucide-react'
+import { ArrowLeft, LogOut, MoreVertical, Pencil, Trash2 } from 'lucide-react'
 import Card from '../components/ui/Card'
 import Button from '../components/ui/Button'
 import FormDialog from '../components/ui/FormDialog'
@@ -25,8 +25,26 @@ const Profile = () => {
   const deleteAccount = useDeleteAccount()
   const [isEditing, setIsEditing] = useState(false)
   const [isDeleteOpen, setIsDeleteOpen] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
   const [confirmation, setConfirmation] = useState('')
   const [error, setError] = useState('')
+  const menuRef = useRef(null)
+
+  useEffect(() => {
+    if (!menuOpen) return
+    const onPointerDown = (event) => {
+      if (!menuRef.current?.contains(event.target)) setMenuOpen(false)
+    }
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') setMenuOpen(false)
+    }
+    document.addEventListener('pointerdown', onPointerDown)
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown)
+      document.removeEventListener('keydown', onKeyDown)
+    }
+  }, [menuOpen])
 
   const onSignOut = async () => {
     await signOut()
@@ -73,23 +91,75 @@ const Profile = () => {
                 : 'Manage your profile, sharing, and account.'}
             </p>
           </div>
-          {profile && (
+          {profile && !isEditing && (
+            <div className="relative shrink-0" ref={menuRef}>
+              <button
+                type="button"
+                onClick={() => setMenuOpen((open) => !open)}
+                aria-label="More options"
+                aria-haspopup="menu"
+                aria-expanded={menuOpen}
+                title="More options"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-input border border-border bg-surface text-muted transition-colors duration-150 hover:bg-surface-2 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              >
+                <MoreVertical className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+              </button>
+              {menuOpen && (
+                <div
+                  role="menu"
+                  aria-label="Profile options"
+                  className="absolute right-0 top-full z-20 mt-2 min-w-48 rounded-[12px] border border-border bg-surface p-1.5 shadow-popover"
+                >
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setMenuOpen(false)
+                      setIsEditing(true)
+                    }}
+                    className="flex min-h-11 w-full items-center gap-3 rounded-[8px] px-3 text-sm text-ink hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  >
+                    <Pencil className="h-4 w-4 text-muted" aria-hidden="true" />
+                    Edit profile
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setMenuOpen(false)
+                      void onSignOut()
+                    }}
+                    className="flex min-h-11 w-full items-center gap-3 rounded-[8px] px-3 text-sm text-ink hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  >
+                    <LogOut className="h-4 w-4 text-muted" aria-hidden="true" />
+                    Sign out
+                  </button>
+                  <div className="my-1 h-px bg-border" role="separator" />
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setMenuOpen(false)
+                      setIsDeleteOpen(true)
+                    }}
+                    className="flex min-h-11 w-full items-center gap-3 rounded-[8px] px-3 text-sm text-danger hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  >
+                    <Trash2 className="h-4 w-4" aria-hidden="true" />
+                    Delete account
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+          {profile && isEditing && (
             <button
               type="button"
-              onClick={() => setIsEditing((value) => !value)}
-              aria-pressed={isEditing}
-              aria-label={isEditing ? 'Close profile editor' : 'Edit profile'}
-              title={isEditing ? 'Close' : 'Edit profile'}
-              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-input border border-border bg-surface text-muted transition-colors duration-150 hover:bg-surface-2 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              onClick={() => setIsEditing(false)}
+              className="inline-flex min-h-11 shrink-0 items-center rounded-input px-3 text-sm font-medium text-muted transition-colors duration-150 hover:bg-surface-2 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
-              {isEditing ? (
-                <X className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
-              ) : (
-                <Pencil className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
-              )}
+              Done
             </button>
-          )}
-        </div>
+          )}        </div>
       </header>
 
       {!profile ? (
@@ -150,100 +220,6 @@ const Profile = () => {
             <SharePanel profile={profile} />
           </div>
 
-          <section className="max-w-2xl space-y-3" aria-labelledby="profiles-heading">
-            <div>
-              <h2 id="profiles-heading" className="text-base font-semibold text-ink">Profiles</h2>
-              <p className="mt-1 text-sm leading-relaxed text-muted">
-                Switch between profiles or add another account.
-              </p>
-            </div>
-            <Card padded={false} className="overflow-hidden">
-              <div className="flex items-center gap-4 border-b border-border p-4 sm:p-5">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-accent/30 bg-accent/10 text-sm font-semibold text-accent" aria-hidden="true">
-                  {initialsFor(profile)}
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium text-ink">
-                    {profile?.display_name || profile?.username || 'Current profile'}
-                  </p>
-                  <p className="truncate text-xs text-muted">
-                    {profile?.username ? `@${profile.username}` : 'Signed in'}
-                  </p>
-                </div>
-                <span className="shrink-0 rounded-full border border-border bg-surface-2 px-2.5 py-1 text-xs font-medium text-muted">
-                  Current
-                </span>
-              </div>
-              <div className="p-4 sm:p-5">
-                <button
-                  type="button"
-                  disabled
-                  className="inline-flex min-h-11 w-full items-center justify-between gap-3 rounded-input border border-dashed border-border px-4 text-left text-sm text-muted disabled:cursor-not-allowed disabled:opacity-70"
-                  aria-disabled="true"
-                  title="Profile switching is coming soon"
-                >
-                  <span className="flex items-center gap-3">
-                    <span className="flex h-8 w-8 items-center justify-center rounded-full border border-border bg-surface-2">
-                      <Plus className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-                    </span>
-                    <span>
-                      <span className="block font-medium text-ink/70">Add another account</span>
-                      <span className="block text-xs text-muted">Profile switching is coming soon.</span>
-                    </span>
-                  </span>
-                  <span className="shrink-0 rounded-full bg-surface-2 px-2 py-1 text-[11px] font-medium text-muted">
-                    Coming soon
-                  </span>
-                </button>
-              </div>
-            </Card>
-          </section>
-
-          <section className="max-w-2xl space-y-3" aria-labelledby="session-heading">
-            <div>
-              <h2 id="session-heading" className="text-base font-semibold text-ink">Session</h2>
-              <p className="mt-1 text-sm leading-relaxed text-muted">
-                Sign out on this device when you&apos;re done.
-              </p>
-            </div>
-            <Card className="p-5 sm:p-6">
-              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                  <p className="text-sm font-medium text-ink">Sign out</p>
-                  <p className="mt-1 text-sm leading-relaxed text-muted">
-                    You can sign back in anytime. Your data stays safe.
-                  </p>
-                </div>
-                <Button variant="secondary" onClick={onSignOut} className="sm:shrink-0">
-                  <LogOut className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-                  Sign out
-                </Button>
-              </div>
-            </Card>
-          </section>
-
-          <section className="max-w-2xl space-y-3" aria-labelledby="danger-heading">
-            <div>
-              <h2 id="danger-heading" className="text-base font-semibold text-danger">Danger zone</h2>
-              <p className="mt-1 text-sm leading-relaxed text-muted">
-                Permanent actions that remove your account and data.
-              </p>
-            </div>
-            <Card className="border-danger/20 p-5 sm:p-6">
-              <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                <div>
-                  <p className="text-sm font-medium text-ink">Delete account</p>
-                  <p className="mt-1 text-sm leading-relaxed text-muted">
-                    Permanently remove your profile, commits, skills, paths, focus sessions, and avatars. This cannot be undone.
-                  </p>
-                </div>
-                <Button variant="danger" onClick={() => setIsDeleteOpen(true)} className="sm:shrink-0">
-                  <Trash2 className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-                  Delete account
-                </Button>
-              </div>
-            </Card>
-          </section>
         </>
       )}
 

@@ -2,11 +2,10 @@ import { Link } from 'react-router-dom'
 import { ArrowRight, ExternalLink, GitCommitHorizontal, Route as RouteIcon } from 'lucide-react'
 import Card from '../ui/Card'
 import Pill from '../ui/Pill'
-import Button from '../ui/Button'
 import { getOfficialPathForRow } from '../../data/officialPaths'
 import { formatCommitTimestamp } from '../../lib/dates'
 
-const ResumeCard = ({ lastCommit, activePath, timeZone = 'UTC', onLogCommit }) => {
+const ResumeCard = ({ lastCommit, activePath, timeZone = 'UTC' }) => {
   const nextStep = activePath?.path_steps?.find((step) => !step.done)
   const official = getOfficialPathForRow(activePath)
   const timestamp = lastCommit
@@ -37,16 +36,13 @@ const ResumeCard = ({ lastCommit, activePath, timeZone = 'UTC', onLogCommit }) =
               ))}
             </div>
           )}
-          <div className="mt-4 grid gap-2">
-            <Button variant="primary" fullWidth onClick={onLogCommit} className="justify-between">
-              Log next commit
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Button>
+          <div className="mt-4">
             <Link
               to="/commits"
-              className="inline-flex min-h-11 items-center justify-center rounded-input px-3 text-sm font-medium text-muted transition-colors hover:bg-surface-2 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-input text-sm font-medium text-muted transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               Open timeline
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
         </div>
@@ -56,9 +52,6 @@ const ResumeCard = ({ lastCommit, activePath, timeZone = 'UTC', onLogCommit }) =
             Your journal is a clean slate. Log what you learn today and future you will know
             exactly where to restart.
           </p>
-          <Button variant="secondary" fullWidth className="mt-4" onClick={onLogCommit}>
-            Log your first commit
-          </Button>
         </div>
       )}
 

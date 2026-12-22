@@ -1,10 +1,9 @@
 import { Link } from 'react-router-dom'
 import { ArrowRight, GitCommitHorizontal } from 'lucide-react'
 import CommitCard from '../commits/CommitCard'
-import Button from '../ui/Button'
 import Skeleton from '../ui/Skeleton'
 
-const TodayCommits = ({ commits = [], loading = false, timeZone = 'UTC', onLogCommit }) => {
+const TodayCommits = ({ commits = [], loading = false, timeZone = 'UTC' }) => {
   return (
     <section aria-labelledby="today-commits-heading" className="min-w-0">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -43,9 +42,9 @@ const TodayCommits = ({ commits = [], loading = false, timeZone = 'UTC', onLogCo
           <p className="mx-auto mt-1.5 max-w-sm text-sm leading-relaxed text-muted">
             What did you learn? Write it down while it&apos;s fresh.
           </p>
-          <Button variant="secondary" className="mt-4" onClick={onLogCommit}>
-            Log a commit
-          </Button>
+          <p className="mt-4 text-sm text-muted">
+            Use the <span className="font-medium text-ink">Log a commit</span> button at the top of this page.
+          </p>
         </div>
       ) : (
         <div className="mt-3 space-y-3">

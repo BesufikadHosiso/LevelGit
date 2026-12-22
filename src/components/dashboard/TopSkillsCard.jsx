@@ -1,4 +1,4 @@
-import { Sparkles, Trophy } from 'lucide-react'
+import { Sparkles } from 'lucide-react'
 import Card from '../ui/Card'
 import EmptyState from '../ui/EmptyState'
 import { cn } from '../../lib/utils'
@@ -6,7 +6,6 @@ import { formatCount } from '../../lib/dates'
 
 const TopSkillsCard = ({ skills = [], maxXp = 1 }) => {
   const totalXp = skills.reduce((total, skill) => total + (Number(skill.xp) || 0), 0)
-  const topSkill = skills[0]
 
   return (
     <Card
@@ -36,24 +35,11 @@ const TopSkillsCard = ({ skills = [], maxXp = 1 }) => {
           </p>
         </div>
 
-        {topSkill && (
-          <div className="hidden sm:flex flex-col items-end text-right">
-            <span className="inline-flex items-center gap-1 text-xs font-medium text-indigo bg-indigo-soft px-2.5 py-1 rounded-full">
-              <Trophy className="h-3 w-3" />
-              Leading Skill
-            </span>
-            <span className="mt-1.5 font-semibold text-sm text-ink truncate max-w-[140px]">
-              {topSkill.name}
-            </span>
-            <span className="font-mono text-xs text-muted">
-              Level {topSkill.level} · {formatCount(topSkill.xp)} XP
-            </span>
-          </div>
-        )}
+
       </div>
 
       <p className="mt-3 text-sm leading-relaxed text-muted">
-        Ranked by verified experience from tagged commits across all repositories.
+        XP from your tagged commits.
       </p>
 
       {skills.length > 0 ? (

@@ -8,7 +8,6 @@ import MomentumBar from '../components/dashboard/MomentumBar'
 import TodayCommits from '../components/dashboard/TodayCommits'
 import ResumeCard from '../components/dashboard/ResumeCard'
 import QuickTimer from '../components/dashboard/QuickTimer'
-import ContributionHeatmap from '../components/dashboard/ContributionHeatmap'
 import { useAuth } from '../app/useAuth'
 import { usePageTitle } from '../lib/usePageTitle'
 import {
@@ -157,7 +156,6 @@ const Today = () => {
             <TodayCommits
               commits={todayCommits}
               timeZone={timeZone}
-              onLogCommit={() => setComposerOpen(true)}
             />
 
             <div className="space-y-6">
@@ -165,13 +163,11 @@ const Today = () => {
                 lastCommit={lastCommit}
                 activePath={pathQuery.data}
                 timeZone={timeZone}
-                onLogCommit={() => setComposerOpen(true)}
               />
               <QuickTimer />
             </div>
           </div>
 
-          <ContributionHeatmap byDate={byDate} todayKey={todayKey} />
         </>
       )}
 

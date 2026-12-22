@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { ArrowLeft, LogOut, MoreHorizontal, Pencil, Trash2 } from 'lucide-react'
+import { ArrowLeft, LogOut, MoreHorizontal, Pencil, Share2, Trash2, UserRoundPlus } from 'lucide-react'
 import Card from '../components/ui/Card'
 import Button from '../components/ui/Button'
 import FormDialog from '../components/ui/FormDialog'
@@ -10,6 +10,8 @@ import SharePanel from '../components/settings/SharePanel'
 import { useAuth } from '../app/useAuth'
 import { useDeleteAccount } from '../features/profile/queries'
 import { usePageTitle } from '../lib/usePageTitle'
+import { useToast } from '../components/ui/useToast'
+import { buildReferralUrl } from '../lib/referral'
 
 function initialsFor(profile) {
   const source = profile?.display_name || profile?.username || 'LevelGit'
@@ -23,12 +25,38 @@ const Profile = () => {
   const navigate = useNavigate()
   const { profile, refreshProfile, signOut } = useAuth()
   const deleteAccount = useDeleteAccount()
+  const toast = useToast()
   const [isEditing, setIsEditing] = useState(false)
   const [isDeleteOpen, setIsDeleteOpen] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const [confirmation, setConfirmation] = useState('')
   const [error, setError] = useState('')
   const menuRef = useRef(null)
+
+  const baseUrl = (import.meta.env.VITE_APP_URL || window.location.origin).replace(/\/$/, '')
+  const profileUrl = profile?.username ? `${baseUrl}/u/${profile.username}` : ''
+  const referralUrl = profile?.username ? buildReferralUrl(profile.username, baseUrl) : baseUrl
+
+  const shareOrCopy = async ({ title, text, url, privateBlocked }) => {
+    if (privateBlocked) {
+      toast.info('Make your profile public in Edit profile to share it.')
+      return
+    }
+    if (navigator.share) {
+      try {
+        await navigator.share({ title, text, url })
+        return
+      } catch (caught) {
+        if (caught?.name === 'AbortError') return
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url)
+      toast.success('Link copied')
+    } catch {
+      toast.error('Could not share this link')
+    }
+  }
 
   useEffect(() => {
     if (!menuOpen) return
@@ -114,6 +142,40 @@ const Profile = () => {
                   >
                     <Pencil className="h-4 w-4 text-muted" aria-hidden="true" />
                     Edit profile
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setMenuOpen(false)
+                      void shareOrCopy({
+                        title: `${profile?.display_name || profile?.username || 'LevelGit'} on LevelGit`,
+                        text: 'Check out my LevelGit profile',
+                        url: profileUrl,
+                        privateBlocked: !profile?.is_public,
+                      })
+                    }}
+                    className="flex min-h-11 w-full items-center gap-3 rounded-[8px] px-3 text-sm text-ink hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  >
+                    <Share2 className="h-4 w-4 text-muted" aria-hidden="true" />
+                    Share profile
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setMenuOpen(false)
+                      void shareOrCopy({
+                        title: 'LevelGit',
+                        text: 'Track your learning momentum with LevelGit',
+                        url: referralUrl,
+                        privateBlocked: false,
+                      })
+                    }}
+                    className="flex min-h-11 w-full items-center gap-3 rounded-[8px] px-3 text-sm text-ink hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  >
+                    <UserRoundPlus className="h-4 w-4 text-muted" aria-hidden="true" />
+                    Share LevelGit
                   </button>
                   <button
                     type="button"

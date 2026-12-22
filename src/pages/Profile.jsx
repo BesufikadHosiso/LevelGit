@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { ArrowLeft, LogOut, MoreVertical, Pencil, Trash2 } from 'lucide-react'
+import { ArrowLeft, LogOut, MoreHorizontal, Pencil, Trash2 } from 'lucide-react'
 import Card from '../components/ui/Card'
 import Button from '../components/ui/Button'
 import FormDialog from '../components/ui/FormDialog'
@@ -75,22 +75,15 @@ const Profile = () => {
   return (
     <div className="space-y-8">
       <header className="max-w-2xl">
-        <Link
-          to="/settings"
-          className="inline-flex min-h-11 items-center gap-2 rounded-input text-sm font-medium text-muted transition-colors duration-150 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-        >
-          <ArrowLeft className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-          Settings
-        </Link>
-        <div className="mt-3 flex items-start justify-between gap-4">
-          <div className="min-w-0">
-            <h1 className="text-headline font-semibold text-ink">{isEditing ? 'Edit profile' : 'Profile'}</h1>
-            <p className="mt-3 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
-              {isEditing
-                ? 'Update your name, bio, visibility, and GitHub sync.'
-                : 'Manage your profile, sharing, and account.'}
-            </p>
-          </div>
+        <div className="flex items-center justify-between gap-4">
+          <Link
+            to="/settings"
+            className="inline-flex min-h-11 items-center gap-2 rounded-input text-sm font-medium text-muted transition-colors duration-150 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          >
+            <ArrowLeft className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+            Settings
+          </Link>
+
           {profile && !isEditing && (
             <div className="relative shrink-0" ref={menuRef}>
               <button
@@ -100,9 +93,9 @@ const Profile = () => {
                 aria-haspopup="menu"
                 aria-expanded={menuOpen}
                 title="More options"
-                className="inline-flex h-11 w-11 items-center justify-center rounded-input border border-border bg-surface text-muted transition-colors duration-150 hover:bg-surface-2 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-input text-muted transition-colors duration-150 hover:bg-surface-2 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
-                <MoreVertical className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+                <MoreHorizontal className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
               </button>
               {menuOpen && (
                 <div
@@ -159,11 +152,12 @@ const Profile = () => {
             >
               Done
             </button>
-          )}        </div>
+          )}
+        </div>
       </header>
 
       {!profile ? (
-        <Card className="max-w-2xl p-5 sm:p-6">
+        <Card className="max-w-2xl p-6 sm:p-8">
           <p className="text-sm leading-relaxed text-muted">Your profile is still loading.</p>
         </Card>
       ) : isEditing ? (
@@ -172,48 +166,55 @@ const Profile = () => {
         </div>
       ) : (
         <>
-          <Card className="max-w-2xl p-5 sm:p-6">
-            <div className="flex items-center gap-4">
+          <Card className="max-w-2xl p-6 sm:p-8">
+            <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
               {profile?.avatar_url ? (
                 <img
                   src={profile.avatar_url}
                   alt=""
-                  width={64}
-                  height={64}
+                  width={88}
+                  height={88}
                   loading="lazy"
                   decoding="async"
-                  className="h-16 w-16 shrink-0 rounded-full border border-border object-cover"
+                  className="h-20 w-20 shrink-0 rounded-full border border-border object-cover sm:h-[88px] sm:w-[88px]"
                 />
               ) : (
                 <span
-                  className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border border-border bg-surface-2 text-lg font-semibold text-ink"
+                  className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full border border-border bg-surface-2 text-2xl font-semibold text-ink sm:h-[88px] sm:w-[88px]"
                   aria-hidden="true"
                 >
                   {initialsFor(profile)}
                 </span>
               )}
               <div className="min-w-0 flex-1">
-                <p className="truncate text-lg font-semibold text-ink">
+                <p className="text-[28px] font-semibold tracking-tight text-ink break-words">
                   {profile?.display_name || profile?.username || 'Your profile'}
                 </p>
-                <p className="mt-0.5 truncate text-sm text-muted">
+                <p className="mt-1 text-[15px] text-muted break-words">
                   {profile?.username ? `@${profile.username}` : 'Your LevelGit account'}
                 </p>
                 {profile?.bio && (
-                  <p className="mt-2 text-sm leading-relaxed text-muted">{profile.bio}</p>
+                  <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-muted">
+                    {profile.bio}
+                  </p>
                 )}
               </div>
             </div>
-            <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm">
-              <p className="text-muted">
-                <span className="font-medium text-ink">Visibility:</span>{' '}
-                {profile?.is_public ? 'Public' : 'Private'}
-              </p>
-              <p className="text-muted">
-                <span className="font-medium text-ink">GitHub:</span>{' '}
-                {profile?.github_username ? `@${profile.github_username}` : 'Not connected'}
-              </p>
-            </div>
+
+            <dl className="mt-8 grid gap-x-8 gap-y-6 border-t border-border pt-6 sm:grid-cols-2">
+              <div className="min-w-0">
+                <dt className="text-[13px] font-medium text-muted">Visibility</dt>
+                <dd className="mt-2 text-[15px] font-medium text-ink">
+                  {profile?.is_public ? 'Public' : 'Private'}
+                </dd>
+              </div>
+              <div className="min-w-0">
+                <dt className="text-[13px] font-medium text-muted">GitHub</dt>
+                <dd className="mt-2 text-[15px] font-medium text-ink break-words">
+                  {profile?.github_username ? `@${profile.github_username}` : 'Not connected'}
+                </dd>
+              </div>
+            </dl>
           </Card>
 
           <div className="max-w-2xl">

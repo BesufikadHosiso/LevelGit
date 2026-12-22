@@ -1,8 +1,9 @@
 import { Suspense, lazy, useEffect } from 'react'
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { toast } from 'sonner'
 import AppShell from './components/layout/AppShell'
 import ScrollToTop from './components/ui/ScrollToTop'
+import RouteErrorBoundary from './components/ui/RouteErrorBoundary'
 import { captureReferral } from './lib/referral'
 import {
   RedirectIfAuthed,
@@ -36,6 +37,8 @@ function RouteFallback() {
 }
 
 function App() {
+  const location = useLocation()
+
   useEffect(() => {
     captureReferral(window.location.search)
   }, [])
@@ -54,6 +57,7 @@ function App() {
   return (
     <>
       <ScrollToTop />
+      <RouteErrorBoundary resetKey={location.pathname}>
       <Suspense fallback={<RouteFallback />}>
       <Routes>
         <Route path="/" element={<Landing />} />
@@ -88,6 +92,7 @@ function App() {
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       </Suspense>
+      </RouteErrorBoundary>
     </>
   )
 }

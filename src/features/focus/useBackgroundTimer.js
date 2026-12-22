@@ -34,10 +34,36 @@ export function useBackgroundTimer({ onComplete } = {}) {
     writeStoredTimer(timer)
   }, [timer])
 
+  const handleNaturalEnd = useCallback((current) => {
+    if (!current) return
+    const key = `${current.startedAt}:${current.endAt}`
+    if (completedRef.current === key) return
+    const focusVisible =
+      typeof window !== 'undefined' &&
+      window.location.pathname === '/focus' &&
+      document.visibilityState === 'visible'
+    // If Focus isn't visible, global handler notifies and stores pending completion.
+    if (!focusVisible) return
+    completedRef.current = key
+    onCompleteRef.current?.(
+      buildFocusSessionPayload(current, { natural: true, now: current.endAt }),
+      current,
+      'natural',
+    )
+    setTimer(null)
+  }, [])
+
   useEffect(() => {
     if (timer?.status !== 'running') return undefined
 
-    const sync = () => setNow(Date.now())
+    const sync = () => {
+      const currentNow = Date.now()
+      setNow(currentNow)
+      const current = timerRef.current
+      if (current?.status === 'running' && Number(current.endAt) <= currentNow) {
+        handleNaturalEnd(current)
+      }
+    }
     sync()
     const intervalId = window.setInterval(sync, 1000)
     const finishId = window.setTimeout(sync, Math.max(0, timer.endAt - Date.now()))
@@ -56,22 +82,9 @@ export function useBackgroundTimer({ onComplete } = {}) {
       window.removeEventListener('focus', sync)
       window.removeEventListener('pageshow', sync)
     }
-  }, [timer?.status, timer?.endAt])
+  }, [timer?.status, timer?.endAt, handleNaturalEnd])
 
   const remainingMs = computeRemainingMs(timer, now)
-
-  useEffect(() => {
-    if (!timer || timer.status !== 'running' || remainingMs > 0) return
-    const key = `${timer.startedAt}:${timer.endAt}`
-    if (completedRef.current === key) return
-    completedRef.current = key
-    onCompleteRef.current?.(
-      buildFocusSessionPayload(timer, { natural: true, now: timer.endAt }),
-      timer,
-      'natural',
-    )
-    setTimer(null)
-  }, [remainingMs, timer])
 
   const start = useCallback(({ minutes, energy }) => {
     completedRef.current = null

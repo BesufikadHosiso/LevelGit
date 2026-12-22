@@ -56,7 +56,7 @@ const SkillCard = ({
     <Card
       as="article"
       padded={false}
-      className="flex h-full flex-col gap-5 p-4 sm:p-5"
+      className="flex h-full min-w-0 flex-col gap-5 p-4 sm:p-5"
     >
       <header className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
@@ -94,7 +94,7 @@ const SkillCard = ({
         )}
       </div>
 
-      <dl className="grid grid-cols-2 gap-x-4 gap-y-4 border-t border-border pt-4 sm:grid-cols-3">
+      <dl className="grid grid-cols-2 gap-x-4 gap-y-4 border-t border-border pt-4">
         <div className="min-w-0">
           <dt className="flex items-center gap-1.5 text-xs text-muted">
             <GitCommitHorizontal className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -109,12 +109,12 @@ const SkillCard = ({
           </dt>
           <dd className="mt-1 text-sm font-medium text-ink tabular-nums">{focusTime}</dd>
         </div>
-        <div className="min-w-0 col-span-2 sm:col-span-1">
+        <div className="min-w-0 col-span-2">
           <dt className="flex items-center gap-1.5 text-xs text-muted">
             <CalendarDays className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             Last active
           </dt>
-          <dd className="mt-1 text-sm font-medium break-words text-ink tabular-nums">
+          <dd className="mt-1 text-sm font-medium break-words text-ink">
             {lastCommitted ? (
               <time dateTime={level.last_committed_at} title={lastCommitted.label}>
                 {lastCommitted.dateLabel}

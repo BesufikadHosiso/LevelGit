@@ -5,8 +5,8 @@ import { useNavigate } from 'react-router-dom'
 import { X } from 'lucide-react'
 import Button from '../ui/Button'
 import Input from '../ui/Input'
-import SkillPicker from './SkillPicker'
 import CommitStamp from './CommitStamp'
+import SkillPicker from './SkillPicker'
 import { useAuth } from '../../app/useAuth'
 import { useToast } from '../ui/useToast'
 import { useSkills } from '../../features/skills/queries'
@@ -321,7 +321,7 @@ const CommitComposer = ({
               <fieldset>
                 <legend className="text-sm font-medium text-ink">Energy</legend>
                 <p className="mt-1 text-sm text-muted">Optional — how the session felt.</p>
-                <div className="mt-2 grid grid-cols-2 gap-1 rounded-input border border-border bg-surface-2 p-1 sm:grid-cols-4">
+                <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
                   {ENERGY_OPTIONS.map((option) => (
                     <label key={option.value} className="relative cursor-pointer">
                       <input
@@ -330,7 +330,7 @@ const CommitComposer = ({
                         className="peer sr-only"
                         {...register('energy')}
                       />
-                      <span className="flex min-h-11 items-center justify-center rounded-input border border-transparent px-2 text-sm font-medium text-muted transition-colors duration-150 peer-checked:border-border peer-checked:bg-surface peer-checked:text-ink peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent">
+                      <span className="flex min-h-11 items-center justify-center rounded-input border border-border bg-surface px-2 text-sm font-medium text-muted transition-colors duration-150 peer-checked:border-ink peer-checked:bg-ink peer-checked:text-bg peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent">
                         {option.label}
                       </span>
                     </label>
@@ -349,6 +349,7 @@ const CommitComposer = ({
                     value={field.value ?? []}
                     onChange={field.onChange}
                     error={errors.skill_ids?.message}
+                    allowCreate={false}
                   />
                 )}
               />

@@ -12,6 +12,7 @@ const SkillPicker = ({
   value = [],
   onChange,
   error,
+  allowCreate = true,
 }) => {
   const errorId = useId()
   const [newSkillName, setNewSkillName] = useState('')
@@ -81,37 +82,41 @@ const SkillPicker = ({
         </div>
       ) : (
         <p className="mt-3 text-sm text-muted">
-          No skills yet — add one below to tag this commit.
+          {allowCreate
+            ? 'No skills yet — add one below to tag this commit.'
+            : 'No skills yet. Create skills from the Skills page.'}
         </p>
       )}
 
-      <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-start">
-        <Input
-          containerClassName="flex-1"
-          aria-label="Create a new skill"
-          placeholder="Create a skill, e.g. Testing"
-          value={newSkillName}
-          maxLength={40}
-          autoComplete="off"
-          onChange={(event) => {
-            setNewSkillName(event.target.value)
-            if (localError) setLocalError('')
-          }}
-          onKeyDown={handleKeyDown}
-          error={localError}
-        />
-        <Button
-          type="button"
-          variant="secondary"
-          onClick={handleCreate}
-          loading={createSkill.isPending}
-          disabled={createSkill.isPending}
-          className="sm:shrink-0"
-        >
-          {!createSkill.isPending && <Plus className="h-4 w-4" aria-hidden="true" />}
-          Add skill
-        </Button>
-      </div>
+      {allowCreate && (
+        <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-start">
+          <Input
+            containerClassName="flex-1"
+            aria-label="Create a new skill"
+            placeholder="Create a skill, e.g. Testing"
+            value={newSkillName}
+            maxLength={40}
+            autoComplete="off"
+            onChange={(event) => {
+              setNewSkillName(event.target.value)
+              if (localError) setLocalError('')
+            }}
+            onKeyDown={handleKeyDown}
+            error={localError}
+          />
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={handleCreate}
+            loading={createSkill.isPending}
+            disabled={createSkill.isPending}
+            className="sm:shrink-0"
+          >
+            {!createSkill.isPending && <Plus className="h-4 w-4" aria-hidden="true" />}
+            Add skill
+          </Button>
+        </div>
+      )}
 
       {error && (
         <p id={errorId} className="mt-1.5 text-sm text-danger">

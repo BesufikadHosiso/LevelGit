@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import { ThemeContext } from './theme-context'
 
 const STORAGE_KEY = 'levelgit-theme'
@@ -20,27 +21,36 @@ function getSystemTheme() {
 }
 
 export function ThemeProvider({ children }) {
+  const location = useLocation()
+  const isLanding = location.pathname === '/'
   const [preference, setPreferenceState] = useState(getStoredPreference)
   const [systemTheme, setSystemTheme] = useState(getSystemTheme)
 
-  const theme = preference === 'system' ? systemTheme : preference
+  // Landing follows device theme live, but must not erase the saved app preference.
+  const theme = isLanding ? systemTheme : preference === 'system' ? systemTheme : preference
 
-  // Track OS color-scheme changes only while the user follows the system.
+  // Track OS color-scheme changes on landing (always) and in-app when following system.
   useEffect(() => {
     if (!window.matchMedia) return undefined
+    if (!isLanding && preference !== 'system') return undefined
     const media = window.matchMedia('(prefers-color-scheme: dark)')
+    const sync = () => setSystemTheme(media.matches ? 'dark' : 'light')
+    sync()
     const handleChange = (event) => setSystemTheme(event.matches ? 'dark' : 'light')
     media.addEventListener('change', handleChange)
     return () => media.removeEventListener('change', handleChange)
-  }, [])
+  }, [isLanding, preference])
 
   // Reflect the resolved theme on <html> for the CSS token switch.
   useEffect(() => {
     document.documentElement.dataset.theme = theme
+    document.documentElement.style.colorScheme = theme
   }, [theme])
 
   // Persist explicit overrides; remove the key when following the system.
+  // Never write while on landing so the saved app preference is preserved.
   useEffect(() => {
+    if (isLanding) return
     try {
       if (preference === 'system') {
         window.localStorage.removeItem(STORAGE_KEY)
@@ -50,7 +60,7 @@ export function ThemeProvider({ children }) {
     } catch {
       // localStorage may be unavailable (private mode / blocked storage)
     }
-  }, [preference])
+  }, [preference, isLanding])
 
   // Stay in sync if another tab changes the preference.
   useEffect(() => {

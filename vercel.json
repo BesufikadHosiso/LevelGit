@@ -1,6 +1,9 @@
 {
   "rewrites": [
     { "source": "/api/widget/:username\\.svg", "destination": "/api/widget/:username" },
+    { "source": "/api/og/:username\\.png", "destination": "/api/og/:username" },
+    { "source": "/u/:username", "destination": "/api/u/:username" },
+    { "source": "/sitemap.xml", "destination": "/api/sitemap.xml" },
     { "source": "/((?!api/).*)", "destination": "/index.html" }
   ]
 }

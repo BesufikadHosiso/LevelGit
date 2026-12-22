@@ -109,10 +109,12 @@ const PublicProfile = () => {
   const wrappedHref = `/u/${username || 'demo'}/wrapped/month`
 
   useProfileMeta({
-    username: activeProfile?.username,
+    username: activeProfile?.username || username,
     displayName: activeProfile?.display_name,
     bio: activeProfile?.bio,
     goal: activeProfile?.goal,
+    avatarUrl: activeProfile?.avatar_url,
+    isPublic: Boolean(profile?.is_public) && !isSample,
   })
 
   const activityQuery = useActivityCommits({

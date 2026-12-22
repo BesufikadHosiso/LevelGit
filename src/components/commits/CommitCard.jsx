@@ -1,4 +1,5 @@
-import { Check, Edit2, GitCommitHorizontal, Link2, Timer, Trash2 } from 'lucide-react'
+import { Check, Edit2, GitCommitHorizontal, Link2, MoreHorizontal, Timer, Trash2 } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import Badge from '../ui/Badge'
 import Pill from '../ui/Pill'
 import { cn } from '../../lib/utils'
@@ -13,6 +14,24 @@ const CommitCard = ({ commit, timeZone = 'UTC', onEdit, onDelete, compact = fals
   const duration = formatDuration(commit.duration_minutes)
   const skills = commit.skills ?? []
   const showActions = !compact && !commit._optimistic && (onEdit || onDelete)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const menuRef = useRef(null)
+
+  useEffect(() => {
+    if (!menuOpen) return
+    const onPointerDown = (event) => {
+      if (!menuRef.current?.contains(event.target)) setMenuOpen(false)
+    }
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') setMenuOpen(false)
+    }
+    document.addEventListener('pointerdown', onPointerDown)
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown)
+      document.removeEventListener('keydown', onKeyDown)
+    }
+  }, [menuOpen])
 
   return (
     <article
@@ -23,8 +42,8 @@ const CommitCard = ({ commit, timeZone = 'UTC', onEdit, onDelete, compact = fals
       )}
     >
       <div className="flex flex-wrap items-start justify-between gap-2 sm:gap-3">
-        <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 font-mono text-xs text-muted">
-          <span className="inline-flex items-center gap-1.5 text-ink">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
+          <span className="inline-flex items-center gap-1.5 font-mono text-ink">
             <GitCommitHorizontal className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             {commit.short_hash || '······'}
           </span>
@@ -59,28 +78,53 @@ const CommitCard = ({ commit, timeZone = 'UTC', onEdit, onDelete, compact = fals
             )}
           </Badge>
           {showActions && (
-            <div className="ml-1 flex items-center gap-0.5">
-              {onEdit && (
-                <button
-                  type="button"
-                  onClick={onEdit}
-                  aria-label={`Edit commit ${commit.short_hash || commit.title}`}
-                  title="Edit commit"
-                  className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-input text-muted transition-colors hover:bg-surface-2 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            <div className="relative ml-1" ref={menuRef}>
+              <button
+                type="button"
+                onClick={() => setMenuOpen((open) => !open)}
+                aria-label={`Actions for commit ${commit.short_hash || commit.title}`}
+                aria-haspopup="menu"
+                aria-expanded={menuOpen}
+                title="More actions"
+                className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-input text-muted transition-colors hover:bg-surface-2 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              >
+                <MoreHorizontal className="h-4 w-4" aria-hidden="true" />
+              </button>
+              {menuOpen && (
+                <div
+                  role="menu"
+                  aria-label="Commit actions"
+                  className="absolute right-0 top-full z-20 mt-1 min-w-40 rounded-input border border-border bg-surface p-1 shadow-popover"
                 >
-                  <Edit2 className="h-4 w-4" aria-hidden="true" />
-                </button>
-              )}
-              {onDelete && (
-                <button
-                  type="button"
-                  onClick={onDelete}
-                  aria-label={`Delete commit ${commit.short_hash || commit.title}`}
-                  title="Delete commit"
-                  className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-input text-muted transition-colors hover:bg-surface-2 hover:text-danger focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                >
-                  <Trash2 className="h-4 w-4" aria-hidden="true" />
-                </button>
+                  {onEdit && (
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setMenuOpen(false)
+                        onEdit()
+                      }}
+                      className="flex min-h-10 w-full items-center gap-2 rounded-[6px] px-3 text-sm text-ink hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                    >
+                      <Edit2 className="h-4 w-4 text-muted" aria-hidden="true" />
+                      Edit
+                    </button>
+                  )}
+                  {onDelete && (
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setMenuOpen(false)
+                        onDelete()
+                      }}
+                      className="flex min-h-10 w-full items-center gap-2 rounded-[6px] px-3 text-sm text-danger hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                    >
+                      <Trash2 className="h-4 w-4" aria-hidden="true" />
+                      Delete
+                    </button>
+                  )}
+                </div>
               )}
             </div>
           )}

@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { ExternalLink, GitCommitHorizontal, Plus, Trash2 } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { ExternalLink, GitCommitHorizontal, MoreHorizontal, Pencil, Plus, Trash2 } from 'lucide-react'
 import Badge from '../ui/Badge'
 import Button from '../ui/Button'
 import Card from '../ui/Card'
@@ -31,6 +31,25 @@ const MyPathCard = ({
   const [stepUrl, setStepUrl] = useState('')
   const [stepLabel, setStepLabel] = useState('')
   const [formError, setFormError] = useState('')
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [renaming, setRenaming] = useState(false)
+  const menuRef = useRef(null)
+
+  useEffect(() => {
+    if (!menuOpen) return
+    const onPointerDown = (event) => {
+      if (!menuRef.current?.contains(event.target)) setMenuOpen(false)
+    }
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') setMenuOpen(false)
+    }
+    document.addEventListener('pointerdown', onPointerDown)
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown)
+      document.removeEventListener('keydown', onKeyDown)
+    }
+  }, [menuOpen])
 
   const steps = path.path_steps ?? []
   const doneCount = steps.filter((step) => step.done).length
@@ -101,12 +120,7 @@ const MyPathCard = ({
         />
       </div>
 
-      <div className="mt-5 flex flex-wrap gap-2">
-        {path.status === 'active' && (
-          <Button variant="ghost" size="sm" disabled={busy} onClick={() => onLeave(path)}>
-            Leave path
-          </Button>
-        )}
+      <div className="mt-5 flex flex-wrap items-center gap-2">
         {isArchived && (
           <Button variant="secondary" size="sm" disabled={busy} onClick={() => onRejoin(path)}>
             Rejoin path
@@ -117,10 +131,57 @@ const MyPathCard = ({
             Reopen path
           </Button>
         )}
-        <Button variant="ghost" size="sm" disabled={busy} onClick={() => onDelete(path)}>
-          <Trash2 className="h-4 w-4" aria-hidden="true" />
-          Delete path
-        </Button>
+        <div className="relative ml-auto" ref={menuRef}>
+          <button
+            type="button"
+            onClick={() => setMenuOpen((open) => !open)}
+            aria-label={`Actions for ${path.title}`}
+            aria-haspopup="menu"
+            aria-expanded={menuOpen}
+            title="More actions"
+            className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-input text-muted transition-colors hover:bg-surface-2 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          >
+            <MoreHorizontal className="h-4 w-4" aria-hidden="true" />
+          </button>
+          {menuOpen && (
+            <div
+              role="menu"
+              aria-label="Path actions"
+              className="absolute right-0 top-full z-20 mt-1 min-w-40 rounded-input border border-border bg-surface p-1 shadow-popover"
+            >
+              {isCustom && (
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => { setMenuOpen(false); setRenaming((v) => !v) }}
+                  className="flex min-h-10 w-full items-center gap-2 rounded-[6px] px-3 text-sm text-ink hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                >
+                  <Pencil className="h-4 w-4 text-muted" aria-hidden="true" />
+                  Rename
+                </button>
+              )}
+              {path.status === 'active' && (
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => { setMenuOpen(false); onLeave(path) }}
+                  className="flex min-h-10 w-full items-center gap-2 rounded-[6px] px-3 text-sm text-ink hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                >
+                  Leave
+                </button>
+              )}
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => { setMenuOpen(false); onDelete(path) }}
+                className="flex min-h-10 w-full items-center gap-2 rounded-[6px] px-3 text-sm text-danger hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              >
+                <Trash2 className="h-4 w-4" aria-hidden="true" />
+                Delete
+              </button>
+            </div>
+          )}
+        </div>
       </div>
 
       <details className="mt-5 border-t border-border pt-4" defaultOpen={defaultOpen}>
@@ -252,13 +313,11 @@ const MyPathCard = ({
         </details>
       </details>
 
-      {isCustom && (
-        <details className="mt-4 border-t border-border pt-4">
-          <summary className="cursor-pointer text-sm font-medium text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
-            Rename path
-          </summary>
-          <RenameForm path={path} busy={busy} onRename={onRename} />
-        </details>
+      {isCustom && renaming && (
+        <div className="mt-4 border-t border-border pt-4">
+          <p className="text-sm font-medium text-ink">Rename path</p>
+          <RenameForm path={path} busy={busy} onRename={(id, patch) => { onRename(id, patch); setRenaming(false) }} />
+        </div>
       )}
     </Card>
   )

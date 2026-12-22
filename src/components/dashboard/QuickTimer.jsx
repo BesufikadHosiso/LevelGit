@@ -46,7 +46,7 @@ const QuickTimer = () => {
 
       <fieldset className="mt-4">
         <legend className="sr-only">Focus length</legend>
-        <div className="grid grid-cols-3 gap-1 rounded-input border border-border bg-surface-2 p-1">
+        <div className="grid grid-cols-3 gap-2">
           {OPTIONS.map((option) => (
             <label key={option} className="relative cursor-pointer">
               <input
@@ -57,7 +57,7 @@ const QuickTimer = () => {
                 onChange={() => setMinutes(option)}
                 className="peer sr-only"
               />
-              <span className="flex min-h-11 items-center justify-center rounded-input border border-transparent px-2 text-sm font-medium text-muted transition-colors duration-150 peer-checked:border-border peer-checked:bg-surface peer-checked:text-ink peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent">
+              <span className="flex min-h-11 items-center justify-center rounded-input border border-border bg-surface px-2 text-sm font-medium text-muted transition-colors duration-150 peer-checked:border-ink peer-checked:bg-ink peer-checked:text-bg peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent">
                 {option} min
               </span>
             </label>

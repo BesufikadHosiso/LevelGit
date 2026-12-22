@@ -77,19 +77,9 @@ export function getNotificationPermission() {
   return Notification.permission
 }
 
-/** Must be called from a user gesture. Returns the resulting permission. */
-export async function requestNotificationPermission() {
-  if (getNotificationPermission() === 'unsupported') return 'unsupported'
-  try {
-    return await Notification.requestPermission()
-  } catch {
-    return Notification.permission
-  }
-}
-
 const SERVICE_WORKER_URL = '/notify-sw.js'
 
-async function getNotificationRegistration() {
+export async function ensureNotificationRegistration() {
   if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return null
   try {
     const existing = await navigator.serviceWorker.getRegistration('/')
@@ -101,19 +91,45 @@ async function getNotificationRegistration() {
   }
 }
 
+/** Must be called from a user gesture. Returns the resulting permission. */
+export async function requestNotificationPermission() {
+  if (getNotificationPermission() === 'unsupported') return 'unsupported'
+  try {
+    const permission = await Notification.requestPermission()
+    if (permission === 'granted') await ensureNotificationRegistration()
+    return permission
+  } catch {
+    return Notification.permission
+  }
+}
+
+async function getNotificationRegistration() {
+  return ensureNotificationRegistration()
+}
+
 /**
  * Shows a system notification. Uses the service worker where available
  * (required on Android Chrome, where `new Notification()` throws) and falls
  * back to the Notification constructor on desktop.
  */
-export async function showTimerNotification({ title, body, tag = 'levelgit-timer' } = {}) {
+export async function showTimerNotification({
+  title,
+  body,
+  tag = 'levelgit-timer',
+  renotify = false,
+  requireInteraction = false,
+  data,
+} = {}) {
   if (getNotificationPermission() !== 'granted') return false
   const options = {
     body,
     tag,
     icon: '/LevelGitLogo.png',
     badge: '/LevelGitLogo.png',
-    silent: true, // The app plays its own chime; avoid a double sound.
+    silent: true, // The app plays its own chime when foregrounded.
+    renotify,
+    requireInteraction,
+    data,
   }
 
   const registration = await getNotificationRegistration()
@@ -127,16 +143,16 @@ export async function showTimerNotification({ title, body, tag = 'levelgit-timer
   }
 
   try {
-    new Notification(title, options)
-    return true
+    const notification = new Notification(title, options)
+    return Boolean(notification)
   } catch {
     return false
   }
 }
 
 /** One call for "the timer just ended": sound + haptics + notification. */
-export function alertTimerEnd({ title = 'Focus session complete', body } = {}) {
+export function alertTimerEnd({ title = 'Focus session complete', body, tag, renotify, requireInteraction, data } = {}) {
   playChime()
   vibrateTimer()
-  return showTimerNotification({ title, body })
+  return showTimerNotification({ title, body, tag, renotify, requireInteraction, data })
 }

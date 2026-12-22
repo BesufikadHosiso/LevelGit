@@ -19,12 +19,13 @@ import {
   writeFocusPrefs,
 } from '../lib/focusTimer'
 import {
-  alertTimerEnd,
+  ensureNotificationRegistration,
   getNotificationPermission,
   primeChime,
   requestNotificationPermission,
-  showTimerNotification,
 } from '../lib/notifications'
+import { clearFocusNag, isFocusPageVisible, notifyTimeUp } from '../lib/focusNotification'
+import { clearFocusCompletion, readFocusCompletion, writeFocusCompletion } from '../lib/focusNotification'
 
 const NO_PREFILL = {}
 const ENERGY_CHOICES = [
@@ -59,10 +60,60 @@ const Focus = () => {
   const [energy, setEnergy] = useState(prefs.energy)
   const [notice, setNotice] = useState('')
   const [error, setError] = useState('')
-  const [completion, setCompletion] = useState(null)
+  const [completion, setCompletion] = useState(() => readFocusCompletion())
   const [composer, setComposer] = useState(null)
   const [discardOpen, setDiscardOpen] = useState(false)
   const [notificationState, setNotificationState] = useState(getNotificationPermission)
+
+  useEffect(() => {
+    // When the user checks Focus after time is up, stop the every-minute reminders.
+    if (typeof window !== 'undefined' && window.location.pathname === '/focus') {
+      clearFocusNag()
+      window.dispatchEvent(new CustomEvent('focus-completion-handled'))
+    }
+    const onUpdate = () => setCompletion(readFocusCompletion())
+    window.addEventListener('focus-completion-updated', onUpdate)
+    window.addEventListener('focus', onUpdate)
+    document.addEventListener('visibilitychange', onUpdate)
+    return () => {
+      window.removeEventListener('focus-completion-updated', onUpdate)
+      window.removeEventListener('focus', onUpdate)
+      document.removeEventListener('visibilitychange', onUpdate)
+    }
+  }, [])
+
+  // If a completion was created while the user was away, save it when they open Focus.
+  useEffect(() => {
+    if (!completion?.pendingSave || completion?.saving || completion?.session || !completion?.payload) return
+    let cancelled = false
+    const save = async () => {
+      setCompletion((current) => {
+        const next = current ? { ...current, saving: true, pendingSave: false, error: '' } : current
+        if (next) writeFocusCompletion(next)
+        return next
+      })
+      try {
+        const session = await saveFocusSession(completion.payload)
+        if (cancelled) return
+        setCompletion((current) => {
+          const next = current ? { ...current, saving: false, session, pendingSave: false, error: '' } : current
+          if (next) writeFocusCompletion(next)
+          return next
+        })
+      } catch (saveError) {
+        if (cancelled) return
+        const message = saveError?.message || 'Could not save this focus session.'
+        setError(message)
+        setCompletion((current) => {
+          const next = current ? { ...current, saving: false, pendingSave: false, error: message } : current
+          if (next) writeFocusCompletion(next)
+          return next
+        })
+      }
+    }
+    void save()
+    return () => { cancelled = true }
+  }, [completion?.pendingSave, completion?.saving, completion?.session, completion?.payload, saveFocusSession])
 
   useEffect(() => {
     writeFocusPrefs({ minutes, energy })
@@ -79,6 +130,12 @@ const Focus = () => {
         saving: true,
         session: null,
       })
+      // Only notify from here when the Focus page is visible at completion time.
+      // If the user was away, FocusTimerEndHandler already sent the device
+      // notification and started the every-minute reminders.
+      if (reason === 'natural' && isFocusPageVisible()) {
+        void notifyTimeUp({ minutes: finishedTimer.minutes })
+      }
       setNotice(
         reason === 'natural'
           ? 'Time is up. Your session is being saved.'
@@ -90,10 +147,6 @@ const Focus = () => {
         setCompletion((current) =>
           current ? { ...current, saving: false, session } : current,
         )
-        alertTimerEnd({
-          title: 'Focus session complete',
-          body: `${finishedTimer.minutes} minutes saved. Add a commit when you are ready.`,
-        })
       } catch (saveError) {
         const message = saveError?.message || 'Could not save this focus session.'
         setError(message)
@@ -120,12 +173,9 @@ const Focus = () => {
     const permission = await requestNotificationPermission()
     setNotificationState(permission)
     if (permission === 'granted') {
+      await ensureNotificationRegistration()
       primeChime()
-      showTimerNotification({
-        title: 'Timer alerts are on',
-        body: 'You will hear a chime when a focus session ends.',
-        tag: 'levelgit-alerts-enabled',
-      })
+      setNotice('Timer alerts are on. You will get a device notification when time is up.')
     }
   }
 
@@ -159,6 +209,9 @@ const Focus = () => {
   const handleSaved = () => {
     setComposer(null)
     setCompletion(null)
+    clearFocusCompletion()
+    clearFocusNag()
+    window.dispatchEvent(new CustomEvent('focus-completion-handled'))
     setNotice('Focus session and commit saved. Nice work.')
   }
 
@@ -302,6 +355,9 @@ const Focus = () => {
                   variant="secondary"
                   onClick={() => {
                     setCompletion(null)
+                    clearFocusCompletion()
+                    clearFocusNag()
+                    window.dispatchEvent(new CustomEvent('focus-completion-handled'))
                     setNotice('Session saved without a commit. You can log one from Today.')
                   }}
                   className="sm:w-auto"
@@ -325,6 +381,9 @@ const Focus = () => {
               className="mt-3"
               onClick={() => {
                 setCompletion(null)
+                clearFocusCompletion()
+                clearFocusNag()
+                window.dispatchEvent(new CustomEvent('focus-completion-handled'))
                 setNotice('Ready when you are.')
               }}
             >
@@ -386,6 +445,10 @@ const Focus = () => {
             className="mt-7"
             onClick={() => {
               primeChime()
+              clearFocusNag()
+              clearFocusCompletion()
+              setCompletion(null)
+              setNotice('')
               start({ minutes, energy })
             }}
           >

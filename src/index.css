@@ -309,6 +309,16 @@
   color: var(--muted);
 }
 
+/* Prevent page scroll chaining behind open modal dialogs (native <dialog>). */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
 @utility no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;

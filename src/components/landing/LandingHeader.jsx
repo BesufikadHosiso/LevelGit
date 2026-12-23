@@ -6,7 +6,7 @@ import { buttonClasses } from '../../lib/buttonStyles'
 const LINKS = [
   { id: 'how-it-works', label: 'How it works' },
   { id: 'features', label: 'Features' },
-  { id: 'start', label: 'Get started' },
+  { id: 'start', label: 'Start here' },
 ]
 
 const SECTION_IDS = ['start', 'features', 'how-it-works']

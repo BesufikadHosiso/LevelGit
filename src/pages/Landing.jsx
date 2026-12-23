@@ -189,8 +189,8 @@ const Landing = () => {
           </div>
         </section>
 
-        <section id="how-it-works" className="scroll-mt-[4.5rem] border-t border-border bg-surface" aria-labelledby="how-heading">
-          <div className="container-page flex min-h-[calc(100svh-4.5rem)] flex-col justify-center py-12 sm:py-16">
+        <section id="how-it-works" className="scroll-mt-0 border-t border-border bg-surface" aria-labelledby="how-heading">
+          <div className="container-page flex min-h-[calc(100svh-4.5rem)] flex-col justify-center py-6 sm:py-16">
             <div className="mx-auto max-w-2xl text-center">
               <Reveal><p className="text-sm font-medium text-muted">How it works</p></Reveal>
               <Reveal delay={80}><h2 id="how-heading" className="mt-4 text-headline font-semibold tracking-tight text-ink">Make learning visible.</h2></Reveal>
@@ -218,8 +218,8 @@ const Landing = () => {
           </div>
         </section>
 
-        <section id="features" className="scroll-mt-[4.5rem] bg-bg" aria-labelledby="features-heading">
-          <div className="container-page flex min-h-[calc(100svh-4.5rem)] flex-col justify-center py-12 sm:py-16">
+        <section id="features" className="scroll-mt-0 bg-bg" aria-labelledby="features-heading">
+          <div className="container-page flex min-h-[calc(100svh-4.5rem)] flex-col justify-center py-6 sm:py-16">
             <div className="max-w-2xl">
               <Reveal><p className="text-sm font-medium text-muted">Features</p></Reveal>
               <Reveal delay={80}><h2 id="features-heading" className="mt-4 text-headline font-semibold tracking-tight text-ink">Everything you need. Nothing you don’t.</h2></Reveal>
@@ -240,8 +240,8 @@ const Landing = () => {
           </div>
         </section>
 
-        <section id="start" className="scroll-mt-[4.5rem] border-t border-border bg-surface">
-          <div className="container-page flex min-h-[calc(100svh-4.5rem)] flex-col items-center justify-center py-12 text-center sm:py-16">
+        <section id="start" className="scroll-mt-0 border-t border-border bg-surface">
+          <div className="container-page flex min-h-[calc(100svh-4.5rem)] flex-col items-center justify-center py-6 text-center sm:py-16">
             <Reveal><p className="text-sm font-medium text-muted">Start here</p></Reveal>
             <Reveal delay={80}><h2 className="mx-auto mt-4 max-w-2xl font-display text-headline font-semibold text-ink">Start with one commit.</h2></Reveal>
             <Reveal delay={160}><p className="mx-auto mt-5 max-w-lg text-base leading-relaxed text-muted sm:text-lg">Your journal is private by default and public only when you choose.</p></Reveal>

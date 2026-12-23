@@ -4,7 +4,7 @@ import {
   isTrustedAvatarUrl,
   normalizeUsername,
   trimText,
-} from '../../src/lib/seo.js'
+} from '../_lib/seo.js'
 
 export const config = { runtime: 'edge' }
 

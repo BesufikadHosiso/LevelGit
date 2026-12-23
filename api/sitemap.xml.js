@@ -1,4 +1,4 @@
-import { SITE_URL, normalizeUsername } from '../src/lib/seo.js'
+import { SITE_URL, normalizeUsername } from './_lib/seo.js'
 
 export const config = { runtime: 'edge' }
 

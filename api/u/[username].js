@@ -1,5 +1,5 @@
-import { SITE_URL, isTrustedAvatarUrl, normalizeUsername } from '../../src/lib/seo.js'
-import { buildProfileMeta, injectMeta } from '../../src/lib/profileSeo.js'
+import { SITE_URL, isTrustedAvatarUrl, normalizeUsername } from '../_lib/seo.js'
+import { buildProfileMeta, injectMeta } from '../_lib/profileSeo.js'
 
 export const config = { runtime: 'edge' }
 

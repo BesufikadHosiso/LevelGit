@@ -60,7 +60,26 @@ const Focus = () => {
   const [energy, setEnergy] = useState(prefs.energy)
   const [notice, setNotice] = useState('')
   const [error, setError] = useState('')
-  const [completion, setCompletion] = useState(() => readFocusCompletion())
+  const [completion, setCompletion] = useState(() => {
+    const stored = readFocusCompletion()
+    // Recover from an interrupted save (tab closed/refreshed mid-request), so
+    // Focus doesn't get stuck showing "Saving your session…" forever.
+    if (stored?.saving && !stored?.session) {
+      if (stored.payload) {
+        const recovered = {
+          ...stored,
+          saving: false,
+          pendingSave: false,
+          error: stored.error || 'Saving was interrupted. You can try again.',
+        }
+        writeFocusCompletion(recovered)
+        return recovered
+      }
+      clearFocusCompletion()
+      return null
+    }
+    return stored
+  })
   const [composer, setComposer] = useState(null)
   const [discardOpen, setDiscardOpen] = useState(false)
   const [notificationState, setNotificationState] = useState(getNotificationPermission)
@@ -122,14 +141,18 @@ const Focus = () => {
   const handleComplete = useCallback(
     async (payload, finishedTimer, reason) => {
       setError('')
-      setCompletion({
+      const next = {
         payload,
         minutes: finishedTimer.minutes,
         energy: finishedTimer.energy,
         reason,
         saving: true,
+        pendingSave: false,
         session: null,
-      })
+        error: '',
+      }
+      setCompletion(next)
+      writeFocusCompletion(next)
       // Only notify from here when the Focus page is visible at completion time.
       // If the user was away, FocusTimerEndHandler already sent the device
       // notification and started the every-minute reminders.
@@ -144,15 +167,19 @@ const Focus = () => {
 
       try {
         const session = await saveFocusSession(payload)
-        setCompletion((current) =>
-          current ? { ...current, saving: false, session } : current,
-        )
+        setCompletion((current) => {
+          const saved = current ? { ...current, saving: false, session, pendingSave: false, error: '' } : current
+          if (saved) writeFocusCompletion(saved)
+          return saved
+        })
       } catch (saveError) {
         const message = saveError?.message || 'Could not save this focus session.'
         setError(message)
-        setCompletion((current) =>
-          current ? { ...current, saving: false, error: message } : current,
-        )
+        setCompletion((current) => {
+          const failed = current ? { ...current, saving: false, pendingSave: false, error: message } : current
+          if (failed) writeFocusCompletion(failed)
+          return failed
+        })
       }
     },
     [saveFocusSession],
@@ -191,18 +218,28 @@ const Focus = () => {
   }
 
   const retrySave = async () => {
-    if (!completion) return
+    if (!completion?.payload) return
     setError('')
-    setCompletion((current) => (current ? { ...current, saving: true, error: '' } : current))
+    setCompletion((current) => {
+      const next = current ? { ...current, saving: true, pendingSave: false, error: '' } : current
+      if (next) writeFocusCompletion(next)
+      return next
+    })
     try {
       const session = await saveFocusSession(completion.payload)
-      setCompletion((current) =>
-        current ? { ...current, saving: false, session, error: '' } : current,
-      )
+      setCompletion((current) => {
+        const next = current ? { ...current, saving: false, session, pendingSave: false, error: '' } : current
+        if (next) writeFocusCompletion(next)
+        return next
+      })
     } catch (saveError) {
       const message = saveError?.message || 'Could not save this focus session.'
       setError(message)
-      setCompletion((current) => (current ? { ...current, saving: false, error: message } : current))
+      setCompletion((current) => {
+        const next = current ? { ...current, saving: false, pendingSave: false, error: message } : current
+        if (next) writeFocusCompletion(next)
+        return next
+      })
     }
   }
 

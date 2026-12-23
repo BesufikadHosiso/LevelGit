@@ -155,7 +155,7 @@ const Landing = () => {
                   </p>
                 </div>
 
-                <div className="mt-8 flex flex-col items-center gap-3 lg:mt-0 lg:block lg:min-h-[320px]">
+                <div className="mt-8 flex flex-col items-center gap-3 lg:mt-0 lg:absolute lg:inset-0">
                   {CHIPS.map((chip, index) => {
                     const Icon = chip.icon
                     const shown = reduced || entered

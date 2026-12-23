@@ -1,29 +1,56 @@
-import { ImageResponse } from '@vercel/og'
-import {
-  initialsFor,
-  isTrustedAvatarUrl,
-  normalizeUsername,
-  trimText,
-} from '../_lib/seo.js'
-
 export const config = { runtime: 'edge' }
 
+const SITE_URL = 'https://levelgit.vercel.app'
+const USERNAME_RE = /^[a-z0-9_]{3,24}$/
 const FALLBACK_SUPABASE_URL = 'https://ovkwkyhffkxdpygqrrmb.supabase.co'
 const FALLBACK_SUPABASE_ANON_KEY = 'sb_publishable_ORBwQee-1uZawHoIyxp9GA_MQ33R2bj'
 
-function env() {
-  return globalThis.process?.env ?? {}
+function normalizeUsername(value) {
+  const username = String(value || '').trim().toLowerCase()
+  return USERNAME_RE.test(username) ? username : ''
+}
+
+function escapeXml(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+}
+
+function trimText(value, max = 160) {
+  const text = String(value ?? '').replace(/\s+/g, ' ').trim()
+  if (!text) return ''
+  return text.length > max ? `${text.slice(0, max - 1).trimEnd()}…` : text
+}
+
+function initialsFor(name) {
+  const parts = String(name || '').trim().split(/\s+/).filter(Boolean)
+  if (parts.length === 0) return 'LG'
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase()
+  return `${parts[0][0] || ''}${parts[parts.length - 1][0] || ''}`.toUpperCase()
+}
+
+function isTrustedAvatarUrl(value) {
+  if (!value) return false
+  try {
+    const url = new URL(String(value))
+    if (url.protocol !== 'https:') return false
+    const host = url.hostname.toLowerCase()
+    if (host === 'avatars.githubusercontent.com' || host === 'github.com' || host === 'user-images.githubusercontent.com') return true
+    if (host.endsWith('.supabase.co') && url.pathname.startsWith('/storage/v1/object/public/')) return true
+    return false
+  } catch {
+    return false
+  }
 }
 
 function getSupabaseConfig() {
-  const e = env()
+  const e = globalThis.process?.env ?? {}
   return {
     supabaseUrl: e.SUPABASE_URL || e.VITE_SUPABASE_URL || FALLBACK_SUPABASE_URL,
-    anonKey:
-      e.SUPABASE_ANON_KEY ||
-      e.SUPABASE_PUBLISHABLE_KEY ||
-      e.VITE_SUPABASE_ANON_KEY ||
-      FALLBACK_SUPABASE_ANON_KEY,
+    anonKey: e.SUPABASE_ANON_KEY || e.SUPABASE_PUBLISHABLE_KEY || e.VITE_SUPABASE_ANON_KEY || FALLBACK_SUPABASE_ANON_KEY,
   }
 }
 
@@ -50,7 +77,7 @@ async function fetchAvatarDataUrl(url) {
   try {
     const res = await fetch(url, { signal: controller.signal, redirect: 'follow' })
     if (!res.ok) return null
-    const contentType = res.headers.get('content-type') || ''
+    const contentType = (res.headers.get('content-type') || '').split(';')[0].trim()
     if (!contentType.startsWith('image/')) return null
     const length = Number(res.headers.get('content-length') || 0)
     if (length > 2_000_000) return null
@@ -59,8 +86,7 @@ async function fetchAvatarDataUrl(url) {
     const bytes = new Uint8Array(buf)
     let binary = ''
     for (let i = 0; i < bytes.length; i += 1) binary += String.fromCharCode(bytes[i])
-    const base64 = btoa(binary)
-    return `data:${contentType.split(';')[0]};base64,${base64}`
+    return `data:${contentType};base64,${btoa(binary)}`
   } catch {
     return null
   } finally {
@@ -68,170 +94,100 @@ async function fetchAvatarDataUrl(url) {
   }
 }
 
-function baseFrame({ children, noindex = false }) {
-  return new ImageResponse(
-    (
-      <div
-        style={{
-          width: '1200px',
-          height: '630px',
-          display: 'flex',
-          background: '#f6f5f1',
-          color: '#141413',
-          padding: '64px',
-          fontFamily: 'sans-serif',
-          position: 'relative',
-        }}
-      >
-        <div
-          style={{
-            position: 'absolute',
-            inset: 0,
-            background:
-              'radial-gradient(ellipse 70% 60% at 15% 20%, #fbe8e1, transparent 70%), radial-gradient(ellipse 60% 55% at 80% 30%, #e6e9fb, transparent 70%), radial-gradient(ellipse 55% 60% at 50% 85%, #e2f2e9, transparent 70%)',
-          }}
-        />
-        <div
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'space-between',
-            width: '100%',
-            border: '1px solid rgba(20,20,19,0.10)',
-            borderRadius: '36px',
-            background: 'rgba(255,255,255,0.72)',
-            padding: '52px 56px',
-            position: 'relative',
-          }}
-        >
-          {children}
-        </div>
-      </div>
-    ),
-    {
-      width: 1200,
-      height: 630,
-      headers: noindex
-        ? { 'cache-control': 'public, max-age=0, s-maxage=60, stale-while-revalidate=300', 'x-robots-tag': 'noindex, nofollow' }
-        : { 'cache-control': 'public, max-age=0, s-maxage=300, stale-while-revalidate=600' },
-      status: noindex ? 404 : 200,
+function svgFrame({ title, subtitle, handle = '', avatarData = null, initials = 'LG', footer = 'Version control your growth.', noindex = false }) {
+  const safeTitle = escapeXml(title)
+  const safeSubtitle = escapeXml(subtitle)
+  const safeHandle = escapeXml(handle)
+  const safeFooter = escapeXml(footer)
+  const safeInitials = escapeXml(initials)
+  const avatar = avatarData
+    ? `<defs><clipPath id="avatarClip"><circle cx="160" cy="315" r="74"/></clipPath></defs>
+       <image href="${avatarData}" x="86" y="241" width="148" height="148" clip-path="url(#avatarClip)" preserveAspectRatio="xMidYMid slice" />
+       <circle cx="160" cy="315" r="74" fill="none" stroke="#ffffff" stroke-width="4"/>`
+    : `<circle cx="160" cy="315" r="74" fill="#e6e9fb" stroke="#ffffff" stroke-width="4"/>
+       <text x="160" y="328" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="44" font-weight="600" fill="#2f4be0">${safeInitials}</text>`
+
+  const body = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="${safeTitle}">
+  <defs>
+    <radialGradient id="g1" cx="15%" cy="20%" r="60%">
+      <stop offset="0%" stop-color="#fbe8e1"/>
+      <stop offset="100%" stop-color="#fbe8e1" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="g2" cx="80%" cy="30%" r="55%">
+      <stop offset="0%" stop-color="#e6e9fb"/>
+      <stop offset="100%" stop-color="#e6e9fb" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="g3" cx="50%" cy="85%" r="60%">
+      <stop offset="0%" stop-color="#e2f2e9"/>
+      <stop offset="100%" stop-color="#e2f2e9" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="630" fill="#f6f5f1"/>
+  <rect width="1200" height="630" fill="url(#g1)"/>
+  <rect width="1200" height="630" fill="url(#g2)"/>
+  <rect width="1200" height="630" fill="url(#g3)"/>
+  <rect x="48" y="48" width="1104" height="534" rx="36" fill="rgba(255,255,255,0.74)" stroke="rgba(20,20,19,0.10)"/>
+  <text x="104" y="118" font-family="Inter, Arial, sans-serif" font-size="34" font-weight="600" fill="#141413" letter-spacing="-1">LevelGit</text>
+  <text x="1096" y="118" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="22" fill="#5f5e58">${escapeXml(SITE_URL.replace('https://', ''))}${handle ? `/u/${escapeXml(handle.replace(/^@/, ''))}` : ''}</text>
+  ${avatar}
+  <text x="280" y="286" font-family="Inter, Arial, sans-serif" font-size="68" font-weight="600" fill="#141413" letter-spacing="-2">${safeTitle}</text>
+  ${safeHandle ? `<text x="280" y="336" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="30" fill="#5f5e58">${safeHandle}</text>` : ''}
+  <text x="280" y="${safeHandle ? 392 : 350}" font-family="Inter, Arial, sans-serif" font-size="30" fill="#5f5e58">${safeSubtitle}</text>
+  <rect x="104" y="492" rx="20" ry="20" width="170" height="44" fill="#e2f2e9"/>
+  <text x="189" y="521" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="500" fill="#1f7a4d">Public profile</text>
+  <rect x="290" y="492" rx="20" ry="20" width="210" height="44" fill="#fbe8e1"/>
+  <text x="395" y="521" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="500" fill="#b93a18">Learning commits</text>
+  <text x="1096" y="521" text-anchor="end" font-family="Inter, Arial, sans-serif" font-size="22" fill="#5f5e58">${safeFooter}</text>
+</svg>`
+
+  return new Response(body, {
+    status: noindex ? 404 : 200,
+    headers: {
+      'content-type': 'image/svg+xml; charset=utf-8',
+      'cache-control': noindex
+        ? 'public, max-age=0, s-maxage=60, stale-while-revalidate=300'
+        : 'public, max-age=0, s-maxage=300, stale-while-revalidate=600',
+      'x-robots-tag': noindex ? 'noindex, nofollow' : 'index, follow',
     },
-  )
+  })
 }
 
 export default async function handler(request, context) {
-  const fromPath = request.url.match(/\/api\/og\/([^/]+?)(?:\.png)?(?:[?#].*)?$/)?.[1]
+  const fromPath = request.url.match(/\/api\/og\/([^/]+?)(?:\.(?:png|svg))?(?:[?#].*)?$/)?.[1]
   const raw = decodeURIComponent(context?.params?.username || fromPath || '')
   const username = normalizeUsername(raw)
 
   if (!username) {
-    return baseFrame({
+    return svgFrame({
+      title: 'Profile not available',
+      subtitle: 'This public profile could not be found.',
+      initials: 'LG',
       noindex: true,
-      children: (
-        <>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <div style={{ fontSize: 34, fontWeight: 600, letterSpacing: '-0.03em' }}>LevelGit</div>
-            <div style={{ fontSize: 22, color: '#5f5e58' }}>levelgit.vercel.app</div>
-          </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
-            <div style={{ fontSize: 72, fontWeight: 600, letterSpacing: '-0.04em', lineHeight: 1.05 }}>Profile not available</div>
-            <div style={{ fontSize: 30, color: '#5f5e58', lineHeight: 1.35, maxWidth: '820px' }}>
-              This public profile could not be found.
-            </div>
-          </div>
-          <div style={{ display: 'flex', gap: '12px' }}>
-            <div style={{ padding: '12px 20px', borderRadius: '999px', background: '#fbe8e1', color: '#b93a18', fontSize: 20 }}>Learn</div>
-            <div style={{ padding: '12px 20px', borderRadius: '999px', background: '#e6e9fb', color: '#2f4be0', fontSize: 20 }}>Commit</div>
-            <div style={{ padding: '12px 20px', borderRadius: '999px', background: '#e2f2e9', color: '#1f7a4d', fontSize: 20 }}>Level up</div>
-          </div>
-        </>
-      ),
     })
   }
 
   const profile = await fetchPublicProfile(username).catch(() => null)
-
   if (!profile) {
-    return baseFrame({
+    return svgFrame({
+      title: 'Profile not available',
+      subtitle: 'This public profile could not be found.',
+      initials: 'LG',
       noindex: true,
-      children: (
-        <>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <div style={{ fontSize: 34, fontWeight: 600, letterSpacing: '-0.03em' }}>LevelGit</div>
-            <div style={{ fontSize: 22, color: '#5f5e58' }}>levelgit.vercel.app</div>
-          </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
-            <div style={{ fontSize: 72, fontWeight: 600, letterSpacing: '-0.04em', lineHeight: 1.05 }}>Profile not available</div>
-            <div style={{ fontSize: 30, color: '#5f5e58', lineHeight: 1.35, maxWidth: '820px' }}>
-              This public profile could not be found.
-            </div>
-          </div>
-          <div style={{ display: 'flex', gap: '12px', color: '#5f5e58', fontSize: 22 }}>Version control your growth.</div>
-        </>
-      ),
     })
   }
 
-  const displayName = trimText(profile.display_name, 48) || `@${username}`
+  const displayName = trimText(profile.display_name, 40) || `@${username}`
   const handle = `@${username}`
-  const bio = trimText(profile.bio || profile.goal, 120) || 'Tracking learning commits on LevelGit.'
+  const bio = trimText(profile.bio || profile.goal, 72) || 'Tracking learning commits on LevelGit.'
   const avatarUrl = isTrustedAvatarUrl(profile.avatar_url) ? profile.avatar_url : null
   const avatarData = avatarUrl ? await fetchAvatarDataUrl(avatarUrl) : null
-  const initials = initialsFor(displayName)
 
-  return baseFrame({
+  return svgFrame({
+    title: displayName,
+    subtitle: bio,
+    handle,
+    avatarData,
+    initials: initialsFor(displayName),
     noindex: false,
-    children: (
-      <>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <div style={{ fontSize: 34, fontWeight: 600, letterSpacing: '-0.03em' }}>LevelGit</div>
-          <div style={{ fontSize: 22, color: '#5f5e58' }}>levelgit.vercel.app/u/{username}</div>
-        </div>
-
-        <div style={{ display: 'flex', gap: '36px', alignItems: 'center' }}>
-          {avatarData ? (
-            <img
-              src={avatarData}
-              width="148"
-              height="148"
-              alt=""
-              style={{ width: '148px', height: '148px', borderRadius: '999px', objectFit: 'cover', border: '4px solid #ffffff' }}
-            />
-          ) : (
-            <div
-              style={{
-                width: '148px',
-                height: '148px',
-                borderRadius: '999px',
-                background: '#e6e9fb',
-                color: '#2f4be0',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontSize: 48,
-                fontWeight: 600,
-                border: '4px solid #ffffff',
-              }}
-            >
-              {initials}
-            </div>
-          )}
-
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', maxWidth: '760px' }}>
-            <div style={{ fontSize: 68, fontWeight: 600, letterSpacing: '-0.04em', lineHeight: 1.05 }}>{displayName}</div>
-            <div style={{ fontSize: 30, color: '#5f5e58', fontFamily: 'monospace' }}>{handle}</div>
-            <div style={{ fontSize: 30, color: '#5f5e58', lineHeight: 1.35 }}>{bio}</div>
-          </div>
-        </div>
-
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <div style={{ display: 'flex', gap: '12px' }}>
-            <div style={{ padding: '12px 20px', borderRadius: '999px', background: '#e2f2e9', color: '#1f7a4d', fontSize: 20 }}>Public profile</div>
-            <div style={{ padding: '12px 20px', borderRadius: '999px', background: '#fbe8e1', color: '#b93a18', fontSize: 20 }}>Learning commits</div>
-          </div>
-          <div style={{ fontSize: 22, color: '#5f5e58' }}>Version control your growth.</div>
-        </div>
-      </>
-    ),
   })
 }

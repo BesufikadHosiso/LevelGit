@@ -1,4 +1,10 @@
-import { SITE_URL, normalizeUsername } from './_lib/seo.js'
+const SITE_URL = 'https://levelgit.vercel.app'
+const USERNAME_RE = /^[a-z0-9_]{3,24}$/
+
+function normalizeUsername(value) {
+  const username = String(value || '').trim().toLowerCase()
+  return USERNAME_RE.test(username) ? username : ''
+}
 
 export const config = { runtime: 'edge' }
 

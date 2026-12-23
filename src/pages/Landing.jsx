@@ -111,7 +111,7 @@ const Landing = () => {
       <LandingHeader />
 
       <main id="main-content">
-        <section className="overflow-clip">
+        <section id="hero" className="scroll-mt-[4.5rem] overflow-clip">
           <div className="container-page flex min-h-[calc(100svh-4.5rem)] flex-col justify-center py-12 sm:py-16 lg:py-20">
             <div className="mx-auto max-w-4xl text-center">
               <p className="text-sm font-medium text-muted sm:text-base" style={enter(0)}>
@@ -240,7 +240,7 @@ const Landing = () => {
           </div>
         </section>
 
-        <section className="border-t border-border bg-surface">
+        <section id="start" className="scroll-mt-[4.5rem] border-t border-border bg-surface">
           <div className="container-page flex min-h-[calc(100svh-4.5rem)] flex-col items-center justify-center py-12 text-center sm:py-16">
             <Reveal><p className="text-sm font-medium text-muted">Start here</p></Reveal>
             <Reveal delay={80}><h2 className="mx-auto mt-4 max-w-2xl font-display text-headline font-semibold text-ink">Start with one commit.</h2></Reveal>

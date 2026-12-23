@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Menu, X } from 'lucide-react'
-import Brand from '../layout/Brand'
 import { buttonClasses } from '../../lib/buttonStyles'
 
 const LINKS = [
   { id: 'how-it-works', label: 'How it works' },
   { id: 'features', label: 'Features' },
+  { id: 'start', label: 'Get started' },
 ]
+
+const SECTION_IDS = ['start', 'features', 'how-it-works']
 
 const LandingHeader = () => {
   const [active, setActive] = useState('')
@@ -18,7 +20,7 @@ const LandingHeader = () => {
     const getActive = () => {
       if (window.scrollY < window.innerHeight * 0.35) return ''
       const offset = 140
-      for (const id of ['features', 'how-it-works']) {
+      for (const id of SECTION_IDS) {
         const el = document.getElementById(id)
         if (!el) continue
         const rect = el.getBoundingClientRect()
@@ -72,47 +74,53 @@ const LandingHeader = () => {
     <header className="sticky top-0 z-40 border-b border-border/80 bg-bg/80 backdrop-blur-xl">
       <div className="container-page py-3">
         <div className="flex min-h-11 items-center justify-between gap-3">
-          <Brand />
+          <a
+            href="#hero"
+            aria-label="LevelGit home"
+            className="inline-flex min-h-11 shrink-0 items-center rounded-input focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          >
+            <span className="font-display text-2xl leading-none font-semibold tracking-[-0.03em] text-ink">
+              LevelGit
+            </span>
+          </a>
 
-          <div className="hidden items-center gap-2 sm:flex sm:gap-3">
-            <nav aria-label="Primary" className="flex items-center gap-1">
-              {LINKS.map((link) => {
-                const isActive = active === link.id
-                return (
-                  <a
-                    key={link.id}
-                    href={`#${link.id}`}
-                    aria-current={isActive ? 'location' : undefined}
-                    className={navLinkClass}
-                    style={{ color: isActive ? 'var(--accent)' : 'var(--muted)' }}
-                  >
-                    {link.label}
-                  </a>
-                )
-              })}
-            </nav>
+          <nav aria-label="Primary" className="hidden flex-1 items-center justify-center gap-1 sm:flex">
+            {LINKS.map((link) => {
+              const isActive = active === link.id
+              return (
+                <a
+                  key={link.id}
+                  href={`#${link.id}`}
+                  aria-current={isActive ? 'location' : undefined}
+                  className={navLinkClass}
+                  style={{ color: isActive ? 'var(--accent)' : 'var(--muted)' }}
+                >
+                  {link.label}
+                </a>
+              )
+            })}
+          </nav>
+
+          <div className="flex items-center justify-end sm:min-w-[8rem]">
             <Link
               to="/login"
               data-touch-target
-              className="inline-flex min-h-11 items-center rounded-input px-3 text-sm font-medium text-muted transition-colors duration-150 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="hidden min-h-11 items-center rounded-input px-3 text-sm font-medium text-muted transition-colors duration-150 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:inline-flex"
             >
               Sign in
             </Link>
-            <Link to="/today" className={buttonClasses({ size: 'sm', className: 'rounded-full px-4' })}>
-              Start committing
-            </Link>
-          </div>
 
-          <button
-            type="button"
-            aria-label="Open menu"
-            aria-controls="landing-mobile-menu"
-            aria-expanded={open}
-            onClick={() => setOpen(true)}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-input border border-border bg-surface text-ink transition-colors duration-150 hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:hidden"
-          >
-            <Menu className="h-5 w-5" aria-hidden="true" />
-          </button>
+            <button
+              type="button"
+              aria-label="Open menu"
+              aria-controls="landing-mobile-menu"
+              aria-expanded={open}
+              onClick={() => setOpen(true)}
+              className="inline-flex h-11 w-11 items-center justify-center rounded-input border border-border bg-surface text-ink transition-colors duration-150 hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:hidden"
+            >
+              <Menu className="h-5 w-5" aria-hidden="true" />
+            </button>
+          </div>
         </div>
       </div>
 
@@ -160,22 +168,13 @@ const LandingHeader = () => {
           </nav>
 
           <div className="mt-auto border-t border-border px-5 py-5">
-            <div className="flex flex-col gap-3">
-              <Link
-                to="/login"
-                onClick={closeMenu}
-                className={buttonClasses({ variant: 'secondary', fullWidth: true, className: 'rounded-full' })}
-              >
-                Sign in
-              </Link>
-              <Link
-                to="/today"
-                onClick={closeMenu}
-                className={buttonClasses({ fullWidth: true, className: 'rounded-full' })}
-              >
-                Start committing
-              </Link>
-            </div>
+            <Link
+              to="/login"
+              onClick={closeMenu}
+              className={buttonClasses({ variant: 'secondary', fullWidth: true, className: 'rounded-full' })}
+            >
+              Sign in
+            </Link>
           </div>
         </div>
       </dialog>

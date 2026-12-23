@@ -446,9 +446,9 @@ const Focus = () => {
                     onChange={() => chooseEnergy(option.value)}
                     className="peer sr-only"
                   />
-                  <span className="flex min-h-11 flex-col justify-center rounded-input border border-border bg-surface px-3.5 py-2 text-sm transition-colors duration-150 peer-checked:border-ink peer-checked:bg-ink peer-checked:text-bg peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent">
-                    <span className="font-medium">{option.label}</span>
-                    <span className="text-[13px] text-muted peer-checked:text-bg/80">{option.hint}</span>
+                  <span className="flex min-h-11 flex-col justify-center rounded-input border border-border bg-surface px-3.5 py-2 text-sm transition-colors duration-150 peer-checked:border-accent peer-checked:bg-accent-soft peer-checked:text-accent peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent">
+                    <span className="font-semibold">{option.label}</span>
+                    <span className="text-[13px] text-muted peer-checked:text-accent/80">{option.hint}</span>
                   </span>
                 </label>
               ))}
@@ -468,7 +468,7 @@ const Focus = () => {
                     onChange={() => setMinutes(option)}
                     className="peer sr-only"
                   />
-                  <span className="flex min-h-11 items-center justify-center rounded-input border border-border bg-surface px-2 text-sm font-medium text-muted transition-colors duration-150 peer-checked:border-ink peer-checked:bg-ink peer-checked:text-bg peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent">
+                  <span className="flex min-h-11 items-center justify-center rounded-input border border-border bg-surface px-2 text-sm font-medium text-muted transition-colors duration-150 peer-checked:border-accent peer-checked:bg-accent-soft peer-checked:text-accent peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent">
                     {option} min
                   </span>
                 </label>

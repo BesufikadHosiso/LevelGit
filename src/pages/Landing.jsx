@@ -137,9 +137,9 @@ const Landing = () => {
               </p>
             </div>
 
-            <div className="relative mx-auto mt-12 max-w-5xl sm:mt-16" style={enter(380)}>
+            <div className="relative mx-auto mt-12 w-full max-w-5xl sm:mt-16" style={enter(380)}>
               <div
-                className="relative overflow-hidden rounded-[28px] border border-border px-5 py-10 sm:px-10 sm:py-14 lg:min-h-[420px]"
+                className="relative w-full overflow-hidden rounded-[28px] border border-border px-5 py-10 sm:px-10 sm:py-14 lg:min-h-[24rem]"
                 style={{
                   background:
                     'radial-gradient(ellipse 70% 60% at 15% 20%, var(--accent-soft), transparent 70%), radial-gradient(ellipse 60% 55% at 80% 30%, var(--indigo-soft), transparent 70%), radial-gradient(ellipse 55% 60% at 50% 85%, var(--moss-soft), transparent 70%), var(--surface)',
@@ -155,7 +155,7 @@ const Landing = () => {
                   </p>
                 </div>
 
-                <div className="mt-8 flex flex-col items-center gap-3 lg:mt-0 lg:absolute lg:inset-0">
+                <div className="mt-8 w-full lg:mt-0 lg:absolute lg:inset-0">
                   {CHIPS.map((chip, index) => {
                     const Icon = chip.icon
                     const shown = reduced || entered

@@ -218,7 +218,7 @@ export function renderWidgetSvg(view) {
     </filter>
   </defs>
   <style>
-    .brand { font: 600 34px "Geist Sans", "Inter Tight", "Inter", system-ui, -apple-system, sans-serif; fill: #F5F5F3; letter-spacing: -0.4px; }
+    .brand { font: 600 34px "Inter Tight", "Geist Sans", system-ui, -apple-system, sans-serif; fill: #F5F5F3; letter-spacing: -0.4px; }
     .brand-accent { fill: #7CFFB2; }
     .eyebrow { font: 600 14px "Geist Sans", "Inter Tight", system-ui, -apple-system, sans-serif; fill: #95A2B3; letter-spacing: 2.4px; text-transform: uppercase; }
     .username { font: 600 28px "Inter Tight", "Geist Sans", system-ui, -apple-system, sans-serif; fill: #EAF0F6; letter-spacing: -0.3px; }
@@ -296,7 +296,7 @@ export function renderWidgetError(title, description) {
     </pattern>
   </defs>
   <style>
-    .brand { font: 600 40px "Geist Sans", "Inter Tight", system-ui, -apple-system, sans-serif; fill: #F5F5F3; letter-spacing: -0.5px; }
+    .brand { font: 600 40px "Inter Tight", "Geist Sans", system-ui, -apple-system, sans-serif; fill: #F5F5F3; letter-spacing: -0.5px; }
     .title { font: 600 56px "Inter Tight", "Geist Sans", system-ui, -apple-system, sans-serif; fill: #F5F5F3; letter-spacing: -1px; }
     .desc { font: 400 26px "Geist Sans", "Inter Tight", system-ui, -apple-system, sans-serif; fill: #A7B0BE; }
   </style>

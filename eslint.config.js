@@ -19,9 +19,13 @@ export default defineConfig([
     },
   },
   {
-    files: ['playwright.config.js', 'tests/**/*.js', '**/*.test.js'],
+    files: ['playwright.config.js', 'tests/**/*.js', '**/*.test.js', 'api/**/*.{js,jsx}'],
     languageOptions: {
-      globals: { ...globals.node },
+      globals: { ...globals.node, ...globals.browser },
+      parserOptions: { ecmaFeatures: { jsx: true } },
+    },
+    rules: {
+      'react-refresh/only-export-components': 'off',
     },
   },
 ])

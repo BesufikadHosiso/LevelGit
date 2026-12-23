@@ -47,11 +47,11 @@ function ProfileUnavailable() {
           to="/u/demo"
           className={buttonClasses({ variant: 'secondary', fullWidth: true, className: 'max-w-xs' })}
         >
-          See a sample profile
+          View sample
         </Link>
         <Link to="/" className={buttonClasses({ variant: 'ghost' })}>
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          Back to home
+          Go home
         </Link>
       </div>
     </div>
@@ -109,10 +109,12 @@ const PublicProfile = () => {
   const wrappedHref = `/u/${username || 'demo'}/wrapped/month`
 
   useProfileMeta({
-    username: activeProfile?.username,
+    username: activeProfile?.username || username,
     displayName: activeProfile?.display_name,
     bio: activeProfile?.bio,
     goal: activeProfile?.goal,
+    avatarUrl: activeProfile?.avatar_url,
+    isPublic: Boolean(profile?.is_public) && !isSample,
   })
 
   const activityQuery = useActivityCommits({

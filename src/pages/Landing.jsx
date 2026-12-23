@@ -111,8 +111,8 @@ const Landing = () => {
       <LandingHeader />
 
       <main id="main-content">
-        <section id="hero" className="scroll-mt-[4.5rem] overflow-clip">
-          <div className="container-page flex min-h-[calc(100svh-4.5rem)] flex-col justify-center py-12 sm:py-16 lg:py-20">
+        <section id="hero" className="scroll-mt-0 overflow-clip">
+          <div className="container-page flex min-h-[calc(100svh-4.5rem)] flex-col justify-center py-6 sm:py-16 lg:py-20">
             <div className="mx-auto max-w-4xl text-center">
               <p className="text-sm font-medium text-muted sm:text-base" style={enter(0)}>
                 A learning journal for developers

@@ -5,7 +5,7 @@ import Card from '../ui/Card'
 
 const JOINED_LABELS = {
   active: 'Open path',
-  archived: 'Rejoin path',
+  archived: 'Open path',
   completed: 'Open path',
 }
 

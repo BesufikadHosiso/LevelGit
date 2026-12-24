@@ -24,6 +24,7 @@ const Today = lazy(() => import('./pages/Today'))
 const Commits = lazy(() => import('./pages/Commits'))
 const Focus = lazy(() => import('./pages/Focus'))
 const Paths = lazy(() => import('./pages/Paths'))
+const PathDetail = lazy(() => import('./pages/PathDetail'))
 const Skills = lazy(() => import('./pages/Skills'))
 const Stats = lazy(() => import('./pages/Stats'))
 const Wrapped = lazy(() => import('./pages/Wrapped'))
@@ -77,6 +78,7 @@ function App() {
             <Route path="/commits" element={<Commits />} />
             <Route path="/focus" element={<Focus />} />
             <Route path="/paths" element={<Paths />} />
+            <Route path="/paths/:pathId" element={<PathDetail />} />
             <Route path="/skills" element={<Skills />} />
             <Route path="/stats" element={<Stats />} />
             <Route path="/wrapped" element={<Wrapped />} />

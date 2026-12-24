@@ -34,8 +34,6 @@ const ExplorePathsDialog = ({
   const [language, setLanguage] = useState('')
   const [level, setLevel] = useState('')
   const [selectedId, setSelectedId] = useState('')
-  const [joinNotice, setJoinNotice] = useState('')
-  const [joinError, setJoinError] = useState('')
 
   const catalog = useMemo(
     () => filterOfficialPaths({ query, level, language }),
@@ -49,19 +47,6 @@ const ExplorePathsDialog = ({
     setLanguage('')
     setLevel('')
     setSelectedId('')
-    setJoinNotice('')
-    setJoinError('')
-  }
-
-  const handleJoin = async (path) => {
-    setJoinNotice('')
-    setJoinError('')
-    const result = await onJoin(path)
-    if (result?.ok) {
-      setJoinNotice('Added to your paths.')
-    } else {
-      setJoinError(result?.error || 'That path could not be added.')
-    }
   }
 
   return (
@@ -81,8 +66,6 @@ const ExplorePathsDialog = ({
             onChange={(event) => {
               setQuery(event.target.value)
               setSelectedId('')
-              setJoinNotice('')
-              setJoinError('')
             }}
             placeholder="Language or topic"
             autoFocus
@@ -94,8 +77,6 @@ const ExplorePathsDialog = ({
             onChange={(event) => {
               setLanguage(event.target.value)
               setSelectedId('')
-              setJoinNotice('')
-              setJoinError('')
             }}
             options={LANGUAGE_OPTIONS}
           />
@@ -105,8 +86,6 @@ const ExplorePathsDialog = ({
             onChange={(event) => {
               setLevel(event.target.value)
               setSelectedId('')
-              setJoinNotice('')
-              setJoinError('')
             }}
             options={LEVEL_OPTIONS}
           />
@@ -123,17 +102,6 @@ const ExplorePathsDialog = ({
           </Button>
         )}
       </div>
-
-      {joinNotice && (
-        <p role="status" className="mt-3 rounded-input bg-moss-soft px-4 py-2.5 text-sm text-ink">
-          {joinNotice}
-        </p>
-      )}
-      {joinError && (
-        <p role="alert" className="mt-3 rounded-input border border-danger/30 bg-danger/10 px-4 py-2.5 text-sm text-danger">
-          {joinError}
-        </p>
-      )}
 
       {catalog.length === 0 ? (
         <EmptyState
@@ -158,11 +126,7 @@ const ExplorePathsDialog = ({
                   <button
                     type="button"
                     aria-current={isSelected ? 'true' : undefined}
-                    onClick={() => {
-                      setSelectedId(path.templateId)
-                      setJoinNotice('')
-                      setJoinError('')
-                    }}
+                    onClick={() => setSelectedId(path.templateId)}
                     className={`flex w-full cursor-pointer flex-col gap-1.5 rounded-input border px-3.5 py-3 text-left transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                       isSelected
                         ? 'border-indigo/40 bg-indigo-soft'
@@ -188,7 +152,7 @@ const ExplorePathsDialog = ({
               path={selected}
               joinedStatus={joinedRows.get(selected.templateId)?.status}
               joining={joiningId === selected.templateId}
-              onJoin={() => handleJoin(selected)}
+              onJoin={() => onJoin(selected)}
               onOpen={() => onOpen(selected)}
             />
           )}

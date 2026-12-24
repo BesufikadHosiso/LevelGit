@@ -88,7 +88,7 @@ const ResumeCard = ({ lastCommit, activePath, timeZone = 'UTC' }) => {
             <p className="mt-2 text-sm text-muted">All steps done — ready to complete this path.</p>
           )}
           <Link
-            to="/paths"
+            to={`/paths/${activePath.id}`}
             className="mt-2 inline-flex min-h-11 items-center gap-1.5 rounded-input text-sm font-medium text-indigo underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             Open path

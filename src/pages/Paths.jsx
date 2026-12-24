@@ -1,67 +1,43 @@
-import { useMemo, useState } from 'react'
-import { Compass, Plus, Route as RouteIcon } from 'lucide-react'
-import Badge from '../components/ui/Badge'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
+import { Route as RouteIcon } from 'lucide-react'
 import Button from '../components/ui/Button'
 import EmptyState from '../components/ui/EmptyState'
 import Modal from '../components/ui/Modal'
-import Skeleton from '../components/ui/Skeleton'
+import { useToast } from '../components/ui/useToast'
 import CreatePathDialog from '../components/paths/CreatePathDialog'
 import ExplorePathsDialog from '../components/paths/ExplorePathsDialog'
-import MyPathCard from '../components/paths/MyPathCard'
+import ContinueCard from '../components/paths/list/ContinueCard'
+import LeftPaths from '../components/paths/list/LeftPaths'
+import PathGrid from '../components/paths/list/PathGrid'
+import PathsHeader from '../components/paths/list/PathsHeader'
+import PathsSkeleton from '../components/paths/list/PathsSkeleton'
+import '../components/paths/paths-motion.css'
 import { useAuth } from '../app/useAuth'
 import { usePageTitle } from '../lib/usePageTitle'
-import { getOfficialPathForRow } from '../data/officialPaths'
-import { useRecentCommits } from '../features/commits/queries'
-import { useToast } from '../components/ui/useToast'
 import {
-  useAddStep,
   useCreateCustomPath,
   useDeletePath,
-  useDeleteStep,
   useJoinOfficialPath,
-  useLinkStepCommit,
   usePaths,
-  useReorderSteps,
-  useSetStepDone,
   useUpdatePath,
 } from '../features/paths/queries'
-
-const PathActions = ({ onExplore, onCreate, stacked = false }) => (
-  <div
-    className={
-      stacked
-        ? 'flex flex-col gap-2'
-        : 'flex flex-wrap items-center gap-2'
-    }
-  >
-    <Button variant="secondary" onClick={onExplore}>
-      <Compass className="h-4 w-4" aria-hidden="true" />
-      Explore paths
-    </Button>
-    <Button onClick={onCreate}>
-      <Plus className="h-4 w-4" aria-hidden="true" />
-      Create path
-    </Button>
-  </div>
-)
+import { nextIncompleteStep, pathProgress } from '../features/paths/stepOrder'
+import { restoreListScroll, saveListScroll } from '../features/paths/scrollRestore'
 
 const Paths = () => {
   usePageTitle('Paths · LevelGit')
   const { user } = useAuth()
   const userId = user?.id
+  const navigate = useNavigate()
+  const location = useLocation()
+  const toast = useToast()
 
   const pathsQuery = usePaths(userId)
-  const commitsQuery = useRecentCommits(userId, { limit: 50 })
   const join = useJoinOfficialPath(userId)
   const createCustom = useCreateCustomPath(userId)
   const update = useUpdatePath(userId)
   const remove = useDeletePath(userId)
-  const addStep = useAddStep(userId)
-  const setDone = useSetStepDone(userId)
-  const linkCommit = useLinkStepCommit(userId)
-  const deleteStep = useDeleteStep(userId)
-  const reorder = useReorderSteps(userId)
-  const toast = useToast()
 
   const [exploreOpen, setExploreOpen] = useState(false)
   const [createOpen, setCreateOpen] = useState(false)
@@ -69,10 +45,22 @@ const Paths = () => {
   const [confirm, setConfirm] = useState(null)
 
   const paths = useMemo(() => pathsQuery.data ?? [], [pathsQuery.data])
-  const commits = useMemo(() => commitsQuery.data ?? [], [commitsQuery.data])
-  const activePaths = paths.filter((path) => path.status !== 'archived')
-  const leftPaths = paths.filter((path) => path.status === 'archived')
-  const hasPaths = paths.length > 0
+  const activePaths = useMemo(
+    () => paths.filter((path) => path.status !== 'archived'),
+    [paths],
+  )
+  const leftPaths = useMemo(
+    () => paths.filter((path) => path.status === 'archived'),
+    [paths],
+  )
+  const continuePath = useMemo(
+    () => activePaths.find((path) => nextIncompleteStep(path.path_steps)) ?? null,
+    [activePaths],
+  )
+  const gridPaths = useMemo(
+    () => activePaths.filter((path) => path.id !== continuePath?.id),
+    [activePaths, continuePath],
+  )
 
   const joinedRows = useMemo(() => {
     const rows = new Map()
@@ -82,181 +70,115 @@ const Paths = () => {
     return rows
   }, [paths])
 
-  const busy = [
-    join,
-    createCustom,
-    update,
-    remove,
-    addStep,
-    setDone,
-    linkCommit,
-    deleteStep,
-    reorder,
-  ].some((mutation) => mutation.isPending)
-
-  const perform = async (mutation, variables, successMessage, errorMessage) => {
+  const run = async (mutation, variables, successMessage, errorMessage) => {
     try {
       await mutation.mutateAsync(variables)
       if (successMessage) toast.success(successMessage)
       return { ok: true }
-    } catch (mutationError) {
-      const text = mutationError?.message || errorMessage || 'That change could not be saved.'
-      toast.error(text)
+    } catch (error) {
+      toast.error(error?.message || errorMessage)
       return { ok: false }
     }
   }
 
-  const run = async (mutation, variables, successMessage, errorMessage) =>
-    (await perform(mutation, variables, successMessage, errorMessage)).ok
-
-  const openExplore = () => setExploreOpen(true)
-  const openCreate = () => setCreateOpen(true)
+  // Restore the list scroll position when returning from a path detail page.
+  useEffect(() => {
+    if (location.state?.restoreScroll && !pathsQuery.isLoading) {
+      restoreListScroll()
+    }
+  }, [location.state?.restoreScroll, pathsQuery.isLoading])
+  useEffect(() => () => saveListScroll(), [])
 
   const handleJoin = async (officialPath) => {
     setJoiningId(officialPath.templateId)
-    const result = await perform(
-      join,
-      officialPath,
-      `${officialPath.language} · ${officialPath.levelLabel} added to your paths.`,
-      'Could not join path.',
-    )
+    let result
+    try {
+      await join.mutateAsync(officialPath)
+      toast.success(`Added ${officialPath.title}.`)
+      result = { ok: true }
+    } catch (error) {
+      const message = error?.message || 'Could not join path.'
+      toast.error(message)
+      result = { ok: false, error: message }
+    }
     setJoiningId('')
     return result
   }
 
-  const handleCreate = ({ title, description }) =>
-    perform(
-      createCustom,
-      { title, description },
-      'Path created.',
-      'Could not create path.',
-    )
-
-  const handleOpen = (officialPath) => {
-    const row = joinedRows.get(`${officialPath.trackId}-${officialPath.level}`)
-    setExploreOpen(false)
-    if (!row) return
-    requestAnimationFrame(() => {
-      document.getElementById(`path-${row.id}`)?.scrollIntoView({ block: 'start' })
-    })
-  }
-
-  const handleRejoin = (path) => {
-    const official = getOfficialPathForRow(path)
-    if (official) {
-      run(join, official, `You are back on ${path.title}.`, 'Could not rejoin path.')
-    } else {
-      run(
-        update,
-        { pathId: path.id, patch: { status: 'active' } },
-        `You are back on ${path.title}.`,
-        'Could not rejoin path.',
-      )
+  const handleCreate = async ({ title, description }) => {
+    try {
+      const created = await createCustom.mutateAsync({ title, description })
+      setCreateOpen(false)
+      toast.success('Path created.')
+      navigate(`/paths/${created.id}`)
+      return { ok: true }
+    } catch (error) {
+      return { ok: false, error: error?.message || 'Could not create path.' }
     }
   }
 
-  const handleConfirm = async () => {
+  const handleOpen = (officialPath) => {
+    const row = joinedRows.get(officialPath.templateId)
+    setExploreOpen(false)
+    if (row) navigate(`/paths/${row.id}`)
+  }
+
+  const handleConfirm = () => {
     if (!confirm) return
     const { type, path } = confirm
     setConfirm(null)
     if (type === 'leave') {
-      await run(
+      void run(
         update,
         { pathId: path.id, patch: { status: 'archived' } },
         `You left ${path.title}.`,
         'Could not leave path.',
       )
     } else {
-      await run(remove, path.id, `${path.title} was deleted.`, 'Could not delete path.')
+      void run(remove, path.id, `${path.title} was deleted.`, 'Could not delete path.')
     }
   }
 
-  const pathProps = {
-    commits,
-    busy,
-    onToggleStep: ({ path, stepId, done }) =>
-      run(
-        setDone,
-        { path, stepId, done },
-        done ? 'Step completed.' : 'Step reopened.',
-        'Could not update step status.',
-      ),
-    onLinkStep: (stepId, commitId) =>
-      run(
-        linkCommit,
-        { stepId, commitId },
-        commitId ? 'Commit linked to this step.' : 'Commit unlinked.',
-        'Could not link commit.',
-      ),
-    onAddStep: (variables) => run(addStep, variables, 'Step added.', 'Could not add step.'),
-    onDeleteStep: (stepId) => run(deleteStep, { stepId }, 'Step removed.', 'Could not remove step.'),
-    onMove: (first, second) => run(reorder, { first, second }, 'Steps reordered.', 'Could not reorder steps.'),
-    onLeave: (path) => setConfirm({ type: 'leave', path }),
-    onRejoin: handleRejoin,
-    onDelete: (path) => setConfirm({ type: 'delete', path }),
-    onRename: (pathId, patch) => run(update, { pathId, patch }, 'Path details saved.', 'Could not save details.'),
-  }
+  const openExplore = useCallback(() => setExploreOpen(true), [])
+  const openCreate = useCallback(() => setCreateOpen(true), [])
 
   return (
     <div className="space-y-8">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div className="max-w-2xl">
-          <h1 className="text-headline font-semibold text-ink">Paths</h1>
-          <p className="mt-3 text-base leading-relaxed text-muted">
-            Your paths stay front and center. Explore paths or create a path in a focused dialog.
-          </p>
-        </div>
-        {hasPaths && <PathActions onExplore={openExplore} onCreate={openCreate} />}
-      </header>
+      <PathsHeader showActions onExplore={openExplore} onCreate={openCreate} />
 
-      <section aria-labelledby="my-paths-heading" className="space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 id="my-paths-heading" className="text-xl font-semibold tracking-tight text-ink">
-            Your paths
-          </h2>
-          <Badge color="neutral">{activePaths.length} active</Badge>
-        </div>
+      {pathsQuery.isLoading ? (
+        <PathsSkeleton />
+      ) : pathsQuery.isError ? (
+        <EmptyState
+          icon={RouteIcon}
+          title="Paths could not load"
+          description={pathsQuery.error?.message || 'Check your connection and try again.'}
+          action={<Button onClick={() => pathsQuery.refetch()}>Retry</Button>}
+        />
+      ) : (
+        <section aria-label="Your paths" className="space-y-8">
+          {continuePath && (
+            <ContinueCard
+              path={continuePath}
+              progress={pathProgress(continuePath.path_steps)}
+              nextStep={nextIncompleteStep(continuePath.path_steps)}
+            />
+          )}
 
-        {pathsQuery.isLoading ? (
-          <div className="space-y-4" role="status" aria-label="Loading paths">
-            <Skeleton className="h-52 w-full rounded-card" />
-            <Skeleton className="h-52 w-full rounded-card" />
-          </div>
-        ) : activePaths.length > 0 ? (
-          <div className="space-y-5">
-            {activePaths.map((path, index) => (
-              <MyPathCard
-                key={path.id}
-                path={path}
-                defaultOpen={index === 0}
-                {...pathProps}
-              />
-            ))}
-          </div>
-        ) : (
-          <EmptyState
-            icon={RouteIcon}
-            title={hasPaths ? 'No active paths' : 'No paths yet'}
-            description="Find an official path or make your own. You can leave and return whenever you like."
-            action={
-              <PathActions onExplore={openExplore} onCreate={openCreate} stacked />
-            }
-          />
-        )}
+          {gridPaths.length > 0 && <PathGrid paths={gridPaths} entranceStart={2} />}
 
-        {leftPaths.length > 0 && (
-          <details className="rounded-card border border-border bg-surface/60 px-5 py-4">
-            <summary className="cursor-pointer text-sm font-medium text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
-              Left paths ({leftPaths.length})
-            </summary>
-            <div className="mt-5 space-y-5">
-              {leftPaths.map((path) => (
-                <MyPathCard key={path.id} path={path} {...pathProps} />
-              ))}
-            </div>
-          </details>
-        )}
-      </section>
+          {paths.length === 0 && (
+            <EmptyState
+              icon={RouteIcon}
+              title="No paths yet"
+              description="Find an official path or make your own. You can leave and return whenever you like."
+              action={<Button onClick={openCreate}>Create path</Button>}
+            />
+          )}
+
+          <LeftPaths paths={leftPaths} />
+        </section>
+      )}
 
       <ExplorePathsDialog
         isOpen={exploreOpen}

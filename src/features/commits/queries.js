@@ -1,3 +1,4 @@
+import { useMemo } from 'react'
 import {
   keepPreviousData,
   useInfiniteQuery,
@@ -264,6 +265,41 @@ export function useRecentCommits(userId, { limit = 50, enabled = true } = {}) {
     enabled: Boolean(userId) && enabled,
     staleTime: 30 * 1000,
   })
+}
+
+/** Recent commits plus any older commit currently linked from a path step. */
+export function useCommitOptions(userId, linkedIds = [], { enabled = true } = {}) {
+  const recent = useRecentCommits(userId, { enabled })
+  const missing = [...new Set(linkedIds.filter(Boolean))].filter(
+    (id) => !recent.data?.some((commit) => commit.id === id),
+  )
+  const linked = useQuery({
+    queryKey: ['commits', userId, 'by-id', missing.join(',')],
+    queryFn: async () => {
+      if (!missing.length) return []
+      const { data, error } = await supabase
+        .from('commits')
+        .select('id, short_hash, title, committed_at')
+        .eq('user_id', userId)
+        .in('id', missing)
+      if (error) throw error
+      return data ?? []
+    },
+    enabled: Boolean(userId) && enabled && missing.length > 0,
+    staleTime: 30 * 1000,
+  })
+
+  const options = useMemo(() => {
+    const byId = new Map([
+      ...(recent.data ?? []).map((commit) => [commit.id, commit]),
+      ...(linked.data ?? []).map((commit) => [commit.id, commit]),
+    ])
+    return [...byId.values()].sort(
+      (a, b) => (b.committed_at ?? '').localeCompare(a.committed_at ?? ''),
+    )
+  }, [recent.data, linked.data])
+
+  return { commits: options, isLoading: recent.isLoading, error: recent.error || linked.error }
 }
 
 export function useUpdateCommit(userId) {

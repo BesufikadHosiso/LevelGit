@@ -1,6 +1,7 @@
 import { Check } from 'lucide-react'
 
 const SIZES = {
+  xs: { box: 'h-7 w-7', stroke: 7, text: 'text-[10px]', icon: 'h-4 w-4' },
   sm: { box: 'h-12 w-12', stroke: 3.5, text: 'text-sm', icon: 'h-5 w-5' },
   lg: { box: 'h-24 w-24', stroke: 5, text: 'text-xl', icon: 'h-8 w-8' },
   xl: { box: 'h-28 w-28', stroke: 5, text: 'text-xl', icon: 'h-9 w-9' },
@@ -13,6 +14,7 @@ const ProgressRing = ({
   percent = 0,
   completed = false,
   size = 'sm',
+  showValue = true,
   label,
   className = '',
 }) => {
@@ -64,14 +66,14 @@ const ProgressRing = ({
           strokeWidth={2.25}
           aria-hidden="true"
         />
-      ) : (
+      ) : showValue ? (
         <span
           className={`relative font-mono font-medium tabular-nums text-ink ${config.text}`}
           aria-hidden="true"
         >
           {value}%
         </span>
-      )}
+      ) : null}
     </div>
   )
 }

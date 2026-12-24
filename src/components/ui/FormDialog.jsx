@@ -6,6 +6,10 @@ const SIZES = {
   lg: 'max-w-4xl',
 }
 
+/** Sheet on phones (above the tab bar), centered dialog from sm up. */
+const SHEET_POSITION =
+  'mt-auto mb-[calc(4rem+env(safe-area-inset-bottom))] w-full max-w-none sm:m-auto sm:mb-0 sm:w-[calc(100%-2rem)] sm:max-w-lg'
+
 /**
  * Native dialog for focused form flows. The browser handles modal state,
  * focus containment, Esc dismissal, and focus return to the trigger.
@@ -17,6 +21,7 @@ const FormDialog = ({
   description,
   children,
   size = 'md',
+  sheetOnMobile = false,
 }) => {
   const dialogRef = useRef(null)
   const titleId = useId()
@@ -79,9 +84,15 @@ const FormDialog = ({
       aria-describedby={description ? descriptionId : undefined}
       closedby="any"
       onClose={onClose}
-      className={`m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] border border-border bg-transparent p-0 text-ink backdrop:bg-scrim backdrop:backdrop-blur-sm ${SIZES[size] ?? SIZES.md}`}
+      className={`m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] border border-border bg-transparent p-0 text-ink backdrop:bg-scrim backdrop:backdrop-blur-sm ${
+        sheetOnMobile ? SHEET_POSITION : SIZES[size] ?? SIZES.md
+      }`}
     >
-      <div className="flex max-h-[calc(100dvh-2rem)] flex-col overflow-hidden rounded-modal border border-border bg-surface shadow-popover">
+      <div
+        className={`flex max-h-[calc(100dvh-4.5rem-env(safe-area-inset-bottom))] flex-col overflow-hidden rounded-modal border border-border bg-surface shadow-popover sm:max-h-[calc(100dvh-2rem)] ${
+          sheetOnMobile ? 'rounded-b-none sm:rounded-modal' : ''
+        }`}
+      >
         <header className="flex items-start justify-between gap-3 border-b border-border px-5 py-4 sm:px-6">
           <div className="min-w-0">
             <h1 id={titleId} className="text-lg font-semibold tracking-tight text-ink">

@@ -195,7 +195,10 @@ const ToastProvider = ({ children }) => {
                         {toast.action && (
                           <button
                             type="button"
-                            onClick={toast.action.onClick}
+                            onClick={() => {
+                              toast.action.onClick?.()
+                              removeToast(toast.id)
+                            }}
                             className="mt-1 inline-flex min-h-11 items-center rounded-input font-semibold underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                           >
                             {toast.action.label}

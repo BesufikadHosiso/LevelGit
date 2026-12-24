@@ -53,7 +53,7 @@ const Modal = ({
       closedby="any"
       onCancel={handleCancel}
       onClick={handleBackdropClick}
-      className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md bg-transparent p-0 text-ink backdrop:bg-scrim backdrop:backdrop-blur-sm"
+      className="m-auto mb-[calc(4rem+env(safe-area-inset-bottom))] max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md bg-transparent p-0 text-ink backdrop:bg-scrim backdrop:backdrop-blur-sm sm:mb-0"
     >
       <div className="max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain rounded-modal border border-border bg-surface p-6 text-ink shadow-popover">
         <div className="mb-4 flex items-start justify-between gap-3">

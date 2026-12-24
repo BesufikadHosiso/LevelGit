@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '../../lib/supabase'
+import { isValidHttpsUrl, resolvePathStatus, validateStepFields } from './stepOrder'
 
 export const PATH_FIELDS = `
   id, user_id, title, description, target_date, status, template_id, template_level, created_at, updated_at,
@@ -227,46 +228,53 @@ export function useAddStep(userId) {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: async ({ pathId, nextPosition = 0, title, notes = '', resource_url = '', resource_label = '' }) => {
-      const trimmedTitle = title.trim()
-      const trimmedNotes = notes.trim()
-      const trimmedUrl = resource_url.trim()
-      const trimmedLabel = resource_label.trim()
-      if (!trimmedTitle) throw new Error('Give the step a title.')
-      if (trimmedTitle.length > 160) throw new Error('Keep the step title under 160 characters.')
-      if (trimmedNotes.length > 1000) throw new Error('Keep notes under 1,000 characters.')
-      if (trimmedUrl) {
-        try {
-          const parsed = new URL(trimmedUrl)
-          if (parsed.protocol !== 'https:' || !parsed.hostname.includes('.')) throw new Error('bad url')
-        } catch {
-          throw new Error('Use a full https:// link for the resource.')
-        }
+    mutationFn: async ({
+      path,
+      nextPosition = 0,
+      title,
+      notes = '',
+      resource_url = '',
+      resource_label = '',
+    }) => {
+      const stepValues = {
+        title: title ?? '',
+        notes: notes ?? '',
+        resource_url: resource_url ?? '',
       }
+      const errors = validateStepFields(stepValues)
+      if (errors.title) throw new Error(errors.title)
+      if (errors.notes) throw new Error(errors.notes)
+      if (errors.resource_url) throw new Error(errors.resource_url)
 
+      const pathId = path?.id
       const { data, error } = await supabase
         .from('path_steps')
         .insert({
           path_id: pathId,
-          title: trimmedTitle,
-          notes: trimmedNotes || null,
+          title: stepValues.title.trim(),
+          notes: stepValues.notes.trim() || null,
           position: nextPosition,
-          resource_url: trimmedUrl || null,
-          resource_label: trimmedLabel || null,
+          resource_url: stepValues.resource_url.trim() || null,
+          resource_label: String(resource_label ?? '').trim() || null,
         })
         .select('*')
         .single()
       if (error) throw error
 
-      const { error: statusError } = await supabase
-        .from('paths')
-        .update({ status: 'active' })
-        .eq('id', pathId)
-        .eq('user_id', userId)
-        .eq('status', 'completed')
-      if (statusError) console.error('Could not reopen completed path:', statusError)
+      const nextStatus = resolvePathStatus(path?.status ?? 'active', [
+        ...(path?.path_steps ?? []),
+        data,
+      ])
+      if (pathId && path && nextStatus !== path.status) {
+        const { error: statusError } = await supabase
+          .from('paths')
+          .update({ status: nextStatus })
+          .eq('id', pathId)
+          .eq('user_id', userId)
+        if (statusError) throw statusError
+      }
 
-      return data
+      return { step: data, status: nextStatus }
     },
     onSuccess: () => invalidatePaths(queryClient, userId),
   })
@@ -291,14 +299,7 @@ export function useUpdateStep(userId) {
       }
       if (patch.resource_url !== undefined) {
         const url = patch.resource_url.trim()
-        if (url) {
-          try {
-            const parsed = new URL(url)
-            if (parsed.protocol !== 'https:' || !parsed.hostname.includes('.')) throw new Error('bad')
-          } catch {
-            throw new Error('Use a full https:// link for the resource.')
-          }
-        }
+        if (!isValidHttpsUrl(url)) throw new Error('Use a full https:// link for the resource.')
         next.resource_url = url || null
       }
       if (patch.resource_label !== undefined) {
@@ -335,29 +336,42 @@ export function useSetStepDone(userId) {
         .single()
       if (error) throw error
 
-      const hasSteps = (path?.path_steps?.length ?? 0) > 0
-      const allDone =
-        hasSteps && path.path_steps.every((step) => (step.id === stepId ? done : step.done))
-      const nextStatus = !hasSteps
-        ? path?.status === 'completed'
-          ? 'active'
-          : path?.status
-        : allDone
-          ? 'completed'
-          : path?.status === 'completed'
-            ? 'active'
-            : path?.status
-      if (path?.id && nextStatus && nextStatus !== path.status) {
+      const nextSteps = (path?.path_steps ?? []).map((step) =>
+        step.id === stepId ? updated : step,
+      )
+      const nextStatus = resolvePathStatus(path?.status ?? 'active', nextSteps)
+      if (path?.id && nextStatus !== path.status) {
         const { error: statusError } = await supabase
           .from('paths')
           .update({ status: nextStatus })
           .eq('id', path.id)
           .eq('user_id', userId)
-        if (statusError) console.error('Could not update path status:', statusError)
+        if (statusError) throw statusError
       }
-      return updated
+      return { step: updated, status: nextStatus }
     },
-    onSuccess: () => invalidatePaths(queryClient, userId),
+    onMutate: async ({ path, stepId, done }) => {
+      const detailKey = pathKeys.detail(userId, path?.id)
+      await queryClient.cancelQueries({ queryKey: detailKey })
+      const previous = queryClient.getQueryData(detailKey)
+      if (previous) {
+        const steps = (previous.path_steps ?? []).map((step) =>
+          step.id === stepId
+            ? { ...step, done, completed_at: done ? new Date().toISOString() : null }
+            : step,
+        )
+        queryClient.setQueryData(detailKey, {
+          ...previous,
+          path_steps: steps,
+          status: resolvePathStatus(previous.status, steps),
+        })
+      }
+      return { previous, detailKey }
+    },
+    onError: (_error, _variables, context) => {
+      if (context?.previous) queryClient.setQueryData(context.detailKey, context.previous)
+    },
+    onSettled: () => invalidatePaths(queryClient, userId),
   })
 }
 
@@ -383,10 +397,21 @@ export function useDeleteStep(userId) {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: async ({ stepId }) => {
+    mutationFn: async ({ stepId, path }) => {
       const { error } = await supabase.from('path_steps').delete().eq('id', stepId)
       if (error) throw error
-      return stepId
+
+      const remaining = (path?.path_steps ?? []).filter((step) => step.id !== stepId)
+      const nextStatus = resolvePathStatus(path?.status ?? 'active', remaining)
+      if (path?.id && path && nextStatus !== path.status) {
+        const { error: statusError } = await supabase
+          .from('paths')
+          .update({ status: nextStatus })
+          .eq('id', path.id)
+          .eq('user_id', userId)
+        if (statusError) throw statusError
+      }
+      return { stepId, status: nextStatus }
     },
     onSuccess: () => invalidatePaths(queryClient, userId),
   })

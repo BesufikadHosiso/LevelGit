@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '../../lib/supabase'
-import { isValidHttpsUrl, resolvePathStatus, validateStepFields } from './stepOrder'
+import { isValidHttpsUrl, moveStepIds, resolvePathStatus, validateStepFields } from './stepOrder'
 
 export const PATH_FIELDS = `
   id, user_id, title, description, target_date, status, template_id, template_level, created_at, updated_at,
@@ -16,12 +16,15 @@ export const pathKeys = {
   detail: (userId, pathId) => ['paths', userId, 'detail', pathId],
 }
 
+export function normalizeSteps(steps) {
+  return [...(steps ?? [])].sort(
+    (a, b) => a.position - b.position || String(a.created_at ?? '').localeCompare(String(b.created_at ?? '')),
+  )
+}
+
 export function normalizePath(row) {
   if (!row) return null
-  const steps = [...(row.path_steps ?? [])].sort(
-    (a, b) => a.position - b.position || a.created_at?.localeCompare?.(b.created_at ?? '') || 0,
-  )
-  return { ...row, path_steps: steps }
+  return { ...row, path_steps: normalizeSteps(row.path_steps) }
 }
 
 function invalidatePaths(queryClient, userId) {
@@ -417,30 +420,95 @@ export function useDeleteStep(userId) {
   })
 }
 
-export function useReorderSteps(userId) {
+// Serializes rapid reorder requests per user so every move builds on the latest order.
+const reorderQueues = new Map()
+
+function serializeReorder(userId, task) {
+  const previous = reorderQueues.get(userId) ?? Promise.resolve()
+  const queued = previous.catch(() => {}).then(task)
+  reorderQueues.set(userId, queued)
+  const cleanup = () => {
+    if (reorderQueues.get(userId) === queued) reorderQueues.delete(userId)
+  }
+  queued.then(cleanup, cleanup)
+  return queued
+}
+
+/** One atomic RPC renumbers all step positions; optimistic update rolls back on error. */
+export function useReorderPathSteps(userId) {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: async ({ first, second }) => {
-      if (!first || !second || first.id === second.id) return
-      if (first.position === second.position) return
-      const [a, b] = await Promise.all([
-        supabase
-          .from('path_steps')
-          .update({ position: second.position })
-          .eq('id', first.id)
-          .select('id')
-          .single(),
-        supabase
-          .from('path_steps')
-          .update({ position: first.position })
-          .eq('id', second.id)
-          .select('id')
-          .single(),
-      ])
-      if (a.error) throw a.error
-      if (b.error) throw b.error
+    mutationFn: async ({ pathId, operation }) =>
+      serializeReorder(userId, async () => {
+        const detailKey = pathKeys.detail(userId, pathId)
+        const current = queryClient.getQueryData(detailKey)
+        if (!current) throw new Error('Path is not loaded.')
+        const currentSteps = normalizeSteps(current.path_steps)
+        const orderedIds =
+          operation.type === 'move'
+            ? moveStepIds(currentSteps, operation.stepId, operation.toIndex)
+            : operation.type === 'set'
+              ? operation.orderedIds
+              : null
+        if (!orderedIds || orderedIds.length !== currentSteps.length) {
+          throw new Error('Step order is out of date. Try again.')
+        }
+
+        const byId = new Map(currentSteps.map((step) => [step.id, step]))
+        const optimisticSteps = orderedIds.map((id, index) => ({
+          ...byId.get(id),
+          position: index,
+        }))
+        queryClient.setQueryData(detailKey, { ...current, path_steps: optimisticSteps })
+
+        try {
+          const { data, error } = await supabase.rpc('reorder_path_steps', {
+            p_path_id: pathId,
+            p_ordered_ids: orderedIds,
+          })
+          if (error) throw error
+          const steps = normalizeSteps(data)
+          queryClient.setQueryData(detailKey, { ...current, path_steps: steps })
+          queryClient.setQueryData(pathKeys.list(userId), (list) =>
+            list?.map((path) =>
+              path.id === pathId
+                ? { ...path, path_steps: steps, updated_at: new Date().toISOString() }
+                : path,
+            ),
+          )
+          return steps
+        } catch (error) {
+          queryClient.setQueryData(detailKey, current)
+          throw error
+        }
+      }),
+    onSettled: () => invalidatePaths(queryClient, userId),
+  })
+}
+
+/** Re-inserts the full step row (id, done, commit link, position) for Undo after delete. */
+export function useRestoreStep(userId) {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: async (step) => {
+      const { data, error } = await supabase
+        .from('path_steps')
+        .insert(step)
+        .select('*')
+        .single()
+      if (error) throw error
+      return data
     },
-    onSuccess: () => invalidatePaths(queryClient, userId),
+    onSuccess: (step) => {
+      const detailKey = pathKeys.detail(userId, step.path_id)
+      queryClient.setQueryData(detailKey, (path) => {
+        if (!path) return path
+        const steps = normalizeSteps([...(path.path_steps ?? []), step])
+        return { ...path, path_steps: steps, status: resolvePathStatus(path.status, steps) }
+      })
+      invalidatePaths(queryClient, userId)
+    },
   })
 }

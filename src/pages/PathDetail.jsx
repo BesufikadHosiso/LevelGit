@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { Route as RouteIcon } from 'lucide-react'
+import { ArrowDown, ArrowUp, MoveVertical, Route as RouteIcon } from 'lucide-react'
 import Button from '../components/ui/Button'
 import EmptyState from '../components/ui/EmptyState'
 import Modal from '../components/ui/Modal'
 import { useToast } from '../components/ui/useToast'
+import MoveToDialog from '../components/paths/detail/MoveToDialog'
 import PathHeader from '../components/paths/detail/PathHeader'
 import PathDetailSkeleton from '../components/paths/detail/PathDetailSkeleton'
 import PathEditSheet from '../components/paths/detail/PathEditSheet'
@@ -23,11 +24,19 @@ import {
   useJoinOfficialPath,
   useLinkStepCommit,
   usePath,
+  useRestoreStep,
+  useReorderPathSteps,
   useSetStepDone,
   useUpdatePath,
   useUpdateStep,
 } from '../features/paths/queries'
-import { nextAppendPosition, pathProgress } from '../features/paths/stepOrder'
+import {
+  clampPosition,
+  insertStepIds,
+  nextAppendPosition,
+  pathProgress,
+  stepIds,
+} from '../features/paths/stepOrder'
 
 const PathDetail = () => {
   const { pathId } = useParams()
@@ -36,6 +45,8 @@ const PathDetail = () => {
   const navigate = useNavigate()
   const toast = useToast()
   const anchorRef = useRef(null)
+  const undoRef = useRef(null)
+  const celebrateTimerRef = useRef(null)
 
   const pathQuery = usePath(userId, pathId)
   const path = pathQuery.data ?? null
@@ -52,15 +63,17 @@ const PathDetail = () => {
   const addStep = useAddStep(userId)
   const updateStep = useUpdateStep(userId)
   const deleteStep = useDeleteStep(userId)
+  const reorder = useReorderPathSteps(userId)
+  const restoreStep = useRestoreStep(userId)
   const updatePath = useUpdatePath(userId)
   const deletePath = useDeletePath(userId)
   const joinOfficial = useJoinOfficialPath(userId)
 
   const [stepSheet, setStepSheet] = useState(null)
+  const [moveToStep, setMoveToStep] = useState(null)
   const [editPathOpen, setEditPathOpen] = useState(false)
   const [confirm, setConfirm] = useState(null)
   const [justCompleted, setJustCompleted] = useState(false)
-  const celebrateTimerRef = useRef(null)
 
   usePageTitle(path ? `${path.title} · Paths · LevelGit` : 'Path · LevelGit')
 
@@ -72,6 +85,8 @@ const PathDetail = () => {
     addStep.isPending ||
     updateStep.isPending ||
     deleteStep.isPending ||
+    reorder.isPending ||
+    restoreStep.isPending ||
     updatePath.isPending ||
     deletePath.isPending ||
     joinOfficial.isPending
@@ -83,7 +98,32 @@ const PathDetail = () => {
         ? updateStep.variables?.stepId
         : deleteStep.isPending
           ? deleteStep.variables?.stepId
-          : null
+          : restoreStep.isPending
+            ? restoreStep.variables?.id
+            : null
+
+  const clearUndo = () => {
+    const pending = undoRef.current
+    if (!pending) return
+    undoRef.current = null
+    toast.dismiss(pending.id)
+  }
+
+  const showUndo = (message, runUndo) => {
+    clearUndo()
+    const id = toast.success(message, {
+      duration: 8000,
+      action: {
+        label: 'Undo',
+        onClick: () => {
+          const pending = undoRef.current
+          undoRef.current = null
+          void pending?.run()
+        },
+      },
+    })
+    undoRef.current = { id, run: runUndo }
+  }
 
   const run = async (mutation, variables, message) => {
     try {
@@ -97,6 +137,7 @@ const PathDetail = () => {
   }
 
   const handleToggleStep = async (step) => {
+    clearUndo()
     const completesPath =
       !step.done && progress.total > 0 && progress.doneCount + 1 === progress.total
     const result = await run(setStepDone, { path, stepId: step.id, done: !step.done })
@@ -108,38 +149,131 @@ const PathDetail = () => {
   }
 
   const handleLinkCommit = (stepId, commitId) => {
+    clearUndo()
     void run(linkCommit, { stepId, commitId })
   }
 
   const handleSubmitStep = async (values) => {
+    clearUndo()
+    const maxPosition = stepSheet?.mode === 'edit' ? steps.length : steps.length + 1
+    const desiredIndex =
+      clampPosition(values.position ?? (stepSheet?.insertIndex ?? steps.length) + 1, 1, maxPosition) - 1
+
     if (stepSheet?.mode === 'edit') {
+      const { ...patch } = values
+      delete patch.position
       const result = await run(
         updateStep,
-        { stepId: stepSheet.step.id, patch: values },
+        { stepId: stepSheet.step.id, patch },
         'Step updated.',
       )
-      if (result.ok) setStepSheet(null)
-      return result
+      if (!result.ok) return result
+      const currentIndex = steps.findIndex((step) => step.id === stepSheet.step.id)
+      if (currentIndex !== -1 && desiredIndex !== currentIndex) {
+        const moved = await run(
+          reorder,
+          { pathId: path.id, operation: { type: 'move', stepId: stepSheet.step.id, toIndex: desiredIndex } },
+          null,
+        )
+        if (!moved.ok) {
+          toast.error(`Step saved, but could not move to position ${desiredIndex + 1}.`)
+        }
+      }
+      setStepSheet(null)
+      return { ok: true }
     }
-    const result = await run(
-      addStep,
-      {
+
+    const { ...fields } = values
+    delete fields.position
+    let created
+    try {
+      created = await addStep.mutateAsync({
         path,
         nextPosition: nextAppendPosition(steps),
-        ...values,
-      },
-      'Step added.',
-    )
-    if (result.ok) setStepSheet(null)
-    return result
+        ...fields,
+      })
+    } catch (error) {
+      toast.error(error?.message || 'Could not add step.')
+      return { ok: false }
+    }
+
+    const orderedIds = insertStepIds(steps, created.step.id, desiredIndex)
+    try {
+      await reorder.mutateAsync({ pathId: path.id, operation: { type: 'set', orderedIds } })
+      toast.success('Step added.')
+    } catch (error) {
+      // Never delete typed content: the new step stays at the end instead.
+      toast.error(`Step added at the end. ${error?.message || 'Could not move it to that position.'}`)
+    }
+    setStepSheet(null)
+    return { ok: true }
   }
+
+  const handleReorder = async (operation, targetIndex) => {
+    clearUndo()
+    const previousIds = stepIds(steps)
+    const movedId =
+      operation.type === 'move' ? operation.stepId : operation.orderedIds[targetIndex]
+    const result = await run(reorder, { pathId: path.id, operation }, null)
+    if (!result.ok) return
+    const fromIndex = previousIds.indexOf(movedId)
+    if (fromIndex !== -1 && fromIndex !== targetIndex) {
+      showUndo(`Step moved to position ${targetIndex + 1}.`, async () => {
+        clearUndo()
+        const undone = await run(
+          reorder,
+          { pathId: path.id, operation: { type: 'set', orderedIds: previousIds } },
+          null,
+        )
+        if (undone.ok) toast.success('Move undone.')
+      })
+    }
+  }
+
+  const handleMove = (stepId, toIndex) => {
+    void handleReorder({ type: 'move', stepId, toIndex }, toIndex)
+  }
+
+  const renderStepMenu = (step, index) => [
+    {
+      id: 'up',
+      label: 'Move up',
+      icon: ArrowUp,
+      disabled: index === 0,
+      onSelect: () => handleMove(step.id, index - 1),
+    },
+    {
+      id: 'down',
+      label: 'Move down',
+      icon: ArrowDown,
+      disabled: index === steps.length - 1,
+      onSelect: () => handleMove(step.id, index + 1),
+    },
+    {
+      id: 'to',
+      label: 'Move to',
+      icon: MoveVertical,
+      disabled: steps.length < 2,
+      onSelect: () => setMoveToStep(step),
+    },
+  ]
 
   const handleConfirm = () => {
     if (!confirm) return
     const { type, step } = confirm
     setConfirm(null)
     if (type === 'delete-step') {
-      void run(deleteStep, { stepId: step.id, path }, 'Step deleted.')
+      clearUndo()
+      const snapshot = { ...step }
+      void run(deleteStep, { stepId: snapshot.id, path }, null).then((result) => {
+        if (result.ok) {
+          showUndo('Step deleted.', async () => {
+            clearUndo()
+            const restored = await run(restoreStep, snapshot, null)
+            if (restored.ok) toast.success('Step restored.')
+          })
+        }
+      })
     } else if (type === 'delete-path') {
       void run(deletePath, path.id, `${path.title} was deleted.`).then((result) => {
         if (result.ok) navigate('/paths', { state: { restoreScroll: true } })
@@ -214,19 +348,40 @@ const PathDetail = () => {
         onLinkCommit={handleLinkCommit}
         onEditStep={(step) => setStepSheet({ mode: 'edit', step })}
         onDeleteStep={(step) => setConfirm({ type: 'delete-step', step })}
-        onOpenAdd={() => setStepSheet({ mode: 'add' })}
+        onInsertAt={(insertIndex) => setStepSheet({ mode: 'add', insertIndex })}
+        onReorder={handleReorder}
+        renderStepMenu={renderStepMenu}
       />
 
       {stepSheet && (
         <StepFormSheet
-          key={stepSheet.step ? `edit-${stepSheet.step.id}` : 'add'}
+          key={stepSheet.step ? `edit-${stepSheet.step.id}` : `add-${stepSheet.insertIndex}`}
           mode={stepSheet.mode}
           step={stepSheet.step ?? null}
-          position={steps.length + 1}
-          maxPosition={steps.length + 1}
+          position={
+            stepSheet.mode === 'edit'
+              ? (steps.findIndex((step) => step.id === stepSheet.step.id) + 1 || 1)
+              : (stepSheet.insertIndex ?? steps.length) + 1
+          }
+          maxPosition={stepSheet.mode === 'edit' ? steps.length : steps.length + 1}
+          showPosition
           saving={saving}
           onClose={() => setStepSheet(null)}
           onSubmit={handleSubmitStep}
+        />
+      )}
+
+      {moveToStep && (
+        <MoveToDialog
+          step={moveToStep}
+          currentNumber={steps.findIndex((step) => step.id === moveToStep.id) + 1}
+          total={steps.length}
+          onClose={() => setMoveToStep(null)}
+          onMove={(toIndex) => {
+            const stepId = moveToStep.id
+            setMoveToStep(null)
+            handleMove(stepId, toIndex)
+          }}
         />
       )}
 

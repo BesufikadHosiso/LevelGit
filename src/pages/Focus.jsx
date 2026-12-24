@@ -8,6 +8,7 @@ import { useAuth } from '../app/useAuth'
 import { usePageTitle } from '../lib/usePageTitle'
 import { useCreateFocusSession } from '../features/focus/queries'
 import { useBackgroundTimer } from '../features/focus/useBackgroundTimer'
+import { useToast } from '../components/ui/useToast'
 import {
   clampTotalMs,
   formatClock,
@@ -71,8 +72,7 @@ const Focus = () => {
   const [step, setStep] = useState(hasMinutesParam ? 'time' : 'energy')
   const [totalMs, setTotalMs] = useState(initialTotalMs)
   const [energy, setEnergy] = useState(() => prefs.energy || '')
-  const [notice, setNotice] = useState('')
-  const [error, setError] = useState('')
+  const toast = useToast()
   const [completion, setCompletion] = useState(() => normalizeCompletion(readFocusCompletion()))
   const [composer, setComposer] = useState(null)
   const [notificationState, setNotificationState] = useState(getNotificationPermission)
@@ -81,7 +81,6 @@ const Focus = () => {
 
   const handleComplete = useCallback(
     async (payload, finishedTimer, reason) => {
-      setError('')
       const next = {
         payload,
         minutes: payload?.duration_minutes ?? minutesFromMs(finishedTimer?.durationMs ?? finishedTimer?.minutes * 60000),
@@ -98,7 +97,6 @@ const Focus = () => {
       if (reason === 'natural' && isFocusPageVisible()) {
         void notifyTimeUp({ minutes: next.minutes })
       }
-      setNotice('')
 
       try {
         const session = await saveFocusSession(payload)
@@ -109,7 +107,7 @@ const Focus = () => {
         })
       } catch (saveError) {
         const message = saveError?.message || 'Could not save this focus session.'
-        setError(message)
+        toast.error(message)
         setCompletion((current) => {
           const failed = current ? { ...current, saving: false, pendingSave: false, error: message } : current
           if (failed) writeFocusCompletion(failed)
@@ -117,7 +115,7 @@ const Focus = () => {
         })
       }
     },
-    [saveFocusSession],
+    [saveFocusSession, toast],
   )
 
   const {
@@ -188,7 +186,7 @@ const Focus = () => {
       } catch (saveError) {
         if (cancelled) return
         const message = saveError?.message || 'Could not save this focus session.'
-        setError(message)
+        toast.error(message)
         setCompletion((current) => {
           const next = current ? { ...current, saving: false, pendingSave: false, error: message } : current
           if (next) writeFocusCompletion(next)
@@ -198,7 +196,7 @@ const Focus = () => {
     }
     void save()
     return () => { cancelled = true }
-  }, [completion?.pendingSave, completion?.saving, completion?.session, completion?.payload, saveFocusSession])
+  }, [completion?.pendingSave, completion?.saving, completion?.session, completion?.payload, saveFocusSession, toast])
 
   // Persist prefs.
   useEffect(() => {
@@ -244,8 +242,7 @@ const Focus = () => {
     if (permission === 'granted') {
       await ensureNotificationRegistration()
       primeChime()
-      setNotice('Timer alerts are on.')
-      window.setTimeout(() => setNotice(''), 2500)
+      toast.success('Timer alerts are on.')
     }
   }
 
@@ -254,8 +251,6 @@ const Focus = () => {
     clearFocusNag()
     clearFocusCompletion()
     setCompletion(null)
-    setNotice('')
-    setError('')
     start({ totalMs, energy })
   }
 
@@ -266,8 +261,6 @@ const Focus = () => {
     clearFocusNag()
     clearFocusCompletion()
     setCompletion(null)
-    setNotice('')
-    setError('')
     setEnergy(lastEnergy)
     setTotalMs(lastMs)
     start({ totalMs: lastMs, energy: lastEnergy })
@@ -275,7 +268,7 @@ const Focus = () => {
 
   const handleDiscard = () => {
     discard()
-    setNotice('Session discarded. Nothing was saved.')
+    toast.info('Session discarded. Nothing was saved.')
   }
 
   const handleFinishEarly = () => {
@@ -284,7 +277,6 @@ const Focus = () => {
 
   const retrySave = async () => {
     if (!completion?.payload) return
-    setError('')
     setCompletion((current) => {
       const next = current ? { ...current, saving: true, pendingSave: false, error: '' } : current
       if (next) writeFocusCompletion(next)
@@ -299,7 +291,7 @@ const Focus = () => {
       })
     } catch (saveError) {
       const message = saveError?.message || 'Could not save this focus session.'
-      setError(message)
+      toast.error(message)
       setCompletion((current) => {
         const next = current ? { ...current, saving: false, pendingSave: false, error: message } : current
         if (next) writeFocusCompletion(next)
@@ -325,7 +317,7 @@ const Focus = () => {
     clearFocusCompletion()
     clearFocusNag()
     window.dispatchEvent(new CustomEvent('focus-completion-handled'))
-    setNotice('Commit saved. Nice work.')
+    toast.success('Commit saved. Nice work.')
   }
 
   const startAnother = () => {
@@ -333,8 +325,6 @@ const Focus = () => {
     clearFocusCompletion()
     clearFocusNag()
     window.dispatchEvent(new CustomEvent('focus-completion-handled'))
-    setError('')
-    setNotice('')
     setStep('energy')
   }
 
@@ -343,7 +333,7 @@ const Focus = () => {
     clearFocusCompletion()
     clearFocusNag()
     window.dispatchEvent(new CustomEvent('focus-completion-handled'))
-    setNotice('Session saved. You can log a commit from Commits.')
+    toast.success('Session saved. You can log a commit from Commits.')
   }
 
   const activeEnergy = timer?.energy || energy
@@ -360,17 +350,6 @@ const Focus = () => {
       <div className="focus-ambient" aria-hidden="true" />
 
       <div className="relative z-10 mx-auto flex min-h-[calc(100dvh-10rem)] w-full max-w-5xl flex-col px-0">
-        {notice && !timer && !showCompletion && (
-          <p role="status" className="mx-auto mb-4 w-full max-w-xl rounded-input border border-border bg-surface/80 px-4 py-3 text-center text-sm text-muted backdrop-blur-sm">
-            {notice}
-          </p>
-        )}
-        {error && !showCompletion && (
-          <p role="alert" className="mx-auto mb-4 w-full max-w-xl rounded-input border border-danger/30 bg-danger/10 px-4 py-3 text-center text-sm text-danger">
-            {error}
-          </p>
-        )}
-
         {timer ? (
           <FocusRunning
             timer={timer}

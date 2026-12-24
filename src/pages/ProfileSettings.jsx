@@ -1,6 +1,6 @@
 import { ArrowLeft } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { LoadingScreen } from '../components/ui/LoadingScreen'
+import PageSkeleton from '../components/ui/PageSkeleton'
 import ProfileForm from '../components/settings/ProfileForm'
 import SharePanel from '../components/settings/SharePanel'
 import { useAuth } from '../app/useAuth'
@@ -32,7 +32,7 @@ const ProfileSettings = () => {
           <SharePanel profile={profile} />
         </>
       ) : (
-        <LoadingScreen label="Loading your profile…" />
+        <PageSkeleton label="Loading profile" />
       )}
     </div>
   )

@@ -20,7 +20,7 @@ export function LoadingError({
       role="alert"
       className={cn(
         'flex flex-col items-center justify-center gap-4 px-6 py-10 text-center',
-        fullScreen ? 'min-h-dvh bg-bg' : 'bg-surface',
+        fullScreen ? 'fixed inset-0 z-[80] overflow-y-auto bg-bg' : 'bg-surface',
         className,
       )}
     >

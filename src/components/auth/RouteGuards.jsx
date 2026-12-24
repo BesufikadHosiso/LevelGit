@@ -1,10 +1,10 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../../app/useAuth'
 import { LoadingError } from '../ui/LoadingError'
-import { LoadingScreen } from '../ui/LoadingScreen'
+import { LoadingOverlaySignal } from '../ui/LoadingOverlay'
 
 export function FullPageLoader({ label = 'Loading…' }) {
-  return <LoadingScreen fullScreen label={label} />
+  return <LoadingOverlaySignal label={label} />
 }
 
 function ProfileErrorState() {

@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
+  addTimeToTimer,
   buildFocusSessionPayload,
+  canAddTime,
   computeRemainingMs,
   createRunningTimer,
   elapsedMs,
+  getTimerTotalMs,
   pauseTimer,
   readStoredTimer,
   resumeTimer,
@@ -86,9 +89,9 @@ export function useBackgroundTimer({ onComplete } = {}) {
 
   const remainingMs = computeRemainingMs(timer, now)
 
-  const start = useCallback(({ minutes, energy }) => {
+  const start = useCallback(({ minutes, totalMs, energy }) => {
     completedRef.current = null
-    const next = createRunningTimer({ minutes, energy })
+    const next = createRunningTimer({ minutes, totalMs, energy })
     setNow(Date.now())
     setTimer(next)
   }, [])
@@ -102,6 +105,16 @@ export function useBackgroundTimer({ onComplete } = {}) {
     setNow(Date.now())
     const current = timerRef.current
     if (current) setTimer(resumeTimer(current, Date.now()))
+  }, [])
+
+  const addFiveMinutes = useCallback(() => {
+    const current = timerRef.current
+    if (!current) return
+    const next = addTimeToTimer(current, 5 * 60 * 1000, Date.now())
+    if (next !== current) {
+      setNow(Date.now())
+      setTimer(next)
+    }
   }, [])
 
   const finishEarly = useCallback(() => {
@@ -123,10 +136,13 @@ export function useBackgroundTimer({ onComplete } = {}) {
   return {
     timer,
     remainingMs,
+    totalMs: getTimerTotalMs(timer),
     elapsedMs: elapsedMs(timer, now),
+    canAddFiveMinutes: canAddTime(timer, 5 * 60 * 1000),
     start,
     pause,
     resume,
+    addFiveMinutes,
     finishEarly,
     discard,
   }

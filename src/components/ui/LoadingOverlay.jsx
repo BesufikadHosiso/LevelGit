@@ -1,0 +1,61 @@
+import { useCallback, useMemo, useState } from 'react'
+import { useAuth } from '../../app/useAuth'
+import { LoadingScreen } from './LoadingScreen'
+import { LABEL_RANK, LoadingOverlayContext, useLoadingOverlaySignal } from './loadingOverlayContext'
+
+/**
+ * Single owner of the app-wide loading overlay. Only universal operations
+ * (session/profile checks, app or shell reloads, sign-in) register signals;
+ * page content uses skeleton placeholders instead so nav stays usable.
+ */
+export function LoadingOverlayProvider({ children }) {
+  const [signals, setSignals] = useState(() => new Map())
+
+  const register = useCallback((id, label) => {
+    setSignals((current) => new Map(current).set(id, label))
+    return () => {
+      setSignals((current) => {
+        if (!current.has(id)) return current
+        const next = new Map(current)
+        next.delete(id)
+        return next
+      })
+    }
+  }, [])
+
+  const label = useMemo(() => {
+    let best = null
+    let bestRank = -1
+    for (const value of signals.values()) {
+      const rank = LABEL_RANK[value] ?? 1
+      if (rank >= bestRank) {
+        best = value
+        bestRank = rank
+      }
+    }
+    return best
+  }, [signals])
+
+  return (
+    <LoadingOverlayContext.Provider value={register}>
+      {children}
+      {label && <LoadingScreen label={label} />}
+    </LoadingOverlayContext.Provider>
+  )
+}
+
+/** Registers a signal while mounted (used by app-level Suspense fallbacks). */
+export function LoadingOverlaySignal({ label = 'Loading…' }) {
+  useLoadingOverlaySignal(true, label)
+  return null
+}
+
+/** Watches auth/session and profile loading that gates the whole app shell. */
+export function GlobalLoadingOverlay() {
+  const { loading, profileLoading } = useAuth()
+
+  useLoadingOverlaySignal(loading, 'Checking your session…')
+  useLoadingOverlaySignal(profileLoading, 'Loading your workspace…')
+
+  return null
+}

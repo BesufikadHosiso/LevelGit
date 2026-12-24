@@ -4,7 +4,7 @@ import { toast } from 'sonner'
 import AppShell from './components/layout/AppShell'
 import ScrollToTop from './components/ui/ScrollToTop'
 import RouteErrorBoundary from './components/ui/RouteErrorBoundary'
-import { LoadingScreen } from './components/ui/LoadingScreen'
+import { GlobalLoadingOverlay, LoadingOverlaySignal } from './components/ui/LoadingOverlay'
 import { captureReferral } from './lib/referral'
 import {
   RedirectIfAuthed,
@@ -30,7 +30,7 @@ const Wrapped = lazy(() => import('./pages/Wrapped'))
 const PublicWrapped = lazy(() => import('./pages/PublicWrapped'))
 
 function RouteFallback() {
-  return <LoadingScreen fullScreen label="Loading…" />
+  return <LoadingOverlaySignal label="Loading…" />
 }
 
 function App() {
@@ -54,6 +54,7 @@ function App() {
   return (
     <>
       <ScrollToTop />
+      <GlobalLoadingOverlay />
       <RouteErrorBoundary resetKey={location.pathname}>
       <Suspense fallback={<RouteFallback />}>
       <Routes>

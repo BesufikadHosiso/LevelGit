@@ -24,22 +24,16 @@ const MobileTabBar = () => {
                 title={name}
                 className={({ isActive }) =>
                   `relative flex min-h-11 min-w-11 flex-col items-center justify-center gap-1 rounded-input px-1 py-2 text-[11px] font-medium transition-colors duration-150 ease-standard focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
-                    isActive ? 'text-ink' : 'text-muted hover:text-ink'
+                    isActive ? 'text-accent' : 'text-muted hover:text-ink'
                   }`
                 }
               >
-                {({ isActive }) => (
-                  <>
-                    {isActive && (
-                      <span
-                        className="absolute inset-x-4 top-1.5 h-0.5 rounded-full bg-accent"
-                        aria-hidden="true"
-                      />
-                    )}
-                    <Icon className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
-                    <span className="max-w-full truncate">{label}</span>
-                  </>
-                )}
+                <Icon
+                  className="h-5 w-5"
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                />
+                <span className="max-w-full truncate">{label}</span>
               </NavLink>
             </li>
           )

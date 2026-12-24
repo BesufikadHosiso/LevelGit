@@ -98,7 +98,7 @@ const FocusSetup = ({
 
         <div className="focus-enter focus-enter-3 mt-8 flex flex-wrap items-center gap-3">
           {lastLabel && (
-            <Button variant="secondary" onClick={onRepeatLast}>
+            <Button variant="secondary" onClick={onRepeatLast} className="w-full sm:w-auto">
               <Play className="h-4 w-4" aria-hidden="true" />
               Repeat last
             </Button>
@@ -168,7 +168,7 @@ const FocusSetup = ({
           })}
         </div>
 
-        <div className="mx-auto mt-8 flex w-full max-w-md flex-col items-center gap-3">
+        <div className="mx-auto mt-8 flex w-full max-w-md flex-col items-center gap-3 px-1">
           <Button size="lg" fullWidth onClick={onStart}>
             <Play className="h-4 w-4" aria-hidden="true" />
             Start focus

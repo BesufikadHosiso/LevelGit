@@ -519,6 +519,7 @@ progress.progress-track--indigo::-moz-progress-bar {
 .focus-page {
   --focus-a: transparent;
   --focus-b: transparent;
+  overflow-x: clip;
 }
 .focus-tone-low { --focus-a: color-mix(in srgb, var(--indigo) 10%, transparent); --focus-b: color-mix(in srgb, var(--indigo) 4%, transparent); }
 .focus-tone-medium { --focus-a: color-mix(in srgb, var(--amber) 10%, transparent); --focus-b: color-mix(in srgb, var(--accent) 4%, transparent); }

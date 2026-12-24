@@ -1,15 +1,7 @@
-import { useEffect, useId, useRef, useState } from 'react'
-import { Check, Copy } from 'lucide-react'
+import { useEffect, useId, useRef } from 'react'
+import { Copy } from 'lucide-react'
 import Button from './Button'
-import { cn } from '../../lib/utils'
-
-let lastMessage = ''
-
-function announce(message) {
-  if (message && message === lastMessage) return `${message}\u00a0`
-  lastMessage = message
-  return message
-}
+import { useToast } from './useToast'
 
 /**
  * Copies a value with the Async Clipboard API. Uses Invoker Commands when the
@@ -25,8 +17,7 @@ const CopyButton = ({
 }) => {
   const targetId = useId()
   const buttonRef = useRef(null)
-  const timeoutRef = useRef(null)
-  const [feedback, setFeedback] = useState({ message: '', ok: false })
+  const toast = useToast()
 
   useEffect(() => {
     const copy = async (source) => {
@@ -37,21 +28,12 @@ const CopyButton = ({
         : (target.innerText || target.textContent || '').trim()
       if (!text) return
 
-      let copied
       try {
         await navigator.clipboard.writeText(text)
-        copied = true
+        toast.success('Copied to clipboard')
       } catch {
-        copied = false
+        toast.error(failureLabel)
       }
-
-      const nextMessage = announce(copied ? 'Copied' : failureLabel)
-      window.clearTimeout(timeoutRef.current)
-      setFeedback({ message: nextMessage, ok: copied })
-      timeoutRef.current = window.setTimeout(() => {
-        setFeedback({ message: '', ok: false })
-        lastMessage = ''
-      }, 2000)
     }
 
     const handleCommand = (event) => {
@@ -77,11 +59,8 @@ const CopyButton = ({
     return () => {
       document.removeEventListener('command', handleCommand, true)
       document.removeEventListener('click', handleFallbackClick, true)
-      window.clearTimeout(timeoutRef.current)
     }
-  }, [failureLabel, targetId])
-
-  const { message, ok } = feedback
+  }, [failureLabel, targetId, toast])
 
   return (
     <span className="inline-flex min-w-0 items-center gap-2">
@@ -94,24 +73,11 @@ const CopyButton = ({
         commandfor={targetId}
         className={className}
       >
-        {ok ? (
-          <Check className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-        ) : (
-          <Copy className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-        )}
+        <Copy className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
         {label}
       </Button>
       <span id={targetId} className="sr-only">
         {value}
-      </span>
-      <span
-        role="status"
-        className={cn(
-          'shrink-0 text-xs text-muted transition-opacity duration-150',
-          message ? 'opacity-100' : 'opacity-0',
-        )}
-      >
-        {message || '\u00a0'}
       </span>
     </span>
   )

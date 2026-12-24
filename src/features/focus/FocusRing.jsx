@@ -61,8 +61,8 @@ const FocusRing = ({ remainingMs, totalMs, running, paused, lastFive }) => {
         >
           <span aria-hidden="true">{timeLabel}</span>
         </div>
-        <p role="status" aria-live="polite" aria-atomic="true" className="sr-only">
-          {paused ? `Paused. ${timeLabel} remaining.` : `${timeLabel} remaining.`}
+        <p role="status" className="sr-only">
+          {paused ? 'Timer paused.' : 'Timer running.'}
         </p>
         {paused && (
           <p className="mt-4 text-sm font-medium tracking-wide text-muted">Paused</p>

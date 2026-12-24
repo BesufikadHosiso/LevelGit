@@ -131,6 +131,7 @@ const FocusRunning = ({
 
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col justify-center py-6 sm:py-10">
+      <h1 className="sr-only">{isPaused ? 'Focus session paused' : 'Focus session running'}</h1>
       <div className="focus-enter flex flex-col items-center">
         <FocusRing
           remainingMs={remainingMs}

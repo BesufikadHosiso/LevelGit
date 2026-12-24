@@ -1,4 +1,4 @@
-import { Check, RotateCcw } from 'lucide-react'
+import { RotateCcw } from 'lucide-react'
 import Button from '../../components/ui/Button'
 import { formatDuration } from '../../lib/dates'
 
@@ -25,7 +25,9 @@ const FocusComplete = ({
     <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col items-center justify-center py-10 text-center sm:py-16">
       <div className="focus-enter flex flex-col items-center">
         <div className="relative flex h-24 w-24 items-center justify-center rounded-full border border-moss/25 bg-moss-soft text-moss">
-          <Check className="h-10 w-10" aria-hidden="true" strokeWidth={1.75} />
+          <svg viewBox="0 0 24 24" className="h-10 w-10" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M20 6 9 17l-5-5" className="focus-check-path" />
+          </svg>
         </div>
 
         <p className="mt-8 text-sm font-medium text-muted">Focus</p>
@@ -53,7 +55,7 @@ const FocusComplete = ({
         {saved ? (
           <>
             <Button size="lg" fullWidth onClick={onLogCommit}>
-              Log a commit
+              Log commit
             </Button>
             <Button size="lg" variant="secondary" fullWidth onClick={onSaveOnly}>
               Save only

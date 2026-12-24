@@ -1,6 +1,6 @@
 import { Suspense } from 'react'
 import { Outlet } from 'react-router-dom'
-import { LoadingScreen } from '../ui/LoadingScreen'
+import { LoadingOverlaySignal } from '../ui/LoadingOverlay'
 import SideRail from './SideRail'
 import MobileTopBar from './MobileTopBar'
 import MobileTabBar from './MobileTabBar'
@@ -18,7 +18,7 @@ const AppShell = () => {
         id="main-content"
         className="mx-auto w-full max-w-[1200px] px-4 pt-6 pb-28 sm:px-6 lg:px-8 lg:pt-10"
       >
-        <Suspense fallback={<LoadingScreen label="Loading…" />}>
+        <Suspense fallback={<LoadingOverlaySignal label="Loading…" />}>
           <Outlet />
         </Suspense>
       </main>

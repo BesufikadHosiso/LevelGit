@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../app/useAuth'
 import { LoadingError } from '../components/ui/LoadingError'
-import { LoadingScreen } from '../components/ui/LoadingScreen'
+import { LoadingOverlaySignal } from '../components/ui/LoadingOverlay'
 import { usePageTitle } from '../lib/usePageTitle'
 
 const AuthCallback = () => {
@@ -82,7 +82,7 @@ const AuthCallback = () => {
     )
   }
 
-  return <LoadingScreen fullScreen label="Signing you in…" />
+  return <LoadingOverlaySignal label="Signing you in…" />
 }
 
 export default AuthCallback

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef } from 'react'
-import { buildFocusSessionPayload, readStoredTimer, writeStoredTimer } from '../../lib/focusTimer'
+import { buildFocusSessionPayload, getTimerTotalMs, minutesFromMs, readStoredTimer, writeStoredTimer } from '../../lib/focusTimer'
 import {
   clearFocusNag,
   isFocusPageVisible,
@@ -67,7 +67,8 @@ const FocusTimerEndHandler = () => {
       const completion = {
         key,
         payload,
-        minutes: timer.minutes,
+        minutes: minutesFromMs(getTimerTotalMs(timer)),
+        totalMs: getTimerTotalMs(timer),
         energy: timer.energy || '',
         reason: 'natural',
         saving: false,
@@ -80,10 +81,10 @@ const FocusTimerEndHandler = () => {
       window.dispatchEvent(new CustomEvent('focus-completion-updated'))
 
       // Real device/browser notification.
-      void notifyTimeUp({ minutes: timer.minutes })
+      void notifyTimeUp({ minutes: completion.minutes })
 
       // Repeat every minute until the user opens/views Focus.
-      const nag = { startedAt: endAt, minutes: timer.minutes, key }
+      const nag = { startedAt: endAt, minutes: completion.minutes, key }
       nagRef.current = nag
       writeFocusNag(nag)
     }

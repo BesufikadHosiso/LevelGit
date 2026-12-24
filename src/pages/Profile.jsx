@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { ArrowLeft, LogOut, MoreHorizontal, Pencil, Share2, Trash2, UserRoundPlus } from 'lucide-react'
 import Card from '../components/ui/Card'
 import Button from '../components/ui/Button'
-import { LoadingOverlaySignal } from '../components/ui/LoadingOverlay'
+import PageSkeleton from '../components/ui/PageSkeleton'
 import FormDialog from '../components/ui/FormDialog'
 import Input from '../components/ui/Input'
 import ProfileForm from '../components/settings/ProfileForm'
@@ -220,7 +220,7 @@ const Profile = () => {
       </header>
 
       {!profile ? (
-        <LoadingOverlaySignal label="Loading your profile…" />
+        <PageSkeleton label="Loading profile" />
       ) : isEditing ? (
         <div className="max-w-2xl">
           <ProfileForm profile={profile} refreshProfile={refreshProfile} />

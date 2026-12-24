@@ -1,6 +1,6 @@
 import { ArrowLeft } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { LoadingOverlaySignal } from '../components/ui/LoadingOverlay'
+import PageSkeleton from '../components/ui/PageSkeleton'
 import ProfileForm from '../components/settings/ProfileForm'
 import SharePanel from '../components/settings/SharePanel'
 import { useAuth } from '../app/useAuth'
@@ -32,7 +32,7 @@ const ProfileSettings = () => {
           <SharePanel profile={profile} />
         </>
       ) : (
-        <LoadingOverlaySignal label="Loading your profile…" />
+        <PageSkeleton label="Loading profile" />
       )}
     </div>
   )

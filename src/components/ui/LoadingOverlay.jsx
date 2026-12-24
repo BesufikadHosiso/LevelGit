@@ -1,13 +1,12 @@
 import { useCallback, useMemo, useState } from 'react'
-import { useIsFetching } from '@tanstack/react-query'
 import { useAuth } from '../../app/useAuth'
 import { LoadingScreen } from './LoadingScreen'
 import { LABEL_RANK, LoadingOverlayContext, useLoadingOverlaySignal } from './loadingOverlayContext'
 
 /**
- * Single owner of the loading overlay. Any loading source can register a
- * signal; one overlay is rendered above the entire app (including nav and
- * sidebars) so slow loads never look frozen or stack duplicate rings.
+ * Single owner of the app-wide loading overlay. Only universal operations
+ * (session/profile checks, app or shell reloads, sign-in) register signals;
+ * page content uses skeleton placeholders instead so nav stays usable.
  */
 export function LoadingOverlayProvider({ children }) {
   const [signals, setSignals] = useState(() => new Map())
@@ -45,20 +44,18 @@ export function LoadingOverlayProvider({ children }) {
   )
 }
 
-/** Registers a signal while mounted (used by Suspense fallbacks). */
+/** Registers a signal while mounted (used by app-level Suspense fallbacks). */
 export function LoadingOverlaySignal({ label = 'Loading…' }) {
   useLoadingOverlaySignal(true, label)
   return null
 }
 
-/** Watches auth/session checks and every TanStack Query fetch across all pages. */
+/** Watches auth/session and profile loading that gates the whole app shell. */
 export function GlobalLoadingOverlay() {
-  const fetching = useIsFetching() > 0
   const { loading, profileLoading } = useAuth()
 
   useLoadingOverlaySignal(loading, 'Checking your session…')
   useLoadingOverlaySignal(profileLoading, 'Loading your workspace…')
-  useLoadingOverlaySignal(fetching, 'Loading…')
 
   return null
 }

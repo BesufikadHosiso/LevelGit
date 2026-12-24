@@ -1,7 +1,15 @@
 export const FOCUS_PRESETS = [10, 25, 50]
+export const FOCUS_QUICK_MINUTES = [10, 25, 50, 90]
 export const FOCUS_MIN_ACTIVE_MINUTES = 10
 export const FOCUS_STORAGE_KEY = 'levelgit.focus.timer'
 export const FOCUS_PREFS_KEY = 'levelgit.focus.prefs'
+
+export const FOCUS_MIN_TOTAL_MS = 60 * 1000
+export const FOCUS_MAX_TOTAL_MS = 4 * 60 * 60 * 1000
+export const FOCUS_MAX_MINUTES = 240
+// Legacy stored timers/sessions may be larger (old max 600). Accept on read, cap new selections to 4h.
+export const FOCUS_LEGACY_MAX_TOTAL_MS = 10 * 60 * 60 * 1000
+export const FOCUS_SAVE_MAX_MINUTES = 600
 
 export const ENERGY_FOCUS_MINUTES = {
   low: 10,
@@ -15,12 +23,54 @@ export const ENERGY_OPTIONS = [
   { value: 'high', label: 'High', minutes: 50, hint: 'A deep 50-minute block.' },
 ]
 
-export function clampMinutes(minutes) {
-  const value = Number(minutes)
-  if (!Number.isFinite(value)) return null
+function toFiniteNumber(value) {
+  const n = Number(value)
+  return Number.isFinite(n) ? n : null
+}
+
+export function clampMinutes(minutes, { max = FOCUS_MAX_MINUTES } = {}) {
+  const value = toFiniteNumber(minutes)
+  if (value == null) return null
   const rounded = Math.round(value)
-  if (rounded < 1 || rounded > 600) return null
+  if (rounded < 1 || rounded > max) return null
   return rounded
+}
+
+export function clampTotalMs(totalMs, { max = FOCUS_MAX_TOTAL_MS } = {}) {
+  const value = toFiniteNumber(totalMs)
+  if (value == null) return null
+  const rounded = Math.round(value)
+  if (rounded < FOCUS_MIN_TOTAL_MS || rounded > max) return null
+  return rounded
+}
+
+export function totalMsFromParts({ hours = 0, minutes = 0, seconds = 0 } = {}) {
+  const h = Math.max(0, Math.floor(toFiniteNumber(hours) ?? 0))
+  const m = Math.max(0, Math.floor(toFiniteNumber(minutes) ?? 0))
+  const s = Math.max(0, Math.floor(toFiniteNumber(seconds) ?? 0))
+  return clampTotalMs((h * 3600 + m * 60 + s) * 1000)
+}
+
+export function splitTotalMs(totalMs) {
+  const safe = Math.max(0, Math.round(toFiniteNumber(totalMs) ?? 0))
+  const totalSeconds = Math.floor(safe / 1000)
+  const hours = Math.floor(totalSeconds / 3600)
+  const minutes = Math.floor((totalSeconds % 3600) / 60)
+  const seconds = totalSeconds % 60
+  return { hours, minutes, seconds }
+}
+
+export function minutesFromMs(totalMs, { min = 1, max = FOCUS_MAX_MINUTES } = {}) {
+  const value = Math.max(0, toFiniteNumber(totalMs) ?? 0)
+  const rounded = Math.round(value / 60000)
+  return Math.max(min, Math.min(max, rounded || 0))
+}
+
+export function durationMinutesForSave(totalMs) {
+  const value = Math.max(0, toFiniteNumber(totalMs) ?? 0)
+  // Round to whole minutes for DB integer column; minimum 1 minute.
+  const rounded = Math.round(value / 60000)
+  return Math.max(1, Math.min(FOCUS_SAVE_MAX_MINUTES, rounded || (value > 0 ? 1 : 1)))
 }
 
 export function suggestFocusMinutes({ energy, hour } = {}) {
@@ -33,12 +83,30 @@ export function suggestFocusMinutes({ energy, hour } = {}) {
   return 25
 }
 
-export function formatClock(remainingMs) {
-  const safe = Math.max(0, Number(remainingMs) || 0)
+export function suggestFocusMs({ energy, hour } = {}) {
+  return suggestFocusMinutes({ energy, hour }) * 60 * 1000
+}
+
+export function formatClock(totalMs, { style = 'auto' } = {}) {
+  const safe = Math.max(0, toFiniteNumber(totalMs) ?? 0)
   const totalSeconds = Math.ceil(safe / 1000)
-  const minutes = Math.floor(totalSeconds / 60)
+  const hours = Math.floor(totalSeconds / 3600)
+  const minutes = Math.floor((totalSeconds % 3600) / 60)
   const seconds = totalSeconds % 60
+  const showHours = style === 'hhmmss' || (style === 'auto' && hours > 0)
+  if (showHours) {
+    return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`
+  }
   return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`
+}
+
+export function formatEndsAt(timestamp) {
+  const date = timestamp instanceof Date ? timestamp : new Date(timestamp)
+  if (Number.isNaN(date.getTime())) return ''
+  return new Intl.DateTimeFormat(undefined, {
+    hour: 'numeric',
+    minute: '2-digit',
+  }).format(date)
 }
 
 export function computeRemainingMs(timer, now = Date.now()) {
@@ -49,16 +117,27 @@ export function computeRemainingMs(timer, now = Date.now()) {
   return Math.max(0, Number(timer.endAt) - now)
 }
 
-export function createRunningTimer({ minutes, energy = '', now = Date.now() }) {
-  const validMinutes = clampMinutes(minutes) ?? 25
-  const totalMs = validMinutes * 60 * 1000
+export function getTimerTotalMs(timer) {
+  if (!timer) return 0
+  const durationMs = toFiniteNumber(timer.durationMs)
+  if (durationMs && durationMs > 0) return durationMs
+  const minutes = clampMinutes(timer.minutes)
+  return (minutes ?? 25) * 60 * 1000
+}
+
+export function createRunningTimer({ minutes, totalMs, energy = '', now = Date.now() }) {
+  const durationMs =
+    clampTotalMs(totalMs) ??
+    ((clampMinutes(minutes) ?? 25) * 60 * 1000)
   return {
     status: 'running',
-    minutes: validMinutes,
+    minutes: minutesFromMs(durationMs),
+    durationMs,
     energy: energy || '',
     startedAt: now,
-    endAt: now + totalMs,
-    remainingMs: totalMs,
+    endAt: now + durationMs,
+    remainingMs: durationMs,
+    addedMs: 0,
   }
 }
 
@@ -69,6 +148,7 @@ export function pauseTimer(timer, now = Date.now()) {
   if (remainingMs <= 0) return null
   return {
     ...timer,
+    durationMs: getTimerTotalMs(timer),
     status: 'paused',
     endAt: null,
     remainingMs,
@@ -82,6 +162,7 @@ export function resumeTimer(timer, now = Date.now()) {
   if (remainingMs <= 0) return null
   return {
     ...timer,
+    durationMs: getTimerTotalMs(timer),
     status: 'running',
     endAt: now + remainingMs,
   }
@@ -89,39 +170,84 @@ export function resumeTimer(timer, now = Date.now()) {
 
 export function elapsedMs(timer, now = Date.now()) {
   if (!timer) return 0
-  const totalMs = timer.minutes * 60 * 1000
+  const totalMs = getTimerTotalMs(timer)
   return Math.min(totalMs, Math.max(0, totalMs - computeRemainingMs(timer, now)))
 }
 
 export function earlyFinishMinutes(timer, now = Date.now()) {
-  const minutes = Math.round(elapsedMs(timer, now) / 60000)
-  return Math.max(1, Math.min(timer?.minutes ?? 1, minutes))
+  return durationMinutesForSave(elapsedMs(timer, now))
+}
+
+export function canAddTime(timer, addMs = 5 * 60 * 1000) {
+  if (!timer) return false
+  return getTimerTotalMs(timer) + addMs <= FOCUS_MAX_TOTAL_MS
+}
+
+export function addTimeToTimer(timer, addMs = 5 * 60 * 1000, now = Date.now()) {
+  if (!timer) return timer
+  const amount = Math.max(0, Math.round(toFiniteNumber(addMs) ?? 0))
+  if (amount === 0) return timer
+  const currentTotal = getTimerTotalMs(timer)
+  const nextTotal = Math.min(FOCUS_MAX_TOTAL_MS, currentTotal + amount)
+  const actualAdd = nextTotal - currentTotal
+  if (actualAdd <= 0) return { ...timer, durationMs: currentTotal }
+
+  if (timer.status === 'paused') {
+    const remainingMs = Math.max(0, Number(timer.remainingMs) || 0) + actualAdd
+    return {
+      ...timer,
+      durationMs: nextTotal,
+      minutes: minutesFromMs(nextTotal),
+      remainingMs,
+      addedMs: (Number(timer.addedMs) || 0) + actualAdd,
+    }
+  }
+
+  const remainingMs = computeRemainingMs(timer, now) + actualAdd
+  return {
+    ...timer,
+    durationMs: nextTotal,
+    minutes: minutesFromMs(nextTotal),
+    endAt: now + remainingMs,
+    remainingMs,
+    addedMs: (Number(timer.addedMs) || 0) + actualAdd,
+  }
 }
 
 export function buildFocusSessionPayload(timer, { natural = true, now = Date.now() } = {}) {
   if (!timer) return null
+  const startedAt = Number(timer.startedAt) || now
   if (natural) {
-    const startedAt = Number(timer.startedAt) || now
-    const endedAt = Number(timer.endAt) || now
+    const totalMs = getTimerTotalMs(timer)
+    const endedAt = Number(timer.endAt) || (startedAt + totalMs)
     return {
       started_at: new Date(startedAt).toISOString(),
       ended_at: new Date(endedAt).toISOString(),
-      duration_minutes: timer.minutes,
+      duration_minutes: durationMinutesForSave(totalMs),
     }
   }
+  const actualMs = elapsedMs(timer, now)
   return {
-    started_at: new Date(Number(timer.startedAt) || now).toISOString(),
+    started_at: new Date(startedAt).toISOString(),
     ended_at: new Date(now).toISOString(),
-    duration_minutes: earlyFinishMinutes(timer, now),
+    duration_minutes: durationMinutesForSave(actualMs),
   }
 }
 
 export function normalizeTimer(raw) {
   if (!raw || typeof raw !== 'object') return null
-  const minutes = clampMinutes(raw.minutes)
   const startedAt = Number(raw.startedAt)
   const energy = ['low', 'medium', 'high'].includes(raw.energy) ? raw.energy : ''
-  if (!minutes || !Number.isFinite(startedAt) || startedAt <= 0) return null
+  if (!Number.isFinite(startedAt) || startedAt <= 0) return null
+
+  const durationMs =
+    clampTotalMs(raw.durationMs, { max: FOCUS_LEGACY_MAX_TOTAL_MS }) ??
+    ((clampMinutes(raw.minutes, { max: FOCUS_SAVE_MAX_MINUTES }) ?? null)
+      ? (clampMinutes(raw.minutes, { max: FOCUS_SAVE_MAX_MINUTES }) * 60 * 1000)
+      : null)
+  if (!durationMs) return null
+  const minutes = minutesFromMs(durationMs)
+  const addedMs = Math.max(0, Number(raw.addedMs) || 0)
 
   if (raw.status === 'running') {
     const endAt = Number(raw.endAt)
@@ -129,25 +255,28 @@ export function normalizeTimer(raw) {
     return {
       status: 'running',
       minutes,
+      durationMs,
       energy,
       startedAt,
       endAt,
       remainingMs: Math.max(0, endAt - startedAt),
+      addedMs,
     }
   }
 
   if (raw.status === 'paused') {
     const remainingMs = Number(raw.remainingMs)
     if (!Number.isFinite(remainingMs) || remainingMs <= 0) return null
-    const totalMs = minutes * 60 * 1000
-    if (remainingMs > totalMs) return null
+    if (remainingMs > durationMs) return null
     return {
       status: 'paused',
       minutes,
+      durationMs,
       energy,
       startedAt,
       endAt: null,
       remainingMs,
+      addedMs,
     }
   }
 
@@ -188,15 +317,20 @@ export function writeStoredTimer(timer, storage) {
 
 export function readFocusPrefs(storage) {
   const store = getStorage(storage)
-  const fallback = { energy: '', minutes: 25 }
+  const fallback = { energy: '', minutes: 25, lastTotalMs: 25 * 60 * 1000 }
   if (!store) return fallback
   try {
     const raw = store.getItem(FOCUS_PREFS_KEY)
     if (!raw) return fallback
     const parsed = JSON.parse(raw)
+    const lastTotalMs =
+      clampTotalMs(parsed?.lastTotalMs, { max: FOCUS_LEGACY_MAX_TOTAL_MS }) ??
+      ((clampMinutes(parsed?.minutes, { max: FOCUS_SAVE_MAX_MINUTES }) ?? 25) * 60 * 1000)
+    const clamped = clampTotalMs(lastTotalMs, { max: FOCUS_MAX_TOTAL_MS }) ?? (25 * 60 * 1000)
     return {
       energy: ['low', 'medium', 'high'].includes(parsed?.energy) ? parsed.energy : '',
-      minutes: clampMinutes(parsed?.minutes) ?? 25,
+      minutes: minutesFromMs(clamped),
+      lastTotalMs: clamped,
     }
   } catch {
     return fallback
@@ -207,11 +341,15 @@ export function writeFocusPrefs(prefs, storage) {
   const store = getStorage(storage)
   if (!store) return
   try {
+    const lastTotalMs =
+      clampTotalMs(prefs?.lastTotalMs, { max: FOCUS_MAX_TOTAL_MS }) ??
+      ((clampMinutes(prefs?.minutes, { max: FOCUS_MAX_MINUTES }) ?? 25) * 60 * 1000)
     store.setItem(
       FOCUS_PREFS_KEY,
       JSON.stringify({
         energy: ['low', 'medium', 'high'].includes(prefs?.energy) ? prefs.energy : '',
-        minutes: clampMinutes(prefs?.minutes) ?? 25,
+        minutes: minutesFromMs(lastTotalMs),
+        lastTotalMs,
       }),
     )
   } catch {

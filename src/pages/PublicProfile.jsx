@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ArrowLeft, RefreshCw, UserRound } from 'lucide-react'
+import { ArrowLeft, UserRound } from 'lucide-react'
 import PublicShell from '../components/layout/PublicShell'
-import Button from '../components/ui/Button'
 import Card from '../components/ui/Card'
+import { LoadingError } from '../components/ui/LoadingError'
 import Skeleton from '../components/ui/Skeleton'
 import ContributionHeatmap from '../components/dashboard/ContributionHeatmap'
 import MomentumBar from '../components/dashboard/MomentumBar'
@@ -60,18 +60,11 @@ function ProfileUnavailable() {
 
 function ProfileError({ onRetry }) {
   return (
-    <div className="mx-auto max-w-md py-8 text-center">
-      <h1 className="mt-2 text-2xl font-semibold tracking-tight text-ink">
-        Profile could not load
-      </h1>
-      <p className="mt-2 text-base leading-relaxed text-muted">
-        Check your connection and try again. Nothing on the profile has been changed.
-      </p>
-      <Button className="mt-6" onClick={onRetry}>
-        <RefreshCw className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-        Reload profile
-      </Button>
-    </div>
+    <LoadingError
+      title="Profile could not load"
+      message="Check your connection and try again. Nothing on the profile has been changed."
+      onRetry={onRetry}
+    />
   )
 }
 

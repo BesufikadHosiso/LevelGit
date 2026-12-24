@@ -1,6 +1,6 @@
 import { ArrowLeft } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import Card from '../components/ui/Card'
+import { LoadingScreen } from '../components/ui/LoadingScreen'
 import ProfileForm from '../components/settings/ProfileForm'
 import SharePanel from '../components/settings/SharePanel'
 import { useAuth } from '../app/useAuth'
@@ -32,9 +32,7 @@ const ProfileSettings = () => {
           <SharePanel profile={profile} />
         </>
       ) : (
-        <Card className="max-w-2xl p-5 sm:p-6">
-          <p className="text-sm leading-relaxed text-muted">Your profile is still loading.</p>
-        </Card>
+        <LoadingScreen label="Loading your profile…" />
       )}
     </div>
   )

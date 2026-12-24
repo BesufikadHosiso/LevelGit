@@ -1,31 +1,20 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../../app/useAuth'
-import Spinner from '../ui/Spinner'
-import { buttonClasses } from '../../lib/buttonStyles'
+import { LoadingError } from '../ui/LoadingError'
+import { LoadingScreen } from '../ui/LoadingScreen'
 
 export function FullPageLoader({ label = 'Loading…' }) {
-  return (
-    <div className="flex min-h-dvh flex-col items-center justify-center gap-3 bg-bg text-muted">
-      <Spinner label={label} />
-      <p className="text-sm text-muted">{label}</p>
-    </div>
-  )
+  return <LoadingScreen fullScreen label={label} />
 }
 
 function ProfileErrorState() {
   return (
-    <div className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-bg px-4 text-center">
-      <h1 className="text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
-        We couldn&apos;t load your profile.
-      </h1>
-      <p className="max-w-sm text-sm leading-relaxed text-muted">
-        Check your connection and try again. If this keeps happening, make sure the database schema
-        has been applied.
-      </p>
-      <button type="button" onClick={() => window.location.reload()} className={buttonClasses({})}>
-        Try again
-      </button>
-    </div>
+    <LoadingError
+      fullScreen
+      title="We couldn't load your profile."
+      message="Check your connection and try again. If this keeps happening, make sure the database schema has been applied."
+      onRetry={() => window.location.reload()}
+    />
   )
 }
 

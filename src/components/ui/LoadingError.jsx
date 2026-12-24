@@ -19,8 +19,8 @@ export function LoadingError({
     <div
       role="alert"
       className={cn(
-        'flex flex-col items-center justify-center gap-4 bg-surface px-6 py-10 text-center',
-        fullScreen && 'min-h-dvh bg-bg',
+        'flex flex-col items-center justify-center gap-4 px-6 py-10 text-center',
+        fullScreen ? 'min-h-dvh bg-bg' : 'bg-surface',
         className,
       )}
     >

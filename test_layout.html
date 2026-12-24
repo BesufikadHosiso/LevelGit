@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .test-container {
+            width: 100%;
+            max-width: 960px;
+            margin: 0 auto;
+            border: 1px solid red;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <div class="relative min-h-[420px] bg-gray-200">
+            <div class="absolute inset-0 flex items-center justify-center">
+                <h1 class="text-3xl font-bold">Heading</h1>
+            </div>
+            <div class="absolute top-[10%] left-[5%]">Chip 1</div>
+            <div class="absolute top-[30%] right-[5%]">Chip 2</div>
+            <div class="absolute bottom-[10%] left-[20%]">Chip 3</div>
+        </div>
+    </div>
+</body>
+</html>

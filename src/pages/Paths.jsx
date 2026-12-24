@@ -12,6 +12,7 @@ import { useAuth } from '../app/useAuth'
 import { usePageTitle } from '../lib/usePageTitle'
 import { getOfficialPathForRow } from '../data/officialPaths'
 import { useRecentCommits } from '../features/commits/queries'
+import { useToast } from '../components/ui/useToast'
 import {
   useAddStep,
   useCreateCustomPath,
@@ -60,11 +61,10 @@ const Paths = () => {
   const linkCommit = useLinkStepCommit(userId)
   const deleteStep = useDeleteStep(userId)
   const reorder = useReorderSteps(userId)
+  const toast = useToast()
 
   const [exploreOpen, setExploreOpen] = useState(false)
   const [createOpen, setCreateOpen] = useState(false)
-  const [notice, setNotice] = useState('')
-  const [error, setError] = useState('')
   const [joiningId, setJoiningId] = useState('')
   const [confirm, setConfirm] = useState(null)
 
@@ -94,31 +94,23 @@ const Paths = () => {
     reorder,
   ].some((mutation) => mutation.isPending)
 
-  const perform = async (mutation, variables, message, { announceError = true } = {}) => {
-    setError('')
+  const perform = async (mutation, variables, successMessage, errorMessage) => {
     try {
       await mutation.mutateAsync(variables)
-      if (message) setNotice(message)
-      return { ok: true, error: '' }
+      if (successMessage) toast.success(successMessage)
+      return { ok: true }
     } catch (mutationError) {
-      const text = mutationError?.message || 'That change could not be saved. Try again.'
-      if (announceError) setError(text)
-      return { ok: false, error: text }
+      const text = mutationError?.message || errorMessage || 'That change could not be saved.'
+      toast.error(text)
+      return { ok: false }
     }
   }
 
-  const run = async (mutation, variables, message) =>
-    (await perform(mutation, variables, message)).ok
+  const run = async (mutation, variables, successMessage, errorMessage) =>
+    (await perform(mutation, variables, successMessage, errorMessage)).ok
 
-  const openExplore = () => {
-    setError('')
-    setExploreOpen(true)
-  }
-
-  const openCreate = () => {
-    setError('')
-    setCreateOpen(true)
-  }
+  const openExplore = () => setExploreOpen(true)
+  const openCreate = () => setCreateOpen(true)
 
   const handleJoin = async (officialPath) => {
     setJoiningId(officialPath.templateId)
@@ -126,7 +118,7 @@ const Paths = () => {
       join,
       officialPath,
       `${officialPath.language} · ${officialPath.levelLabel} added to your paths.`,
-      { announceError: false },
+      'Could not join path.',
     )
     setJoiningId('')
     return result
@@ -137,7 +129,7 @@ const Paths = () => {
       createCustom,
       { title, description },
       'Path created.',
-      { announceError: false },
+      'Could not create path.',
     )
 
   const handleOpen = (officialPath) => {
@@ -152,9 +144,14 @@ const Paths = () => {
   const handleRejoin = (path) => {
     const official = getOfficialPathForRow(path)
     if (official) {
-      run(join, official, `You are back on ${path.title}.`)
+      run(join, official, `You are back on ${path.title}.`, 'Could not rejoin path.')
     } else {
-      run(update, { pathId: path.id, patch: { status: 'active' } }, `You are back on ${path.title}.`)
+      run(
+        update,
+        { pathId: path.id, patch: { status: 'active' } },
+        `You are back on ${path.title}.`,
+        'Could not rejoin path.',
+      )
     }
   }
 
@@ -166,10 +163,11 @@ const Paths = () => {
       await run(
         update,
         { pathId: path.id, patch: { status: 'archived' } },
-        `You left ${path.title}. Your progress is saved if you want to return.`,
+        `You left ${path.title}.`,
+        'Could not leave path.',
       )
     } else {
-      await run(remove, path.id, `${path.title} was deleted.`)
+      await run(remove, path.id, `${path.title} was deleted.`, 'Could not delete path.')
     }
   }
 
@@ -177,16 +175,26 @@ const Paths = () => {
     commits,
     busy,
     onToggleStep: ({ path, stepId, done }) =>
-      run(setDone, { path, stepId, done }, done ? 'Step completed.' : 'Step reopened.'),
+      run(
+        setDone,
+        { path, stepId, done },
+        done ? 'Step completed.' : 'Step reopened.',
+        'Could not update step status.',
+      ),
     onLinkStep: (stepId, commitId) =>
-      run(linkCommit, { stepId, commitId }, commitId ? 'Commit linked to this step.' : 'Commit unlinked.'),
-    onAddStep: (variables) => run(addStep, variables, 'Step added.'),
-    onDeleteStep: (stepId) => run(deleteStep, { stepId }, 'Step removed.'),
-    onMove: (first, second) => run(reorder, { first, second }, 'Steps reordered.'),
+      run(
+        linkCommit,
+        { stepId, commitId },
+        commitId ? 'Commit linked to this step.' : 'Commit unlinked.',
+        'Could not link commit.',
+      ),
+    onAddStep: (variables) => run(addStep, variables, 'Step added.', 'Could not add step.'),
+    onDeleteStep: (stepId) => run(deleteStep, { stepId }, 'Step removed.', 'Could not remove step.'),
+    onMove: (first, second) => run(reorder, { first, second }, 'Steps reordered.', 'Could not reorder steps.'),
     onLeave: (path) => setConfirm({ type: 'leave', path }),
     onRejoin: handleRejoin,
     onDelete: (path) => setConfirm({ type: 'delete', path }),
-    onRename: (pathId, patch) => run(update, { pathId, patch }, 'Path details saved.'),
+    onRename: (pathId, patch) => run(update, { pathId, patch }, 'Path details saved.', 'Could not save details.'),
   }
 
   return (
@@ -200,17 +208,6 @@ const Paths = () => {
         </div>
         {hasPaths && <PathActions onExplore={openExplore} onCreate={openCreate} />}
       </header>
-
-      {notice && (
-        <p role="status" className="rounded-input bg-moss-soft px-4 py-3 text-sm text-ink">
-          {notice}
-        </p>
-      )}
-      {error && (
-        <p role="alert" className="rounded-input border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger">
-          {error}
-        </p>
-      )}
 
       <section aria-labelledby="my-paths-heading" className="space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">

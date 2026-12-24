@@ -85,7 +85,7 @@ function HoldButton({ onConfirm, disabled, label, confirmLabel }) {
       }}
       onBlur={cancel}
       onContextMenu={(e) => e.preventDefault()}
-      className="relative inline-flex min-h-11 min-w-[132px] select-none items-center justify-center gap-2 overflow-hidden rounded-input border border-border-strong bg-surface px-4 py-2.5 text-sm font-medium text-ink transition-[background-color,border-color,transform] duration-150 ease-standard hover:bg-surface-2 motion-safe:active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:pointer-events-none disabled:opacity-40"
+      className="relative inline-flex min-h-11 w-full max-w-[220px] select-none items-center justify-center gap-2 overflow-hidden rounded-input border border-border-strong bg-surface px-4 py-2.5 text-sm font-medium text-ink transition-[background-color,border-color,transform] duration-150 ease-standard hover:bg-surface-2 motion-safe:active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:pointer-events-none disabled:opacity-40 sm:w-auto sm:min-w-[132px]"
       aria-label={label}
       aria-describedby={undefined}
     >
@@ -159,24 +159,24 @@ const FocusRunning = ({
         <div className="focus-enter focus-enter-3 mt-10 flex w-full max-w-xl flex-col items-center gap-4">
           <div className="flex w-full flex-col items-center justify-center gap-3 sm:flex-row">
             {isRunning ? (
-              <Button size="lg" onClick={onPause} className="min-w-[160px]">
+              <Button size="lg" onClick={onPause} className="w-full max-w-[220px] sm:w-auto sm:min-w-[160px]">
                 <Pause className="h-4 w-4" aria-hidden="true" />
                 Pause
               </Button>
             ) : (
-              <Button size="lg" onClick={onResume} className="min-w-[160px]">
+              <Button size="lg" onClick={onResume} className="w-full max-w-[220px] sm:w-auto sm:min-w-[160px]">
                 <Play className="h-4 w-4" aria-hidden="true" />
                 Resume
               </Button>
             )}
 
-            <div className={`transition-opacity duration-500 motion-reduce:transition-none ${dimmed ? 'opacity-25 hover:opacity-100 focus-within:opacity-100' : 'opacity-100'}`}>
+            <div className={`w-full max-w-[220px] transition-opacity duration-500 motion-reduce:transition-none sm:w-auto ${dimmed ? 'opacity-25 hover:opacity-100 focus-within:opacity-100' : 'opacity-100'}`}>
               <Button
                 size="lg"
                 variant="secondary"
                 onClick={onAddFiveMinutes}
                 disabled={!canAddFiveMinutes}
-                className="min-w-[160px]"
+                className="w-full sm:min-w-[160px]"
               >
                 <Plus className="h-4 w-4" aria-hidden="true" />
                 +5 min

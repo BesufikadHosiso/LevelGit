@@ -1,0 +1,39 @@
+/* Scoped page entrances for Paths and PathDetail only.
+   Header, focal point, then cards/rows: 600ms each, 80ms apart, under 1.2s. */
+@media (prefers-reduced-motion: no-preference) {
+  .paths-enter {
+    animation: paths-rise 600ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .paths-enter-1 {
+    animation: paths-rise 600ms cubic-bezier(0.2, 0.8, 0.2, 1) 80ms both;
+  }
+  .paths-enter-2 {
+    animation: paths-rise 600ms cubic-bezier(0.2, 0.8, 0.2, 1) 160ms both;
+  }
+  .paths-enter-3 {
+    animation: paths-rise 600ms cubic-bezier(0.2, 0.8, 0.2, 1) 240ms both;
+  }
+  .paths-enter-4 {
+    animation: paths-rise 600ms cubic-bezier(0.2, 0.8, 0.2, 1) 320ms both;
+  }
+  .paths-enter-5 {
+    animation: paths-rise 600ms cubic-bezier(0.2, 0.8, 0.2, 1) 400ms both;
+  }
+  .paths-enter-6 {
+    animation: paths-rise 600ms cubic-bezier(0.2, 0.8, 0.2, 1) 480ms both;
+  }
+  .paths-celebrate {
+    animation: paths-rise 600ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+}
+
+@keyframes paths-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

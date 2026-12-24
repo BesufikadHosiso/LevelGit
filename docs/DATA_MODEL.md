@@ -53,7 +53,7 @@ Join table `(commit_id, skill_id)` PK both. Cascades on delete.
 ### `paths` / `path_steps`
 - `paths`: `id`, `user_id`, `title`, `description`, `target_date`, `status` (`active|completed|archived`), timestamps.
 - `template_id` + `template_level` (`beginner|intermediate|advanced`) identify a read-only official path template the user chose to follow. They are nullable; rows without them are custom paths. Joining reuses one row per user/template/level and can reopen an archived or completed row.
-- `path_steps`: `id`, `path_id`, `title`, `notes`, `position`, `done`, `completed_at`, `commit_id` nullable FK. Order by `position`; auto-increment position client-side.
+- `path_steps`: `id`, `path_id`, `title`, `notes`, `position`, `done`, `completed_at`, `commit_id` nullable FK. Order by `position`, `created_at`, `id`. Deletes leave gaps in `position`; gaps are harmless. Reorders and inserts use `public.reorder_path_steps(p_path_id uuid, p_ordered_ids uuid[])` to renumber dense `0..n-1` in one atomic call.
 - `resource_url` + `resource_label` hold the first-party documentation link for each official step (https only, validated client-side). Custom steps may add their own optional resource.
 - Official templates live in `src/data/officialPaths.js`; they are cloned into the user's own `paths` / `path_steps` rows so progress, commit links, leaving, and rejoining stay private to that user.
 
@@ -92,7 +92,11 @@ Join table `(commit_id, skill_id)` PK both. Cascades on delete.
 | paths / path_steps | own only | own only |
 | github_daily_activity | own OR owner's profile public | owner select only; writes via service role edge function |
 
-Helper function `public.has_public_profile(uid uuid)` is `security definer` with `search_path = public` to avoid recursive RLS on profiles. Keep policies in schema.sql authoritative.
+Helper function `public.is_public_profile(uid uuid)` is `security definer` with `search_path = public` to avoid recursive RLS on profiles. Keep policies in schema.sql authoritative.
+
+### `public.reorder_path_steps(p_path_id uuid, p_ordered_ids uuid[])`
+
+`security invoker`, `search_path = public`. Locks the parent path with `for update` only when `user_id = auth.uid()`, verifies `p_ordered_ids` is a permutation of that path's step ids, renumbers `position` to `0..n-1`, bumps `paths.updated_at`, and returns the ordered steps. `execute` revoked from `public`/`anon` and granted only to `authenticated`; another authenticated user cannot lock someone else's path because RLS on `paths` hides it. Verify access with `supabase/migrations/20261225_reorder_path_steps.verify.sql`.
 
 ## 7. Queries to Support
 

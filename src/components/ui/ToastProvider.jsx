@@ -139,7 +139,7 @@ const ToastProvider = ({ children }) => {
       {children}
       {typeof document !== 'undefined' &&
         createPortal(
-          <div className="pointer-events-none fixed inset-x-0 bottom-0 z-[100] px-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] sm:inset-x-auto sm:right-4 sm:top-4 sm:bottom-auto sm:w-full sm:max-w-sm sm:px-0 sm:pb-0">
+          <div className="pointer-events-none fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-[100] px-4 sm:px-6 lg:inset-x-auto lg:right-4 lg:top-4 lg:bottom-auto lg:w-full lg:max-w-sm lg:px-0">
             <div
               role="region"
               aria-label="Notifications"
@@ -194,8 +194,9 @@ const ToastProvider = ({ children }) => {
                         <p className="break-words">{toast.message}</p>
                         {toast.action && (
                           <button
+                            type="button"
                             onClick={toast.action.onClick}
-                            className="mt-2 font-semibold hover:underline"
+                            className="mt-1 inline-flex min-h-11 items-center rounded-input font-semibold underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                           >
                             {toast.action.label}
                           </button>

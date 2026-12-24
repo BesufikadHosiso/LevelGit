@@ -129,17 +129,27 @@ const FocusSetup = ({
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center py-8 sm:py-14">
-      <div className="focus-enter">
-        <p className="text-sm font-medium text-muted">
-          {energy === 'low' ? 'Low energy' : energy === 'medium' ? 'Medium energy' : energy === 'high' ? 'High energy' : 'Your pace'}
-        </p>
-        <h1 className="mt-3 text-balance font-display text-[clamp(2rem,1.4rem+3vw,3.75rem)] font-semibold leading-[1.04] tracking-tight text-ink">
-          How long?
-        </h1>
-        <p className="mt-4 max-w-xl text-base leading-relaxed text-muted">
-          {energyHint}
-        </p>
+      <div className="focus-enter flex items-center justify-between gap-4">
+        <div>
+          <p className="text-sm font-medium text-muted">
+            {energy === 'low' ? 'Low energy' : energy === 'medium' ? 'Medium energy' : energy === 'high' ? 'High energy' : 'Your pace'}
+          </p>
+          <h1 className="mt-1 font-display text-[clamp(2rem,1.4rem+3vw,3.75rem)] font-semibold leading-[1.04] tracking-tight text-ink">
+            How long?
+          </h1>
+        </div>
+        <button
+          type="button"
+          onClick={onBack}
+          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-surface-2 text-muted transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          aria-label="Back"
+        >
+          <ArrowLeft className="h-5 w-5" aria-hidden="true" />
+        </button>
       </div>
+      <p className="focus-enter focus-enter-2 mt-4 max-w-xl text-base leading-relaxed text-muted">
+        {energyHint}
+      </p>
 
       <div className="focus-enter focus-enter-2 mt-10 sm:mt-12">
         <TimeWheelPicker totalMs={totalMs} onChange={(ms) => onChangeTotalMs(clampTotalMs(ms) ?? 60_000)} />
@@ -173,14 +183,6 @@ const FocusSetup = ({
             <Play className="h-4 w-4" aria-hidden="true" />
             Start focus
           </Button>
-          <button
-            type="button"
-            onClick={onBack}
-            className="inline-flex min-h-11 items-center gap-2 rounded-input px-3 text-sm text-muted transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-          >
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            Back
-          </button>
         </div>
 
         <div className="mt-5 text-center">

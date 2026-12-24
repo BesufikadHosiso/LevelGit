@@ -511,3 +511,52 @@ progress.progress-track--indigo::-moz-progress-bar {
 @utility safe-bottom {
   padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
 }
+
+
+/* ---------------------------------------------------------------------------
+   Focus experience
+--------------------------------------------------------------------------- */
+.focus-page {
+  --focus-a: transparent;
+  --focus-b: transparent;
+}
+.focus-tone-low { --focus-a: color-mix(in srgb, var(--indigo) 10%, transparent); --focus-b: color-mix(in srgb, var(--indigo) 4%, transparent); }
+.focus-tone-medium { --focus-a: color-mix(in srgb, var(--amber) 10%, transparent); --focus-b: color-mix(in srgb, var(--accent) 4%, transparent); }
+.focus-tone-high { --focus-a: color-mix(in srgb, var(--accent) 10%, transparent); --focus-b: color-mix(in srgb, var(--moss) 3%, transparent); }
+.focus-tone-neutral { --focus-a: color-mix(in srgb, var(--muted) 7%, transparent); --focus-b: transparent; }
+
+.focus-ambient {
+  position: absolute;
+  inset: -2rem -1rem;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 70% 50% at 50% 0%, var(--focus-a), transparent 70%),
+    radial-gradient(ellipse 50% 40% at 80% 60%, var(--focus-b), transparent 70%);
+  opacity: 1;
+  transition: background 600ms ease, opacity 600ms ease;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .focus-ambient {
+    animation: focus-drift 18s ease-in-out infinite alternate;
+  }
+  .focus-enter {
+    animation: focus-enter 600ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .focus-enter-2 {
+    animation: focus-enter 600ms cubic-bezier(0.2, 0.8, 0.2, 1) 80ms both;
+  }
+  .focus-enter-3 {
+    animation: focus-enter 600ms cubic-bezier(0.2, 0.8, 0.2, 1) 160ms both;
+  }
+}
+
+@keyframes focus-drift {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(0, -1.5%, 0) scale(1.03); }
+}
+
+@keyframes focus-enter {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}

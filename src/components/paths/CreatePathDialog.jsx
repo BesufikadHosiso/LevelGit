@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import Button from '../ui/Button'
 import Input from '../ui/Input'
-import PathDialog from './PathDialog'
+import FormDialog from '../ui/FormDialog'
 
 const CreatePathDialog = ({ isOpen, onClose, onCreate, busy }) => {
   const [title, setTitle] = useState('')
@@ -16,11 +16,12 @@ const CreatePathDialog = ({ isOpen, onClose, onCreate, busy }) => {
   }
 
   return (
-    <PathDialog
+    <FormDialog
       isOpen={isOpen}
       onClose={close}
       title="New path"
       description="A blank path you can shape as you go."
+      sheetOnMobile
     >
       <form
         className="space-y-4"
@@ -64,7 +65,7 @@ const CreatePathDialog = ({ isOpen, onClose, onCreate, busy }) => {
           </Button>
         </div>
       </form>
-    </PathDialog>
+    </FormDialog>
   )
 }
 

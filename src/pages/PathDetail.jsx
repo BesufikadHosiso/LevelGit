@@ -327,7 +327,7 @@ const PathDetail = () => {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="paths-enter-stagger space-y-6">
       <PathHeader
         path={path}
         progress={progress}

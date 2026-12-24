@@ -6,7 +6,7 @@ import EmptyState from '../ui/EmptyState'
 import Input from '../ui/Input'
 import Select from '../ui/Select'
 import OfficialPathCard from './OfficialPathCard'
-import PathDialog from './PathDialog'
+import FormDialog from '../ui/FormDialog'
 import {
   filterOfficialPaths,
   OFFICIAL_LANGUAGES,
@@ -50,12 +50,13 @@ const ExplorePathsDialog = ({
   }
 
   return (
-    <PathDialog
+    <FormDialog
       isOpen={isOpen}
       onClose={onClose}
       size="lg"
       title="Explore paths"
       description="Find a beginner, intermediate, or advanced path built from official documentation."
+      sheetOnMobile
     >
       <search>
         <form className="grid gap-3 sm:grid-cols-3" onSubmit={(event) => event.preventDefault()}>
@@ -158,7 +159,7 @@ const ExplorePathsDialog = ({
           )}
         </div>
       )}
-    </PathDialog>
+    </FormDialog>
   )
 }
 

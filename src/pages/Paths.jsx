@@ -143,7 +143,7 @@ const Paths = () => {
   const openCreate = useCallback(() => setCreateOpen(true), [])
 
   return (
-    <div className="space-y-8">
+    <div className="paths-enter-stagger space-y-8">
       <PathsHeader showActions onExplore={openExplore} onCreate={openCreate} />
 
       {pathsQuery.isLoading ? (

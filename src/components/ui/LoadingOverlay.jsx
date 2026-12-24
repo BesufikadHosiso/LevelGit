@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import { useAuth } from '../../app/useAuth'
 import { LoadingScreen } from './LoadingScreen'
 import { LABEL_RANK, LoadingOverlayContext, useLoadingOverlaySignal } from './loadingOverlayContext'
@@ -53,9 +54,10 @@ export function LoadingOverlaySignal({ label = 'Loading…' }) {
 /** Watches auth/session and profile loading that gates the whole app shell. */
 export function GlobalLoadingOverlay() {
   const { loading, profileLoading } = useAuth()
+  const { pathname } = useLocation()
 
-  useLoadingOverlaySignal(loading, 'Checking your session…')
-  useLoadingOverlaySignal(profileLoading, 'Loading your workspace…')
+  useLoadingOverlaySignal(pathname !== '/' && loading, 'Checking your session…')
+  useLoadingOverlaySignal(pathname !== '/' && profileLoading, 'Loading your workspace…')
 
   return null
 }

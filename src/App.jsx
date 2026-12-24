@@ -30,6 +30,8 @@ const Wrapped = lazy(() => import('./pages/Wrapped'))
 const PublicWrapped = lazy(() => import('./pages/PublicWrapped'))
 
 function RouteFallback() {
+  const location = useLocation()
+  if (location.pathname === '/') return null
   return <LoadingOverlaySignal label="Loading…" />
 }
 

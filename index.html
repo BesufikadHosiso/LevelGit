@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -10,7 +10,30 @@
     />
 
     <!-- Apply saved/system theme before first paint to avoid a flash -->
-    <script src="/theme-init.js"></script>
+    <script>
+      (function () {
+        try {
+          var isLanding = window.location.pathname === '/';
+          var stored = window.localStorage.getItem('levelgit-theme');
+          var systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = isLanding
+            ? (systemDark ? 'dark' : 'light')
+            : stored === 'light' || stored === 'dark'
+              ? stored
+              : systemDark
+                ? 'dark'
+                : 'light';
+          document.documentElement.dataset.theme = theme;
+          document.documentElement.style.colorScheme = theme;
+        } catch {
+          document.documentElement.dataset.theme = 'light';
+          document.documentElement.style.colorScheme = 'light';
+        }
+      })();
+    </script>
+    <style>
+      html, body { background-color: var(--bg, Canvas); }
+    </style>
 
     <link rel="icon" type="image/png" href="/LevelGitLogo.png" />
 

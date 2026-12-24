@@ -4,6 +4,7 @@ import { toast } from 'sonner'
 import AppShell from './components/layout/AppShell'
 import ScrollToTop from './components/ui/ScrollToTop'
 import RouteErrorBoundary from './components/ui/RouteErrorBoundary'
+import { LoadingScreen } from './components/ui/LoadingScreen'
 import { captureReferral } from './lib/referral'
 import {
   RedirectIfAuthed,
@@ -29,11 +30,7 @@ const Wrapped = lazy(() => import('./pages/Wrapped'))
 const PublicWrapped = lazy(() => import('./pages/PublicWrapped'))
 
 function RouteFallback() {
-  return (
-    <div className="flex min-h-[40vh] items-center justify-center px-6 py-16" role="status" aria-live="polite">
-      <p className="text-sm text-muted">Loading…</p>
-    </div>
-  )
+  return <LoadingScreen fullScreen label="Loading…" />
 }
 
 function App() {

@@ -1,5 +1,6 @@
 import { Component } from 'react'
 import Button from './Button'
+import { LoadingError } from './LoadingError'
 
 function isChunkLoadError(error) {
   const message = String(error?.message || '')
@@ -50,18 +51,17 @@ class RouteErrorBoundary extends Component {
 
     const chunkError = isChunkLoadError(this.state.error)
     return (
-      <div className="mx-auto flex min-h-[50vh] max-w-lg flex-col items-center justify-center px-6 py-16 text-center">
-        <p className="text-xs font-medium tracking-wide text-muted uppercase">Something went wrong</p>
-        <h1 className="mt-3 text-2xl font-semibold tracking-tight text-ink">
-          {chunkError ? 'A new version is available' : 'This page could not load'}
-        </h1>
-        <p className="mt-3 text-sm leading-relaxed text-muted">
-          {chunkError
+      <LoadingError
+        fullScreen
+        title={chunkError ? 'A new version is available' : 'This page could not load'}
+        message={
+          chunkError
             ? 'The app was updated. Reload to get the latest version.'
-            : 'Try refreshing the page. If it keeps happening, your session may need a fresh start.'}
-        </p>
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-          <Button onClick={() => window.location.reload()}>Reload page</Button>
+            : 'Try refreshing the page. If it keeps happening, your session may need a fresh start.'
+        }
+        onRetry={() => window.location.reload()}
+        retryLabel="Reload page"
+        secondaryAction={
           <Button
             variant="secondary"
             onClick={() => {
@@ -71,8 +71,8 @@ class RouteErrorBoundary extends Component {
           >
             Go to Today
           </Button>
-        </div>
-      </div>
+        }
+      />
     )
   }
 }

@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../app/useAuth'
-import { FullPageLoader } from '../components/auth/RouteGuards'
+import { LoadingError } from '../components/ui/LoadingError'
+import { LoadingScreen } from '../components/ui/LoadingScreen'
 import { usePageTitle } from '../lib/usePageTitle'
 
 const AuthCallback = () => {
@@ -13,25 +14,34 @@ const AuthCallback = () => {
   const code = searchParams.get('code')
   const errorDescription = searchParams.get('error_description') || searchParams.get('error')
   const [exchanging, setExchanging] = useState(() => Boolean(code))
+  const [exchangeError, setExchangeError] = useState(false)
 
   useEffect(() => {
     if (!code || session) return undefined
     let active = true
+    const timeoutId = window.setTimeout(() => {
+      if (active) setExchangeError(true)
+    }, 20000)
     supabase.auth
       .exchangeCodeForSession(code)
-      .catch((error) => console.error('Failed to exchange auth code:', error))
+      .catch((error) => {
+        console.error('Failed to exchange auth code:', error)
+        if (active) setExchangeError(true)
+      })
       .finally(() => {
+        window.clearTimeout(timeoutId)
         if (active) setExchanging(false)
       })
     return () => {
       active = false
+      window.clearTimeout(timeoutId)
     }
   }, [code, session])
 
   const exchangePending = Boolean(code) && !session && exchanging
 
   useEffect(() => {
-    if (loading || exchangePending) return
+    if (loading || exchangePending || exchangeError) return
 
     if (!session) {
       navigate('/login', {
@@ -57,14 +67,22 @@ const AuthCallback = () => {
     profileLoading,
     profileError,
     errorDescription,
+    exchangeError,
     navigate,
   ])
 
-  return (
-    <div className="min-h-dvh bg-bg">
-      <FullPageLoader label="Signing you in…" />
-    </div>
-  )
+  if (exchangeError) {
+    return (
+      <LoadingError
+        fullScreen
+        title="Sign-in could not finish."
+        message="Check your connection and try again."
+        onRetry={() => window.location.reload()}
+      />
+    )
+  }
+
+  return <LoadingScreen fullScreen label="Signing you in…" />
 }
 
 export default AuthCallback

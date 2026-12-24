@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { CheckCircle2, CircleAlert, Info, TriangleAlert, X } from 'lucide-react'
 import { cn } from '../../lib/utils'
 import { ToastContext } from './toast-context'
+import { motion, AnimatePresence } from 'framer-motion'
 
 const VARIANTS = {
   success: {
@@ -79,13 +80,27 @@ const ToastProvider = ({ children }) => {
     timersRef.current.set(toast.id, timer)
   }, [removeToast])
 
+  const pauseTimer = useCallback((id) => {
+    const timer = timersRef.current.get(id)
+    if (timer) {
+      window.clearTimeout(timer)
+      timersRef.current.delete(id)
+    }
+  }, [])
+
+  const resumeTimer = useCallback((id) => {
+    const toast = toasts.find(t => t.id === id)
+    if (toast) scheduleDismiss(toast)
+  }, [toasts, scheduleDismiss])
+
   const showToast = useCallback((message, options = {}) => {
     const variant = VARIANTS[options.variant] ? options.variant : 'info'
     const toast = {
       id: makeId(),
       message: String(message || '').trim(),
       variant,
-      duration: options.duration ?? (variant === 'error' ? 6000 : 4000),
+      action: options.action,
+      duration: options.duration ?? (variant === 'error' ? Infinity : 4000),
     }
     if (!toast.message) return null
 
@@ -124,7 +139,7 @@ const ToastProvider = ({ children }) => {
       {children}
       {typeof document !== 'undefined' &&
         createPortal(
-          <div className="pointer-events-none fixed inset-x-0 bottom-0 z-[70] px-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] sm:inset-x-auto sm:right-4 sm:top-4 sm:bottom-auto sm:w-full sm:max-w-sm sm:px-0 sm:pb-0">
+          <div className="pointer-events-none fixed inset-x-0 bottom-0 z-[100] px-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] sm:inset-x-auto sm:right-4 sm:top-4 sm:bottom-auto sm:w-full sm:max-w-sm sm:px-0 sm:pb-0">
             <div
               role="region"
               aria-label="Notifications"
@@ -142,44 +157,66 @@ const ToastProvider = ({ children }) => {
                 ))}
               </div>
 
-              {toasts.map((toast) => {
-                const config = VARIANTS[toast.variant]
-                const Icon = config.icon
-                return (
-                  <div
-                    key={toast.id}
-                    className={cn(
-                      'pointer-events-auto flex w-full items-start gap-3 rounded-card border p-3 shadow-popover',
-                      'motion-safe:animate-fade-rise motion-reduce:animate-none',
-                      config.className,
-                    )}
-                  >
-                    <span
+              <AnimatePresence initial={false}>
+                {toasts.map((toast) => {
+                  const config = VARIANTS[toast.variant]
+                  const Icon = config.icon
+                  return (
+                    <motion.div
+                      key={toast.id}
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, scale: 0.95 }}
+                      transition={{ type: 'spring', damping: 25, stiffness: 300 }}
+                      drag="y"
+                      dragConstraints={{ top: 0, bottom: 0 }}
+                      onDragEnd={(_, info) => {
+                        if (info.offset.y > 50) removeToast(toast.id)
+                      }}
+                      onMouseEnter={() => pauseTimer(toast.id)}
+                      onMouseLeave={() => resumeTimer(toast.id)}
+                      onFocus={() => pauseTimer(toast.id)}
+                      onBlur={() => resumeTimer(toast.id)}
                       className={cn(
-                        'mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full',
-                        config.iconClassName,
+                        'pointer-events-auto flex w-full items-start gap-3 rounded-card border p-3 shadow-popover',
+                        config.className,
                       )}
                     >
-                      <Icon className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-                    </span>
-                    <p className="min-w-0 flex-1 pt-1 text-sm leading-relaxed break-words text-ink">
-                      {toast.message}
-                    </p>
-                    <button
-                      ref={(node) => {
-                        if (node) buttonsRef.current.set(toast.id, node)
-                        else buttonsRef.current.delete(toast.id)
-                      }}
-                      type="button"
-                      onClick={() => removeToast(toast.id, true)}
-                      className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-input text-muted transition-colors duration-150 hover:bg-surface-2 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                      aria-label={`Dismiss ${config.label.toLowerCase()} notification`}
-                    >
-                      <X className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-                    </button>
-                  </div>
-                )
-              })}
+                      <span
+                        className={cn(
+                          'mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full',
+                          config.iconClassName,
+                        )}
+                      >
+                        <Icon className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                      </span>
+                      <div className="min-w-0 flex-1 pt-1 text-sm leading-relaxed text-ink">
+                        <p className="break-words">{toast.message}</p>
+                        {toast.action && (
+                          <button
+                            onClick={toast.action.onClick}
+                            className="mt-2 font-semibold hover:underline"
+                          >
+                            {toast.action.label}
+                          </button>
+                        )}
+                      </div>
+                      <button
+                        ref={(node) => {
+                          if (node) buttonsRef.current.set(toast.id, node)
+                          else buttonsRef.current.delete(toast.id)
+                        }}
+                        type="button"
+                        onClick={() => removeToast(toast.id, true)}
+                        className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-input text-muted transition-colors duration-150 hover:bg-surface-2 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                        aria-label={`Dismiss ${config.label.toLowerCase()} notification`}
+                      >
+                        <X className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                      </button>
+                    </motion.div>
+                  )
+                })}
+              </AnimatePresence>
             </div>
           </div>,
           document.body,

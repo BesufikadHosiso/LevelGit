@@ -27,8 +27,6 @@ const AppShell = () => {
     <FocusImmersionContext.Provider value={value}>
       <div
         className="min-h-dvh bg-bg text-ink lg:pl-60"
-        data-focus-immersed={immersion.active ? 'true' : undefined}
-        data-focus-dimmed={immersion.active && immersion.dimmed ? 'true' : undefined}
       >
         <SkipLink targetId="main-content" />
         <FocusTimerEndHandler />

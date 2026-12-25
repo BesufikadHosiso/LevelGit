@@ -1,19 +1,33 @@
 import {
+  BarChart3,
   GitCommitHorizontal,
   LayoutDashboard,
   Route,
   Settings,
   Sparkles,
   Timer,
+  Trophy,
 } from 'lucide-react'
 
-const NAV_ITEMS = [
-  { name: 'Today', mobileLabel: 'Today', path: '/today', icon: LayoutDashboard },
-  { name: 'Commits', mobileLabel: 'Commits', path: '/commits', icon: GitCommitHorizontal },
-  { name: 'Focus', mobileLabel: 'Focus', path: '/focus', icon: Timer },
-  { name: 'Paths', mobileLabel: 'Paths', path: '/paths', icon: Route },
-  { name: 'Progress', mobileLabel: 'Progress', path: '/skills', icon: Sparkles },
-  { name: 'Settings', mobileLabel: 'Settings', path: '/settings', icon: Settings },
+// Items for the Desktop Sidebar (the full 8 items)
+const DESKTOP_NAV_ITEMS = [
+  { name: 'Today', path: '/today', icon: LayoutDashboard },
+  { name: 'Commits', path: '/commits', icon: GitCommitHorizontal },
+  { name: 'Focus', path: '/focus', icon: Timer },
+  { name: 'Paths', path: '/paths', icon: Route },
+  { name: 'Skills', path: '/skills', icon: Sparkles },
+  { name: 'Stats', path: '/stats', icon: BarChart3 },
+  { name: 'Wrapped', path: '/wrapped', icon: Trophy },
+  { name: 'Settings', path: '/settings', icon: Settings },
+]
+
+// Items for the Mobile Bottom Bar (excluding Settings)
+const BOTTOM_NAV_ITEMS = [
+  { name: 'Today', path: '/today', icon: LayoutDashboard },
+  { name: 'Commits', path: '/commits', icon: GitCommitHorizontal },
+  { name: 'Focus', path: '/focus', icon: Timer },
+  { name: 'Paths', path: '/paths', icon: Route },
+  { name: 'Skills', path: '/skills', icon: Sparkles },
 ]
 
 const PROGRESS_ITEMS = [
@@ -22,6 +36,4 @@ const PROGRESS_ITEMS = [
   { name: 'Wrapped', path: '/wrapped' },
 ]
 
-const BOTTOM_NAV_ITEMS = NAV_ITEMS.filter(item => item.name !== 'Settings')
-
-export { NAV_ITEMS, BOTTOM_NAV_ITEMS, PROGRESS_ITEMS }
+export { DESKTOP_NAV_ITEMS, BOTTOM_NAV_ITEMS, PROGRESS_ITEMS }

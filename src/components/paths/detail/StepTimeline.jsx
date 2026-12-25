@@ -125,10 +125,6 @@ const StepTimeline = ({
                       : 'later'
                   return (
                     <div key={step.id} role="listitem">
-                      <InsertStepButton
-                        positionNumber={displayStepNumber(index)}
-                        onClick={() => onInsertAt(index)}
-                      />
                       <SortableStepRow
                         step={step}
                         index={index}
@@ -154,11 +150,6 @@ const StepTimeline = ({
               </div>
             </SortableContext>
           </DndContext>
-
-          <InsertStepButton
-            positionNumber={displayStepNumber(steps.length)}
-            onClick={() => onInsertAt(steps.length)}
-          />
 
           <div className="paths-enter-3 mt-5">
             <Button onClick={() => onInsertAt(steps.length)}>

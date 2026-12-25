@@ -5,6 +5,7 @@ import Skeleton from '../components/ui/Skeleton'
 import ContributionHeatmap from '../components/dashboard/ContributionHeatmap'
 import FocusMinutesCard from '../components/dashboard/FocusMinutesCard'
 import TopSkillsCard from '../components/dashboard/TopSkillsCard'
+import ProgressSwitch from '../components/layout/ProgressSwitch'
 import { useAuth } from '../app/useAuth'
 import { usePageTitle } from '../lib/usePageTitle'
 import {
@@ -142,6 +143,9 @@ const Stats = () => {
 
   return (
     <div className="space-y-8">
+      <div className="lg:hidden">
+        <ProgressSwitch />
+      </div>
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="max-w-2xl">
           <h1 className="text-headline font-semibold text-ink">Stats</h1>

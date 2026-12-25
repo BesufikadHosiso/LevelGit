@@ -6,6 +6,7 @@ import Card from '../ui/Card'
 import CopyButton from '../ui/CopyButton'
 import Skeleton from '../ui/Skeleton'
 import WrappedPoster from './WrappedPoster'
+import ProgressSwitch from '../layout/ProgressSwitch'
 import { WRAPPED_PERIODS } from '../../lib/wrapped'
 
 function PeriodPicker({ period, onChange }) {
@@ -184,6 +185,9 @@ const WrappedView = ({
 
   return (
     <div className="mx-auto w-full max-w-5xl min-w-0 space-y-6 overflow-x-clip">
+      <div className="lg:hidden">
+        <ProgressSwitch />
+      </div>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
           {backHref && (
@@ -201,7 +205,9 @@ const WrappedView = ({
             A shareable record of what you actually built.
           </p>
         </div>
-        <PeriodPicker period={period} onChange={onPeriodChange} />
+        <div className="hidden lg:block">
+            <PeriodPicker period={period} onChange={onPeriodChange} />
+        </div>
       </div>
       {body}
     </div>

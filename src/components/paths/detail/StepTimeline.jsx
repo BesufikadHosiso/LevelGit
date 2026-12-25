@@ -18,7 +18,6 @@ import { ListChecks, Plus } from 'lucide-react'
 import Button from '../../ui/Button'
 import EmptyState from '../../ui/EmptyState'
 import { displayStepNumber, stepIds } from '../../../features/paths/stepOrder'
-import InsertStepButton from './InsertStepButton'
 import SortableStepRow from './SortableStepRow'
 import StepDetails from './StepDetails'
 

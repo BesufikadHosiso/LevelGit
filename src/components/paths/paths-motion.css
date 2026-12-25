@@ -51,3 +51,14 @@
 @media (prefers-reduced-motion: reduce) {
   .paths-enter-stagger > * { animation: none; opacity: 1; }
 }
+
+@keyframes paths-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

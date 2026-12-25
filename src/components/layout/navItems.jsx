@@ -22,4 +22,6 @@ const PROGRESS_ITEMS = [
   { name: 'Wrapped', path: '/wrapped' },
 ]
 
-export { NAV_ITEMS, PROGRESS_ITEMS }
+const BOTTOM_NAV_ITEMS = NAV_ITEMS.filter(item => item.name !== 'Settings')
+
+export { NAV_ITEMS, BOTTOM_NAV_ITEMS, PROGRESS_ITEMS }

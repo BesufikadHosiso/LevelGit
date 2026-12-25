@@ -10,6 +10,7 @@ import Modal from '../components/ui/Modal'
 import Skeleton from '../components/ui/Skeleton'
 import SkillCard from '../components/skills/SkillCard'
 import SkillFormDialog from '../components/skills/SkillFormDialog'
+import ProgressSwitch from '../components/layout/ProgressSwitch'
 import { useAuth } from '../app/useAuth'
 import { usePageTitle } from '../lib/usePageTitle'
 import { formatCount, formatDuration, getProfileTimeZone } from '../lib/dates'
@@ -160,6 +161,9 @@ const Skills = () => {
 
   return (
     <div className="space-y-8">
+      <div className="lg:hidden">
+        <ProgressSwitch />
+      </div>
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="max-w-2xl">
           <h1 className="text-headline font-semibold text-ink">Skills</h1>

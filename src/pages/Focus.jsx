@@ -223,7 +223,7 @@ const Focus = () => {
 
   // Report immersion to shell.
   useEffect(() => {
-    setImmersion({ active: Boolean(timer), dimmed: Boolean(timer) && idleDimmed })
+    // Immersion removed
   }, [timer, idleDimmed, setImmersion])
 
   useEffect(() => () => setImmersion({ active: false, dimmed: false }), [setImmersion])

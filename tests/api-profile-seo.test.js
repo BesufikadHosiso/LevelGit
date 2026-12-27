@@ -26,13 +26,17 @@ const PROFILE = {
 
 let fetchCalls
 let profileResponse
+let indexStatus
 let envCopy
+let originalConsoleError
 
 function metaTag(html, pattern) {
   return html.match(pattern)?.[0] ?? ''
 }
 
 beforeEach(() => {
+  originalConsoleError = console.error
+  console.error = () => {}
   envCopy = {}
   for (const key of ['VERCEL_ENV', 'VERCEL_URL']) {
     if (globalThis.process.env[key] !== undefined) {
@@ -44,13 +48,18 @@ beforeEach(() => {
 
   fetchCalls = []
   profileResponse = { status: 200, rows: [PROFILE] }
+  indexStatus = 200
   globalThis.fetch = async (input, init) => {
     const url = String(input)
     fetchCalls.push({ url, init })
     if (url.endsWith('/index.html')) {
-      return new Response(HTML, { status: 200, headers: { 'content-type': 'text/html; charset=utf-8' } })
+      return new Response(HTML, {
+        status: indexStatus,
+        headers: { 'content-type': 'text/html; charset=utf-8' },
+      })
     }
     if (url.includes('/rest/v1/profiles')) {
+      if (profileResponse.error) throw profileResponse.error
       return new Response(JSON.stringify(profileResponse.rows), {
         status: profileResponse.status,
         headers: { 'content-type': 'application/json' },
@@ -61,6 +70,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+  console.error = originalConsoleError
   globalThis.fetch = fetch
   delete globalThis.process.env.VERCEL_ENV
   delete globalThis.process.env.VERCEL_URL
@@ -154,4 +164,42 @@ test('preview deployments emit their own canonical origin', async () => {
 
   assert.equal(response.status, 200)
   assert.match(metaTag(html, /<link rel="canonical"[^>]*>/), /href="https:\/\/levelgit-git-fix\.vercel\.app\/u\/maya"/)
+})
+
+test('successful and 404 responses use the short cache window', async () => {
+  const ok = await requestProfile('/u/maya', { params: { username: 'maya' } })
+  assert.equal(ok.response.status, 200)
+  assert.equal(ok.response.headers.get('cache-control'), 'public, max-age=0, s-maxage=60, stale-while-revalidate=120')
+
+  profileResponse.rows = []
+  const missing = await requestProfile('/u/maya', { params: { username: 'maya' } })
+  assert.equal(missing.response.status, 404)
+  assert.equal(missing.response.headers.get('cache-control'), 'public, max-age=0, s-maxage=60, stale-while-revalidate=120')
+})
+
+test('database failure returns 503 with Retry-After and no noindex', async () => {
+  for (const failure of [{ status: 503, rows: [] }, { error: new Error('network down') }]) {
+    profileResponse = failure
+    const { response, html } = await requestProfile('/u/maya', { params: { username: 'maya' } })
+
+    assert.equal(response.status, 503)
+    assert.equal(response.headers.get('retry-after'), '60')
+    assert.equal(response.headers.get('cache-control'), 'no-store')
+    assert.equal(response.headers.get('x-robots-tag'), null)
+    assert.match(metaTag(html, /<meta name="robots"[^>]*>/), /index, follow/)
+    assert.equal(metaTag(html, /<link rel="canonical"[^>]*>/), '')
+    assert.doesNotMatch(html, /href="https:\/\/levelgit\.vercel\.app\/"|Profile not found|ProfilePage|Maya Okafor/)
+  }
+})
+
+test('shell failure returns 503 without noindex', async () => {
+  indexStatus = 503
+  const { response, html } = await requestProfile('/u/maya', { params: { username: 'maya' } })
+
+  assert.equal(response.status, 503)
+  assert.equal(response.headers.get('retry-after'), '60')
+  assert.equal(response.headers.get('cache-control'), 'no-store')
+  assert.equal(response.headers.get('x-robots-tag'), null)
+  assert.equal(metaTag(html, /<link rel="canonical"[^>]*>/), '')
+  assert.doesNotMatch(html, /noindex|Profile not found/)
 })

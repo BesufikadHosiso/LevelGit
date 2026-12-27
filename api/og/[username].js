@@ -1,50 +1,21 @@
+import {
+  SITE_URL,
+  escapeHtml as escapeXml,
+  initialsFor,
+  isTrustedAvatarUrl,
+  normalizeUsername,
+  trimText,
+} from '../../src/lib/seo.js'
+
 export const config = { runtime: 'edge' }
 
-const SITE_URL = 'https://levelgit.vercel.app'
-const USERNAME_RE = /^[a-z0-9_]{3,24}$/
 const FALLBACK_SUPABASE_URL = 'https://ovkwkyhffkxdpygqrrmb.supabase.co'
 const FALLBACK_SUPABASE_ANON_KEY = 'sb_publishable_ORBwQee-1uZawHoIyxp9GA_MQ33R2bj'
+const CACHE_SOON = 'public, max-age=0, s-maxage=60, stale-while-revalidate=120'
+const RETRY_AFTER_SECONDS = '60'
+const ALLOWED_AVATAR_TYPES = new Set(['image/png', 'image/jpeg', 'image/jpg', 'image/webp', 'image/gif'])
 
-function normalizeUsername(value) {
-  const username = String(value || '').trim().toLowerCase()
-  return USERNAME_RE.test(username) ? username : ''
-}
-
-function escapeXml(value) {
-  return String(value ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;')
-}
-
-function trimText(value, max = 160) {
-  const text = String(value ?? '').replace(/\s+/g, ' ').trim()
-  if (!text) return ''
-  return text.length > max ? `${text.slice(0, max - 1).trimEnd()}…` : text
-}
-
-function initialsFor(name) {
-  const parts = String(name || '').trim().split(/\s+/).filter(Boolean)
-  if (parts.length === 0) return 'LG'
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase()
-  return `${parts[0][0] || ''}${parts[parts.length - 1][0] || ''}`.toUpperCase()
-}
-
-function isTrustedAvatarUrl(value) {
-  if (!value) return false
-  try {
-    const url = new URL(String(value))
-    if (url.protocol !== 'https:') return false
-    const host = url.hostname.toLowerCase()
-    if (host === 'avatars.githubusercontent.com' || host === 'github.com' || host === 'user-images.githubusercontent.com') return true
-    if (host.endsWith('.supabase.co') && url.pathname.startsWith('/storage/v1/object/public/')) return true
-    return false
-  } catch {
-    return false
-  }
-}
+class UpstreamError extends Error {}
 
 function getSupabaseConfig() {
   const e = globalThis.process?.env ?? {}
@@ -56,7 +27,7 @@ function getSupabaseConfig() {
 
 async function fetchPublicProfile(username) {
   const { supabaseUrl, anonKey } = getSupabaseConfig()
-  if (!supabaseUrl || !anonKey) return null
+  if (!supabaseUrl || !anonKey) throw new UpstreamError('Supabase is not configured')
   const url = new URL('/rest/v1/profiles', supabaseUrl)
   url.searchParams.set('username', `eq.${username}`)
   url.searchParams.set('is_public', 'eq.true')
@@ -65,7 +36,7 @@ async function fetchPublicProfile(username) {
   const response = await fetch(url.toString(), {
     headers: { apikey: anonKey, Authorization: `Bearer ${anonKey}` },
   })
-  if (!response.ok) return null
+  if (!response.ok) throw new UpstreamError(`Supabase profiles request failed (${response.status})`)
   const rows = await response.json()
   return rows?.[0] ?? null
 }
@@ -77,8 +48,8 @@ async function fetchAvatarDataUrl(url) {
   try {
     const res = await fetch(url, { signal: controller.signal, redirect: 'follow' })
     if (!res.ok) return null
-    const contentType = (res.headers.get('content-type') || '').split(';')[0].trim()
-    if (!contentType.startsWith('image/')) return null
+    const contentType = (res.headers.get('content-type') || '').split(';')[0].trim().toLowerCase()
+    if (!ALLOWED_AVATAR_TYPES.has(contentType)) return null
     const length = Number(res.headers.get('content-length') || 0)
     if (length > 2_000_000) return null
     const buf = await res.arrayBuffer()
@@ -94,7 +65,7 @@ async function fetchAvatarDataUrl(url) {
   }
 }
 
-function svgFrame({ title, subtitle, handle = '', avatarData = null, initials = 'LG', footer = 'Version control your growth.', noindex = false }) {
+function svgFrame({ title, subtitle, handle = '', avatarData = null, initials = 'LG', footer = 'Version control your growth.', status = 200, noindex = false }) {
   const safeTitle = escapeXml(title)
   const safeSubtitle = escapeXml(subtitle)
   const safeHandle = escapeXml(handle)
@@ -141,20 +112,24 @@ function svgFrame({ title, subtitle, handle = '', avatarData = null, initials = 
 </svg>`
 
   return new Response(body, {
-    status: noindex ? 404 : 200,
+    status,
     headers: {
       'content-type': 'image/svg+xml; charset=utf-8',
-      'cache-control': noindex
-        ? 'public, max-age=0, s-maxage=60, stale-while-revalidate=300'
-        : 'public, max-age=0, s-maxage=300, stale-while-revalidate=600',
-      'x-robots-tag': noindex ? 'noindex, nofollow' : 'index, follow',
+      'cache-control': status === 503 ? 'no-store' : CACHE_SOON,
+      ...(status === 503 ? { 'retry-after': RETRY_AFTER_SECONDS } : {}),
+      ...(noindex ? { 'x-robots-tag': 'noindex, nofollow' } : {}),
     },
   })
 }
 
 export default async function handler(request, context) {
   const fromPath = request.url.match(/\/api\/og\/([^/]+?)(?:\.(?:png|svg))?(?:[?#].*)?$/)?.[1]
-  const raw = decodeURIComponent(context?.params?.username || fromPath || '')
+  let raw
+  try {
+    raw = decodeURIComponent(context?.params?.username || fromPath || '')
+  } catch {
+    raw = ''
+  }
   const username = normalizeUsername(raw)
 
   if (!username) {
@@ -162,16 +137,29 @@ export default async function handler(request, context) {
       title: 'Profile not available',
       subtitle: 'This public profile could not be found.',
       initials: 'LG',
+      status: 404,
       noindex: true,
     })
   }
 
-  const profile = await fetchPublicProfile(username).catch(() => null)
-  if (!profile) {
+  let profile
+  try {
+    profile = await fetchPublicProfile(username)
+  } catch (error) {
+    console.error('Public OG profile lookup failed:', error)
+    return svgFrame({
+      title: 'Profile temporarily unavailable',
+      subtitle: 'This preview could not be loaded right now. Please try again shortly.',
+      initials: 'LG',
+      status: 503,
+    })
+  }
+  if (!profile || !profile.is_public) {
     return svgFrame({
       title: 'Profile not available',
       subtitle: 'This public profile could not be found.',
       initials: 'LG',
+      status: 404,
       noindex: true,
     })
   }
@@ -188,6 +176,5 @@ export default async function handler(request, context) {
     handle,
     avatarData,
     initials: initialsFor(displayName),
-    noindex: false,
   })
 }

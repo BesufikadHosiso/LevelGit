@@ -1,10 +1,20 @@
-import { buildProfileMeta, injectMeta, siteUrlForRequest } from '../../src/lib/profileSeo.js'
+import {
+  buildProfileMeta,
+  buildUnavailableMeta,
+  injectMeta,
+  siteUrlForRequest,
+} from '../../src/lib/profileSeo.js'
 import { isTrustedAvatarUrl, normalizeUsername } from '../../src/lib/seo.js'
 
 export const config = { runtime: 'edge' }
 
 const FALLBACK_SUPABASE_URL = 'https://ovkwkyhffkxdpygqrrmb.supabase.co'
 const FALLBACK_SUPABASE_ANON_KEY = 'sb_publishable_ORBwQee-1uZawHoIyxp9GA_MQ33R2bj'
+const CACHE_SOON = 'public, max-age=0, s-maxage=60, stale-while-revalidate=120'
+const RETRY_AFTER_SECONDS = '60'
+const EMPTY_HTML = '<!doctype html><html><head></head><body></body></html>'
+
+class UpstreamError extends Error {}
 
 function getSupabaseConfig() {
   const e = globalThis.process?.env ?? {}
@@ -28,7 +38,7 @@ function safeDecode(value) {
 
 async function fetchPublicProfile(username) {
   const { supabaseUrl, anonKey } = getSupabaseConfig()
-  if (!supabaseUrl || !anonKey) return null
+  if (!supabaseUrl || !anonKey) throw new UpstreamError('Supabase is not configured')
   const url = new URL('/rest/v1/profiles', supabaseUrl)
   url.searchParams.set('username', `eq.${username}`)
   url.searchParams.set('is_public', 'eq.true')
@@ -37,9 +47,21 @@ async function fetchPublicProfile(username) {
   const response = await fetch(url.toString(), {
     headers: { apikey: anonKey, Authorization: `Bearer ${anonKey}` },
   })
-  if (!response.ok) return null
+  if (!response.ok) throw new UpstreamError(`Supabase profiles request failed (${response.status})`)
   const rows = await response.json()
   return rows?.[0] ?? null
+}
+
+function unavailableResponse(html, siteUrl) {
+  const out = injectMeta(html || EMPTY_HTML, buildUnavailableMeta({ siteUrl }))
+  return new Response(out, {
+    status: 503,
+    headers: {
+      'content-type': 'text/html; charset=utf-8',
+      'cache-control': 'no-store',
+      'retry-after': RETRY_AFTER_SECONDS,
+    },
+  })
 }
 
 export default async function handler(request, context) {
@@ -48,22 +70,30 @@ export default async function handler(request, context) {
   const username = normalizeUsername(raw)
   const base = new URL(request.url)
   const indexUrl = new URL('/index.html', base.origin)
+  const siteUrl = siteUrlForRequest(request)
 
   let html
   try {
     const indexRes = await fetch(indexUrl.toString(), { headers: { accept: 'text/html' } })
+    if (!indexRes.ok) throw new UpstreamError(`Index request failed (${indexRes.status})`)
     html = await indexRes.text()
-  } catch {
-    return new Response('Not found', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' } })
+  } catch (error) {
+    console.error('Public profile shell request failed:', error)
+    return unavailableResponse(null, siteUrl)
   }
 
   let profile = null
-  if (username) profile = await fetchPublicProfile(username).catch(() => null)
+  try {
+    if (username) profile = await fetchPublicProfile(username)
+  } catch (error) {
+    console.error('Public profile lookup failed:', error)
+    return unavailableResponse(html, siteUrl)
+  }
   if (profile && !isTrustedAvatarUrl(profile.avatar_url)) profile = { ...profile, avatar_url: '' }
 
   const meta = buildProfileMeta(
     profile ? { ...profile, username } : { username: username || raw, is_public: false },
-    { siteUrl: siteUrlForRequest(request) },
+    { siteUrl },
   )
   const out = injectMeta(html, meta)
 
@@ -71,11 +101,12 @@ export default async function handler(request, context) {
     status: meta.status,
     headers: {
       'content-type': 'text/html; charset=utf-8',
-      'cache-control':
-        meta.status === 200
-          ? 'public, max-age=0, s-maxage=300, stale-while-revalidate=600'
-          : 'public, max-age=0, s-maxage=60, stale-while-revalidate=300',
-      'x-robots-tag': meta.noindex ? 'noindex, nofollow' : 'index, follow',
+      'cache-control': CACHE_SOON,
+      ...(meta.noindex
+        ? { 'x-robots-tag': 'noindex, nofollow' }
+        : meta.status === 200
+          ? { 'x-robots-tag': 'index, follow' }
+          : {}),
     },
   })
 }

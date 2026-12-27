@@ -84,6 +84,19 @@ export function siteUrlForRequest(request) {
   return SITE_URL
 }
 
+export function buildUnavailableMeta({ siteUrl = SITE_URL } = {}) {
+  return {
+    status: 503,
+    title: 'LevelGit is temporarily unavailable',
+    description: 'Profiles could not be loaded right now. Please try again shortly.',
+    url: null,
+    image: `${siteUrl}/og-levelgit-v2.png`,
+    type: 'website',
+    noindex: false,
+    jsonLd: null,
+  }
+}
+
 export function injectMeta(html, { title, description, url, image, type = 'website', noindex = false, jsonLd = null }) {
   let out = String(html)
   // Replacement callbacks prevent `$&`, `$'` and `` $` `` in user text from
@@ -97,11 +110,19 @@ export function injectMeta(html, { title, description, url, image, type = 'websi
   out = out.replace(/<title>[^<]*<\/title>/i, () => `<title>${escapeHtml(title)}</title>`)
   upsert(/<meta\s+name="description"[^>]*>/i, `<meta name="description" content="${escapeHtml(description)}" />`)
   upsert(/<meta\s+name="robots"[^>]*>/i, `<meta name="robots" content="${noindex ? 'noindex, nofollow' : 'index, follow'}" />`)
-  upsert(/<link\s+rel="canonical"[^>]*>/i, `<link rel="canonical" href="${escapeHtml(url)}" />`)
+  if (url) {
+    upsert(/<link\s+rel="canonical"[^>]*>/i, `<link rel="canonical" href="${escapeHtml(url)}" />`)
+  } else {
+    out = out.replace(/<link\s+rel="canonical"[^>]*>/gi, '')
+  }
   upsert(/<meta\s+property="og:title"[^>]*>/i, `<meta property="og:title" content="${escapeHtml(title)}" />`)
   upsert(/<meta\s+property="og:description"[^>]*>/i, `<meta property="og:description" content="${escapeHtml(description)}" />`)
   upsert(/<meta\s+property="og:type"[^>]*>/i, `<meta property="og:type" content="${escapeHtml(type)}" />`)
-  upsert(/<meta\s+property="og:url"[^>]*>/i, `<meta property="og:url" content="${escapeHtml(url)}" />`)
+  if (url) {
+    upsert(/<meta\s+property="og:url"[^>]*>/i, `<meta property="og:url" content="${escapeHtml(url)}" />`)
+  } else {
+    out = out.replace(/<meta\s+property="og:url"[^>]*>/gi, '')
+  }
   upsert(/<meta\s+property="og:image"[^>]*>/i, `<meta property="og:image" content="${escapeHtml(image)}" />`)
   upsert(/<meta\s+name="twitter:card"[^>]*>/i, `<meta name="twitter:card" content="summary_large_image" />`)
   upsert(/<meta\s+name="twitter:title"[^>]*>/i, `<meta name="twitter:title" content="${escapeHtml(title)}" />`)

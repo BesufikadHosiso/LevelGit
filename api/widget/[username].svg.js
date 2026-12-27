@@ -12,12 +12,15 @@ const FALLBACK_SUPABASE_ANON_KEY =
 
 const svgHeaders = {
   'Content-Type': 'image/svg+xml; charset=utf-8',
-  'Cache-Control': 'public, max-age=0, s-maxage=300, stale-while-revalidate=600',
+  'Cache-Control': 'public, max-age=0, s-maxage=60, stale-while-revalidate=120',
   'Access-Control-Allow-Origin': '*',
 }
 
 function svgResponse(body, status = 200) {
-  return new Response(body, { status, headers: svgHeaders })
+  return new Response(body, {
+    status,
+    headers: status >= 500 ? { ...svgHeaders, 'Cache-Control': 'no-store' } : svgHeaders,
+  })
 }
 
 export default async function handler(request, context) {

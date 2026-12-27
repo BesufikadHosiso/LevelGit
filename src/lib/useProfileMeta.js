@@ -1,15 +1,19 @@
 import { useEffect } from 'react'
-import { DEFAULT_DESCRIPTION, DEFAULT_TITLE, SITE_URL, normalizeUsername, profileDescription, profileTitle } from './seo'
+import { DEFAULT_DESCRIPTION, DEFAULT_TITLE, SITE_URL } from './seo'
+import { buildProfileMeta, buildWrappedMeta } from './profileSeo'
 
 function upsertMeta(attribute, key, content) {
   let element = document.head.querySelector(`meta[${attribute}="${key}"]`)
+  if (content === null) {
+    element?.remove()
+    return
+  }
   if (!element) {
     element = document.createElement('meta')
     element.setAttribute(attribute, key)
     document.head.appendChild(element)
   }
   element.setAttribute('content', content)
-  return element
 }
 
 function readMeta(attribute, key, fallback = '') {
@@ -18,13 +22,16 @@ function readMeta(attribute, key, fallback = '') {
 
 function upsertLink(rel, href) {
   let element = document.head.querySelector(`link[rel="${rel}"]`)
+  if (href === null) {
+    element?.remove()
+    return
+  }
   if (!element) {
     element = document.createElement('link')
     element.setAttribute('rel', rel)
     document.head.appendChild(element)
   }
   element.setAttribute('href', href)
-  return element
 }
 
 function readLink(rel, fallback = '') {
@@ -32,10 +39,18 @@ function readLink(rel, fallback = '') {
 }
 
 /**
- * Client-side per-profile metadata. Server-injected tags are the crawler-safe
- * source; this keeps tags accurate after client navigation.
+ * Client-side per-profile metadata uses the same builders as the Edge handler
+ * so tags stay accurate after client navigation.
  */
-export function useProfileMeta({ username, displayName, bio, goal, avatarUrl, isPublic }) {
+export function useProfileMeta({
+  username,
+  displayName,
+  bio,
+  goal,
+  avatarUrl,
+  isPublic,
+  wrappedPeriod = '',
+}) {
   useEffect(() => {
     if (!username) return undefined
 
@@ -44,51 +59,41 @@ export function useProfileMeta({ username, displayName, bio, goal, avatarUrl, is
       title: document.title,
       description: readMeta('name', 'description', DEFAULT_DESCRIPTION),
       robots: readMeta('name', 'robots', 'index, follow'),
-      canonical: readLink('canonical', `${baseUrl}/`),
+      canonical: readLink('canonical', null),
       ogTitle: readMeta('property', 'og:title', DEFAULT_TITLE),
       ogDescription: readMeta('property', 'og:description', DEFAULT_DESCRIPTION),
       ogType: readMeta('property', 'og:type', 'website'),
-      ogUrl: readMeta('property', 'og:url', `${baseUrl}/`),
+      ogUrl: readMeta('property', 'og:url', null),
       ogImage: readMeta('property', 'og:image', `${baseUrl}/og-levelgit-v2.png`),
       twitterTitle: readMeta('name', 'twitter:title', DEFAULT_TITLE),
       twitterDescription: readMeta('name', 'twitter:description', DEFAULT_DESCRIPTION),
       twitterImage: readMeta('name', 'twitter:image', `${baseUrl}/og-levelgit-v2.png`),
     }
 
-    const canonicalName = normalizeUsername(username)
-    const url = canonicalName ? `${baseUrl}/u/${canonicalName}` : `${baseUrl}/`
-
-    if (!isPublic) {
-      document.title = 'Profile not found · LevelGit'
-      upsertMeta('name', 'description', 'This LevelGit profile is not available.')
-      upsertMeta('name', 'robots', 'noindex, nofollow')
-      upsertLink('canonical', url)
-      upsertMeta('property', 'og:title', 'Profile not found · LevelGit')
-      upsertMeta('property', 'og:description', 'This LevelGit profile is not available.')
-      upsertMeta('property', 'og:type', 'website')
-      upsertMeta('property', 'og:url', url)
-      upsertMeta('property', 'og:image', `${baseUrl}/og-levelgit-v2.png`)
-      upsertMeta('name', 'twitter:title', 'Profile not found · LevelGit')
-      upsertMeta('name', 'twitter:description', 'This LevelGit profile is not available.')
-      upsertMeta('name', 'twitter:image', `${baseUrl}/og-levelgit-v2.png`)
-    } else {
-      const profile = { username: canonicalName, display_name: displayName, bio, goal }
-      const title = profileTitle(profile)
-      const description = profileDescription(profile)
-      const image = `${baseUrl}/api/og/${encodeURIComponent(canonicalName)}.png`
-      document.title = title
-      upsertMeta('name', 'description', description)
-      upsertMeta('name', 'robots', 'index, follow')
-      upsertLink('canonical', url)
-      upsertMeta('property', 'og:title', title)
-      upsertMeta('property', 'og:description', description)
-      upsertMeta('property', 'og:type', 'profile')
-      upsertMeta('property', 'og:url', url)
-      upsertMeta('property', 'og:image', image)
-      upsertMeta('name', 'twitter:title', title)
-      upsertMeta('name', 'twitter:description', description)
-      upsertMeta('name', 'twitter:image', image)
+    const profile = {
+      username: String(username).trim().toLowerCase(),
+      display_name: displayName,
+      bio,
+      goal,
+      avatar_url: avatarUrl,
+      is_public: Boolean(isPublic),
     }
+    const meta = wrappedPeriod
+      ? buildWrappedMeta(isPublic ? profile : null, { period: wrappedPeriod, siteUrl: baseUrl })
+      : buildProfileMeta(profile, { siteUrl: baseUrl })
+
+    document.title = meta.title
+    upsertMeta('name', 'description', meta.description)
+    upsertMeta('name', 'robots', meta.noindex ? 'noindex, nofollow' : 'index, follow')
+    upsertLink('canonical', meta.url)
+    upsertMeta('property', 'og:title', meta.title)
+    upsertMeta('property', 'og:description', meta.description)
+    upsertMeta('property', 'og:type', meta.type)
+    upsertMeta('property', 'og:url', meta.url)
+    upsertMeta('property', 'og:image', meta.image)
+    upsertMeta('name', 'twitter:title', meta.title)
+    upsertMeta('name', 'twitter:description', meta.description)
+    upsertMeta('name', 'twitter:image', meta.image)
 
     return () => {
       document.title = previous.title
@@ -104,5 +109,5 @@ export function useProfileMeta({ username, displayName, bio, goal, avatarUrl, is
       upsertMeta('name', 'twitter:description', previous.twitterDescription)
       upsertMeta('name', 'twitter:image', previous.twitterImage)
     }
-  }, [username, displayName, bio, goal, avatarUrl, isPublic])
+  }, [username, displayName, bio, goal, avatarUrl, isPublic, wrappedPeriod])
 }

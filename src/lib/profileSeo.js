@@ -8,7 +8,9 @@ import {
   normalizeUsername,
   profileDescription,
   profileTitle,
+  trimText,
 } from './seo.js'
+import { isWrappedPeriod } from './wrapped.js'
 
 export function buildProfileMeta(profile, { siteUrl = SITE_URL } = {}) {
   if (!profile?.username) {
@@ -16,7 +18,7 @@ export function buildProfileMeta(profile, { siteUrl = SITE_URL } = {}) {
       status: 404,
       title: 'Profile not found · LevelGit',
       description: 'This LevelGit profile is not available.',
-      url: `${siteUrl}/u/profile`,
+      url: `${siteUrl}/`,
       image: `${siteUrl}/og-levelgit-v2.png`,
       type: 'website',
       noindex: true,
@@ -84,7 +86,7 @@ export function siteUrlForRequest(request) {
   return SITE_URL
 }
 
-export function buildUnavailableMeta({ siteUrl = SITE_URL } = {}) {
+export function buildUnavailableMeta({ siteUrl = SITE_URL, noindex = false } = {}) {
   return {
     status: 503,
     title: 'LevelGit is temporarily unavailable',
@@ -92,7 +94,41 @@ export function buildUnavailableMeta({ siteUrl = SITE_URL } = {}) {
     url: null,
     image: `${siteUrl}/og-levelgit-v2.png`,
     type: 'website',
-    noindex: false,
+    noindex,
+    jsonLd: null,
+  }
+}
+
+/** Wrapped is always noindex, with a public preview and no personal data on 404. */
+export function buildWrappedMeta(profile, { period, siteUrl = SITE_URL } = {}) {
+  const username = normalizeUsername(profile?.username)
+  const safePeriod = isWrappedPeriod(period) ? period : ''
+
+  if (!username || !profile?.is_public || !safePeriod) {
+    return {
+      status: 404,
+      title: 'Profile not found · LevelGit',
+      description: 'This LevelGit profile is not available.',
+      url: null,
+      image: `${siteUrl}/og-levelgit-v2.png`,
+      type: 'website',
+      noindex: true,
+      jsonLd: null,
+    }
+  }
+
+  const name = trimText(profile.display_name, 60) || `@${username}`
+  const periodLabel = safePeriod === 'week' ? 'weekly' : 'monthly'
+  return {
+    status: 200,
+    title: `${name} (@${username}) · ${periodLabel} wrapped · LevelGit`,
+    description:
+      trimText(profile.bio || profile.goal, 120) ||
+      `${name} is sharing a ${periodLabel} learning wrapped on LevelGit.`,
+    url: `${siteUrl}/u/${username}/wrapped/${safePeriod}`,
+    image: `${siteUrl}/api/og/${encodeURIComponent(username)}.png`,
+    type: 'website',
+    noindex: true,
     jsonLd: null,
   }
 }

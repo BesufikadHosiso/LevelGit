@@ -1,10 +1,12 @@
 import {
   buildProfileMeta,
   buildUnavailableMeta,
+  buildWrappedMeta,
   injectMeta,
   siteUrlForRequest,
 } from '../../src/lib/profileSeo.js'
 import { isTrustedAvatarUrl, normalizeUsername } from '../../src/lib/seo.js'
+import { isWrappedPeriod } from '../../src/lib/wrapped.js'
 
 export const config = { runtime: 'edge' }
 
@@ -52,25 +54,45 @@ async function fetchPublicProfile(username) {
   return rows?.[0] ?? null
 }
 
-function unavailableResponse(html, siteUrl) {
-  const out = injectMeta(html || EMPTY_HTML, buildUnavailableMeta({ siteUrl }))
+function unavailableResponse(html, siteUrl, noindex = false) {
+  const out = injectMeta(html || EMPTY_HTML, buildUnavailableMeta({ siteUrl, noindex }))
   return new Response(out, {
     status: 503,
     headers: {
       'content-type': 'text/html; charset=utf-8',
       'cache-control': 'no-store',
       'retry-after': RETRY_AFTER_SECONDS,
+      ...(noindex ? { 'x-robots-tag': 'noindex, nofollow' } : {}),
+    },
+  })
+}
+
+function metaResponse(html, meta) {
+  return new Response(injectMeta(html, meta), {
+    status: meta.status,
+    headers: {
+      'content-type': 'text/html; charset=utf-8',
+      'cache-control': CACHE_SOON,
+      ...(meta.noindex
+        ? { 'x-robots-tag': 'noindex, nofollow' }
+        : meta.status === 200
+          ? { 'x-robots-tag': 'index, follow' }
+          : {}),
     },
   })
 }
 
 export default async function handler(request, context) {
-  const fromPath = request.url.match(/\/u\/([^/?#]+)/)?.[1]
+  const base = new URL(request.url)
+  const fromPath = base.pathname.match(/(?:^|\/)u\/([^/]+)(?:\/wrapped\/([^/]+))?/)?.[1]
+  const wrappedFromPath = base.pathname.match(/(?:^|\/)u\/[^/]+\/wrapped\/([^/]+)/)?.[1]
   const raw = safeDecode(context?.params?.username || fromPath || '')
   const username = normalizeUsername(raw)
-  const base = new URL(request.url)
   const indexUrl = new URL('/index.html', base.origin)
   const siteUrl = siteUrlForRequest(request)
+  const wrappedPeriod = base.searchParams.get('wrapped') ?? wrappedFromPath ?? null
+  const isWrapped = wrappedPeriod !== null
+  const validWrappedPeriod = isWrappedPeriod(wrappedPeriod)
 
   let html
   try {
@@ -79,7 +101,24 @@ export default async function handler(request, context) {
     html = await indexRes.text()
   } catch (error) {
     console.error('Public profile shell request failed:', error)
-    return unavailableResponse(null, siteUrl)
+    return unavailableResponse(null, siteUrl, isWrapped)
+  }
+
+  if (isWrapped) {
+    let profile = null
+    if (username && validWrappedPeriod) {
+      try {
+        profile = await fetchPublicProfile(username)
+      } catch (error) {
+        console.error('Public wrapped profile lookup failed:', error)
+        return unavailableResponse(html, siteUrl, true)
+      }
+    }
+    const meta = buildWrappedMeta(profile ? { ...profile, username } : null, {
+      period: wrappedPeriod,
+      siteUrl,
+    })
+    return metaResponse(html, meta)
   }
 
   let profile = null
@@ -95,18 +134,5 @@ export default async function handler(request, context) {
     profile ? { ...profile, username } : { username: username || raw, is_public: false },
     { siteUrl },
   )
-  const out = injectMeta(html, meta)
-
-  return new Response(out, {
-    status: meta.status,
-    headers: {
-      'content-type': 'text/html; charset=utf-8',
-      'cache-control': CACHE_SOON,
-      ...(meta.noindex
-        ? { 'x-robots-tag': 'noindex, nofollow' }
-        : meta.status === 200
-          ? { 'x-robots-tag': 'index, follow' }
-          : {}),
-    },
-  })
+  return metaResponse(html, meta)
 }

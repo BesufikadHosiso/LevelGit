@@ -1,6 +1,6 @@
 # Deployment & Launch Checklist
 
-Deploy target: Vercel (static Vite build + `api/` serverless functions) and Supabase (Auth, Postgres, Storage, Edge Functions).
+Deploy target: Vercel (static Vite build + `api/` Edge functions) and Supabase (Auth, Postgres, Storage, Edge Functions).
 
 ## 1. Supabase
 
@@ -18,7 +18,8 @@ Deploy target: Vercel (static Vite build + `api/` serverless functions) and Supa
   - `VITE_SUPABASE_ANON_KEY` (publishable key only; never a service-role key)
   - `VITE_APP_URL` (production origin, used for share/referral links)
   - Optional widget overrides: `SUPABASE_URL`, `SUPABASE_ANON_KEY`
-- [ ] `vercel.json` keeps SPA rewrites and routes `/api/widget/:username.svg` to the widget function.
+- [ ] `vercel.json` keeps SPA rewrites, `/u/:username` and `/u/:username/wrapped/:period` → `/api/u/:username` (wrapped via `?wrapped=:period`), `/sitemap.xml` → `/api/sitemap.xml`, `/api/og/:username.png` → `/api/og/:username`, and `/api/widget/:username.svg` → `/api/widget/:username`.
+- [ ] After deploying, submit `https://levelgit.vercel.app/sitemap.xml` in Google Search Console; verify `/u/<public-user>` returns 200 with name in `<title>` and `index, follow`, while `/u/<public-user>/wrapped/month` returns 200 with `noindex, nofollow` and a wrapped canonical (never homepage), and private/missing profiles return 404 + `noindex`.
 - [ ] Redeploy after env changes (Vite inlines `VITE_*` at build time).
 
 ## 3. Production smoke test
@@ -30,7 +31,7 @@ Deploy target: Vercel (static Vite build + `api/` serverless functions) and Supa
 - [ ] Make the profile public → `/u/<username>` and `/u/<username>/wrapped/month` load logged out.
 - [ ] `/[username]/api/widget/<username>.svg` renders the README badge.
 - [ ] Wrapped → Download PNG produces a 2160×3840 file.
-- [ ] Public profile hidden when `is_public = false`.
+- [ ] Public profile hidden when `is_public = false` (404 + `noindex` on `/u/<username>`, `/u/<username>/wrapped/month`, `/api/og/<username>.png`, and no entry in `/sitemap.xml`).
 
 ## 4. Automated checks before merging
 

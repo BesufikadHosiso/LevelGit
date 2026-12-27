@@ -12,7 +12,7 @@ import {
 import { useWrappedData } from '../features/wrapped/queries'
 import { getProfileTimeZone, todayKeyInTimeZone } from '../lib/dates'
 import { summarizeWrapped, isWrappedPeriod } from '../lib/wrapped'
-import { usePageTitle } from '../lib/usePageTitle'
+import { useProfileMeta } from '../lib/useProfileMeta'
 
 const PublicWrapped = () => {
   const { username = '', period = 'month' } = useParams()
@@ -56,7 +56,15 @@ const PublicWrapped = () => {
     [normalizedPeriod, todayKey, timeZone],
   )
 
-  usePageTitle(`${activeProfile?.display_name || `@${username}`} · Wrapped · LevelGit`)
+  useProfileMeta({
+    username: activeProfile?.username || username,
+    displayName: activeProfile?.display_name,
+    bio: activeProfile?.bio,
+    goal: activeProfile?.goal,
+    avatarUrl: activeProfile?.avatar_url,
+    isPublic: Boolean(profile?.is_public) && !isSample,
+    wrappedPeriod: normalizedPeriod,
+  })
 
   if (!isWrappedPeriod(period)) {
     return <Navigate to={`/u/${username}/wrapped/month`} replace />

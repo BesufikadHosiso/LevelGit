@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { buildProfileMeta, injectMeta } from './profileSeo.js'
+import { buildProfileMeta, buildWrappedMeta, injectMeta, siteUrlForRequest } from './profileSeo.js'
 
 const HTML = `<!doctype html><html><head>
 <title>Old</title>
@@ -79,4 +79,90 @@ test('injectMeta marks missing profile as noindex generic', () => {
   assert.match(html, /Profile not found · LevelGit/)
   assert.match(html, /<meta name="robots" content="noindex, nofollow" \/>/)
   assert.doesNotMatch(html, /missing bio|Secret/)
+})
+
+test('injectMeta keeps replacement-pattern characters in user text literal', () => {
+  const meta = buildProfileMeta({
+    username: 'Maya',
+    display_name: 'A $& B $1 $$',
+    bio: "Cost $' and $` plus <script>alert(1)</script>",
+    is_public: true,
+  })
+  const html = injectMeta(HTML, meta)
+
+  assert.match(html, /<title>A \$&amp; B \$1 \$\$ \(@maya\) · LevelGit<\/title>/)
+  assert.match(html, /content="Cost \$&#39; and \$` plus &lt;script&gt;alert\(1\)&lt;\/script&gt;" \/>/)
+  assert.doesNotMatch(html, /<title>Old<\/title>/)
+  assert.doesNotMatch(html, /<script>alert/)
+})
+
+test('injectMeta escapes JSON-LD script terminators and keeps valid JSON', () => {
+  const meta = buildProfileMeta({
+    username: 'maya',
+    display_name: 'Maya </script><script>alert(1)</script>',
+    bio: `Line${String.fromCharCode(0x2028, 0x2029)} "quoted"`,
+    is_public: true,
+  })
+  const html = injectMeta(HTML, meta)
+  const scripts = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+
+  assert.equal(scripts.length, 1)
+  const jsonLd = JSON.parse(scripts[0][1])
+  assert.equal(jsonLd.mainEntity.name, 'Maya </script><script>alert(1)</script>')
+  assert.equal(jsonLd.mainEntity.description, 'Line "quoted"')
+  assert.doesNotMatch(scripts[0][1], /<\/script>/)
+})
+
+test('buildWrappedMeta is noindex with a wrapped canonical and public preview', () => {
+  const meta = buildWrappedMeta(
+    { username: 'Maya', display_name: 'Maya <Dev>', bio: 'Building in public', is_public: true },
+    { period: 'week' },
+  )
+  const html = injectMeta(HTML, meta)
+
+  assert.equal(meta.status, 200)
+  assert.equal(meta.noindex, true)
+  assert.equal(meta.url, 'https://levelgit.vercel.app/u/maya/wrapped/week')
+  assert.equal(meta.image, 'https://levelgit.vercel.app/api/og/maya.png')
+  assert.equal(meta.jsonLd, null)
+  assert.match(html, /<title>Maya &lt;Dev&gt; \(@maya\) · weekly wrapped · LevelGit<\/title>/)
+  assert.match(html, /<meta name="robots" content="noindex, nofollow" \/>/)
+  assert.match(html, /<link rel="canonical" href="https:\/\/levelgit\.vercel\.app\/u\/maya\/wrapped\/week" \/>/)
+  assert.doesNotMatch(html, /<link rel="canonical" href="https:\/\/levelgit\.vercel\.app\/" \/>/)
+})
+
+test('buildWrappedMeta hides private or invalid periods without a canonical', () => {
+  for (const [profile, period] of [
+    [{ username: 'maya', display_name: 'Secret', bio: 'private', is_public: false }, 'month'],
+    [{ username: 'maya', display_name: 'Maya', bio: 'public', is_public: true }, 'year'],
+    [null, 'month'],
+  ]) {
+    const meta = buildWrappedMeta(profile, { period })
+    const html = injectMeta(HTML, meta)
+
+    assert.equal(meta.status, 404)
+    assert.equal(meta.noindex, true)
+    assert.equal(meta.url, null)
+    assert.equal(meta.jsonLd, null)
+    assert.match(html, /<meta name="robots" content="noindex, nofollow" \/>/)
+    assert.doesNotMatch(html, /<link rel="canonical"|<meta property="og:url"|Secret|private|Maya/)
+  }
+})
+
+test('siteUrlForRequest uses SITE_URL in production and preview host in previews', () => {
+  const env = globalThis.process.env
+  const previous = { VERCEL_ENV: env.VERCEL_ENV, VERCEL_URL: env.VERCEL_URL }
+  try {
+    env.VERCEL_ENV = 'production'
+    env.VERCEL_URL = 'levelgit-abc.vercel.app'
+    assert.equal(siteUrlForRequest(new Request('https://levelgit.vercel.app/u/maya')), 'https://levelgit.vercel.app')
+
+    env.VERCEL_ENV = 'preview'
+    assert.equal(siteUrlForRequest(new Request('https://levelgit-abc.vercel.app/u/maya')), 'https://levelgit-abc.vercel.app')
+  } finally {
+    for (const [key, value] of Object.entries(previous)) {
+      if (value === undefined) delete env[key]
+      else env[key] = value
+    }
+  }
 })

@@ -70,13 +70,31 @@ export function buildProfileMeta(profile, { siteUrl = SITE_URL } = {}) {
   }
 }
 
+/** Production keeps one canonical origin; previews use the preview host. */
+export function siteUrlForRequest(request) {
+  const env = globalThis.process?.env ?? {}
+  if (env.VERCEL_ENV === 'preview') {
+    if (env.VERCEL_URL) return `https://${String(env.VERCEL_URL).replace(/^https?:\/\//, '')}`
+    try {
+      return new URL(request?.url).origin
+    } catch {
+      return SITE_URL
+    }
+  }
+  return SITE_URL
+}
+
 export function injectMeta(html, { title, description, url, image, type = 'website', noindex = false, jsonLd = null }) {
   let out = String(html)
+  // Replacement callbacks prevent `$&`, `$'` and `` $` `` in user text from
+  // being interpreted as replacement patterns.
   const upsert = (pattern, tag) => {
-    out = pattern.test(out) ? out.replace(pattern, tag) : out.replace('</head>', `  ${tag}\n  </head>`)
+    out = pattern.test(out)
+      ? out.replace(pattern, () => tag)
+      : out.replace('</head>', () => `  ${tag}\n  </head>`)
   }
 
-  out = out.replace(/<title>[^<]*<\/title>/i, `<title>${escapeHtml(title)}</title>`)
+  out = out.replace(/<title>[^<]*<\/title>/i, () => `<title>${escapeHtml(title)}</title>`)
   upsert(/<meta\s+name="description"[^>]*>/i, `<meta name="description" content="${escapeHtml(description)}" />`)
   upsert(/<meta\s+name="robots"[^>]*>/i, `<meta name="robots" content="${noindex ? 'noindex, nofollow' : 'index, follow'}" />`)
   upsert(/<link\s+rel="canonical"[^>]*>/i, `<link rel="canonical" href="${escapeHtml(url)}" />`)
@@ -92,8 +110,14 @@ export function injectMeta(html, { title, description, url, image, type = 'websi
 
   out = out.replace(/\s*<script type="application\/ld\+json">[\s\S]*?<\/script>/i, '')
   if (jsonLd) {
-    const safeJson = JSON.stringify(jsonLd).replace(/</g, '\\u003c')
-    out = out.replace('</head>', `  <script type="application/ld+json">\n${safeJson}\n  </script>\n  </head>`)
+    const safeJson = JSON.stringify(jsonLd)
+      .replace(/</g, '\\u003c')
+      .replace(/\u2028/g, '\\u2028')
+      .replace(/\u2029/g, '\\u2029')
+    out = out.replace(
+      '</head>',
+      () => `  <script type="application/ld+json">\n${safeJson}\n  </script>\n  </head>`,
+    )
   }
 
   return out

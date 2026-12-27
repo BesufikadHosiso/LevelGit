@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { DEFAULT_DESCRIPTION, DEFAULT_TITLE, SITE_URL, profileDescription, profileTitle } from './seo'
+import { DEFAULT_DESCRIPTION, DEFAULT_TITLE, SITE_URL, normalizeUsername, profileDescription, profileTitle } from './seo'
 
 function upsertMeta(attribute, key, content) {
   let element = document.head.querySelector(`meta[${attribute}="${key}"]`)
@@ -55,8 +55,8 @@ export function useProfileMeta({ username, displayName, bio, goal, avatarUrl, is
       twitterImage: readMeta('name', 'twitter:image', `${baseUrl}/og-levelgit-v2.png`),
     }
 
-    const canonicalName = String(username).trim().toLowerCase()
-    const url = `${baseUrl}/u/${encodeURIComponent(canonicalName)}`
+    const canonicalName = normalizeUsername(username)
+    const url = canonicalName ? `${baseUrl}/u/${canonicalName}` : `${baseUrl}/`
 
     if (!isPublic) {
       document.title = 'Profile not found · LevelGit'

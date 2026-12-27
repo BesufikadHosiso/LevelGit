@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { buildProfileMeta, injectMeta, siteUrlForRequest } from './profileSeo.js'
+import { buildProfileMeta, buildWrappedMeta, injectMeta, siteUrlForRequest } from './profileSeo.js'
 
 const HTML = `<!doctype html><html><head>
 <title>Old</title>
@@ -111,6 +111,42 @@ test('injectMeta escapes JSON-LD script terminators and keeps valid JSON', () =>
   assert.equal(jsonLd.mainEntity.name, 'Maya </script><script>alert(1)</script>')
   assert.equal(jsonLd.mainEntity.description, 'Line "quoted"')
   assert.doesNotMatch(scripts[0][1], /<\/script>/)
+})
+
+test('buildWrappedMeta is noindex with a wrapped canonical and public preview', () => {
+  const meta = buildWrappedMeta(
+    { username: 'Maya', display_name: 'Maya <Dev>', bio: 'Building in public', is_public: true },
+    { period: 'week' },
+  )
+  const html = injectMeta(HTML, meta)
+
+  assert.equal(meta.status, 200)
+  assert.equal(meta.noindex, true)
+  assert.equal(meta.url, 'https://levelgit.vercel.app/u/maya/wrapped/week')
+  assert.equal(meta.image, 'https://levelgit.vercel.app/api/og/maya.png')
+  assert.equal(meta.jsonLd, null)
+  assert.match(html, /<title>Maya &lt;Dev&gt; \(@maya\) · weekly wrapped · LevelGit<\/title>/)
+  assert.match(html, /<meta name="robots" content="noindex, nofollow" \/>/)
+  assert.match(html, /<link rel="canonical" href="https:\/\/levelgit\.vercel\.app\/u\/maya\/wrapped\/week" \/>/)
+  assert.doesNotMatch(html, /<link rel="canonical" href="https:\/\/levelgit\.vercel\.app\/" \/>/)
+})
+
+test('buildWrappedMeta hides private or invalid periods without a canonical', () => {
+  for (const [profile, period] of [
+    [{ username: 'maya', display_name: 'Secret', bio: 'private', is_public: false }, 'month'],
+    [{ username: 'maya', display_name: 'Maya', bio: 'public', is_public: true }, 'year'],
+    [null, 'month'],
+  ]) {
+    const meta = buildWrappedMeta(profile, { period })
+    const html = injectMeta(HTML, meta)
+
+    assert.equal(meta.status, 404)
+    assert.equal(meta.noindex, true)
+    assert.equal(meta.url, null)
+    assert.equal(meta.jsonLd, null)
+    assert.match(html, /<meta name="robots" content="noindex, nofollow" \/>/)
+    assert.doesNotMatch(html, /<link rel="canonical"|<meta property="og:url"|Secret|private|Maya/)
+  }
 })
 
 test('siteUrlForRequest uses SITE_URL in production and preview host in previews', () => {

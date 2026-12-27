@@ -203,3 +203,70 @@ test('shell failure returns 503 without noindex', async () => {
   assert.equal(metaTag(html, /<link rel="canonical"[^>]*>/), '')
   assert.doesNotMatch(html, /noindex|Profile not found/)
 })
+
+test('public wrapped route is 200 noindex with wrapped canonical and preview', async () => {
+  const { response, html } = await requestProfile('/u/Maya/wrapped/week', {
+    params: { username: 'Maya' },
+  })
+
+  assert.equal(response.status, 200)
+  assert.equal(response.headers.get('x-robots-tag'), 'noindex, nofollow')
+  assert.match(metaTag(html, /<title>[^<]*<\/title>/), /Maya Okafor \(@maya\) · weekly wrapped · LevelGit/)
+  assert.match(metaTag(html, /<meta name="robots"[^>]*>/), /noindex, nofollow/)
+  assert.match(metaTag(html, /<link rel="canonical"[^>]*>/), /href="https:\/\/levelgit\.vercel\.app\/u\/maya\/wrapped\/week"/)
+  assert.match(metaTag(html, /<meta property="og:image"[^>]*>/), /\/api\/og\/maya\.png/)
+  assert.equal(metaTag(html, /<meta property="og:type"[^>]*>/), '<meta property="og:type" content="website" />')
+  assert.doesNotMatch(html, /ProfilePage/)
+  assert.match(fetchCalls.find((c) => c.url.includes('/rest/v1/profiles')).url, /username=eq\.maya/)
+})
+
+test('rewritten ?wrapped= query produces the same wrapped metadata', async () => {
+  for (const context of [{ params: { username: 'maya' } }, { params: {} }]) {
+    const { response, html } = await requestProfile('/api/u/maya?wrapped=month', context)
+
+    assert.equal(response.status, 200)
+    assert.equal(response.headers.get('x-robots-tag'), 'noindex, nofollow')
+    assert.match(metaTag(html, /<link rel="canonical"[^>]*>/), /\/u\/maya\/wrapped\/month"/)
+  }
+})
+
+test('private, missing and invalid wrapped routes return 404 noindex without personal data', async () => {
+  profileResponse.rows = [{ ...PROFILE, is_public: false, bio: 'secret bio' }]
+  const priv = await requestProfile('/u/maya/wrapped/month', { params: { username: 'maya' } })
+  assert.equal(priv.response.status, 404)
+  assert.equal(priv.response.headers.get('x-robots-tag'), 'noindex, nofollow')
+  assert.match(metaTag(priv.html, /<meta name="robots"[^>]*>/), /noindex, nofollow/)
+  assert.equal(metaTag(priv.html, /<link rel="canonical"[^>]*>/), '')
+  assert.equal(metaTag(priv.html, /<meta property="og:url"[^>]*>/), '')
+  assert.doesNotMatch(priv.html, /Maya Okafor|secret bio|ProfilePage/)
+
+  profileResponse.rows = []
+  const missing = await requestProfile('/u/maya/wrapped/month', { params: { username: 'maya' } })
+  assert.equal(missing.response.status, 404)
+  assert.equal(missing.response.headers.get('x-robots-tag'), 'noindex, nofollow')
+  assert.equal(metaTag(missing.html, /<link rel="canonical"[^>]*>/), '')
+
+  const invalidPeriod = await requestProfile('/u/maya/wrapped/year', { params: { username: 'maya' } })
+  assert.equal(invalidPeriod.response.status, 404)
+  assert.equal(invalidPeriod.response.headers.get('x-robots-tag'), 'noindex, nofollow')
+  assert.equal(metaTag(invalidPeriod.html, /<link rel="canonical"[^>]*>/), '')
+  assert.equal(fetchCalls.filter((c) => c.url.includes('/rest/v1/profiles')).length, 2)
+
+  const invalidUser = await requestProfile('/u/ab/wrapped/month', { params: { username: 'ab' } })
+  assert.equal(invalidUser.response.status, 404)
+  assert.equal(invalidUser.response.headers.get('x-robots-tag'), 'noindex, nofollow')
+})
+
+test('wrapped database failure returns 503 with noindex and Retry-After', async () => {
+  profileResponse = { status: 503, rows: [] }
+  const { response, html } = await requestProfile('/u/maya/wrapped/month', {
+    params: { username: 'maya' },
+  })
+
+  assert.equal(response.status, 503)
+  assert.equal(response.headers.get('retry-after'), '60')
+  assert.equal(response.headers.get('cache-control'), 'no-store')
+  assert.equal(response.headers.get('x-robots-tag'), 'noindex, nofollow')
+  assert.equal(metaTag(html, /<link rel="canonical"[^>]*>/), '')
+  assert.doesNotMatch(html, /Maya Okafor|Profile not found/)
+})

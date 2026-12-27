@@ -70,12 +70,12 @@ Work top to bottom. Each phase ends with something demoable and (after phase 1) 
 - [x] Settings page: edit profile, avatar (Supabase Storage bucket `avatars`), visibility toggle, GitHub username + "Sync now", sign out, delete account.
 - [x] Wrapped page `/wrapped`: week/month toggle, poster card 4:5, PNG download (`html-to-image`), copy share link; public view `/u/:username/wrapped/:period`.
 - [x] Embeddable README widget: `/api/widget/:username.svg` or static SVG route showing level, momentum, top 3 skills; "Copy README snippet" in settings.
-- [x] Per-profile OG meta tags (title/description/image) via Vercel edge or static fallback.
+- [x] Per-profile OG meta tags (title/description/image) via Vercel edge (`api/u/[username].js`) using the shared `src/lib/profileSeo.js` builders, mirrored on the client by `useProfileMeta`.
 - [x] Share/referral: `?ref=username` stored in localStorage and attached at onboarding.
 
 **Done when:** a logged-out visitor can open a public profile, see live data, download a wrapped card; toggling private hides everything.
 
-**Notes:** Public profile/wrapped data is read through Supabase RLS (`profiles.is_public = true`); `focus_sessions` remain owner-only, so public time totals use public commit durations. `/u/demo` stays a static sample because Landing links to it. The README widget is served by `api/widget/[username].svg.js` (Vercel) and local Vite middleware. OG uses static `index.html` fallbacks plus client-side `useProfileMeta` updates on profile routes. Apply `profiles.referred_by` migration and deploy `sync-github` / `delete-account` before production use.
+**Notes:** Public profile/wrapped data is read through Supabase RLS (`profiles.is_public = true`); `focus_sessions` remain owner-only, so public time totals use public commit durations. `/u/demo` stays a static sample because Landing links to it. The README widget is served by `api/widget/[username].svg.js` (Vercel) and local Vite middleware. Public SEO is served by `api/u/[username].js` (profile and wrapped), `api/og/[username].js`, and `api/sitemap.xml.js`, sharing metadata builders with client-side `useProfileMeta`; upstream DB errors return 503 + `Retry-After` with `no-store` (not cached, no `noindex`), private/missing return 404 + `noindex`, wrapped is always `noindex` with no homepage canonical, and CDN cache staleness is capped at ~3 minutes. Apply `profiles.referred_by` migration and deploy `sync-github` / `delete-account` before production use.
 
 ## Phase 5 — Polish, testing, launch
 

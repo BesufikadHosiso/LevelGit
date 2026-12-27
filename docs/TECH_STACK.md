@@ -7,7 +7,7 @@
 | UI | **React** | 19.x (keep) |
 | Build | **Vite** | 8.x (keep) |
 | Styling | **Tailwind CSS** | v4 via `@tailwindcss/vite`; tokens in `@theme`, semantic vars for theming |
-| Routing | **React Router** | 7.x (`createBrowserRouter` data router, lazy routes) |
+| Routing | **React Router** | 7.x (`<BrowserRouter>` + `<Routes>` with lazy routes in `src/App.jsx`) |
 | Icons | **lucide-react** | keep |
 | Backend | **Supabase** | Auth, Postgres, Row Level Security, Edge Functions, Storage (avatars) |
 | Supabase client | `@supabase/supabase-js` v2 | anon key in client; service role only in Edge Functions |
@@ -19,9 +19,9 @@
 | Motion | **motion** (framer-motion successor) or CSS | CSS preferred; `AnimatedEntrance` can be rewritten with CSS |
 | Export image | **html-to-image** | Wrapped PNG download + OG preview |
 | Fonts | **Fontsource** npm packages | `@fontsource-variable/inter-tight`, `@fontsource/geist-sans`, `@fontsource/geist-mono` (self-hosted, no Google Fonts request) |
-| Testing | Vitest + Testing Library + Playwright | unit for utils/reducers, e2e for commit flow + public profile |
+| Testing | `node --test` + Playwright | API handlers + shared SEO builders in `tests/api-*.test.js` and `src/lib/*.test.js`; e2e in `tests/public.spec.js` |
 | Lint | ESLint 10 flat config | keep existing config |
-| Deploy | **Vercel** | SPA rewrite in `vercel.json`; env vars for Supabase |
+| Deploy | **Vercel** | SPA + Edge API rewrites in `vercel.json` (`/u/:username`, `/u/:username/wrapped/:period`, `/sitemap.xml`, `/api/og/*`); env vars for Supabase |
 | GitHub data | GitHub REST API | `/users/:username/events/public` -> contribution approximation, `/users/:username` profile; optionally GraphQL with OAuth token for exact contributions |
 
 Do **not** add: Redux/Zustand global stores for server data (TanStack Query owns it), heavy UI kits (MUI/Chakra), CSS-in-JS, Next.js migration in v1.
@@ -84,7 +84,7 @@ supabase/
 - **Local-only prefs** (timer running state, short drafts, sidebar collapsed) stay in localStorage. Durable content is always in Postgres.
 - **GitHub sync**: client calls Edge Function `sync-github` (with user JWT); function fetches GitHub public events and upserts `github_daily_activity` for the last 90 days; rate-limited per user (e.g. once per 15 min via `github_synced_at`). Contribution heatmap reads DB.
 - **Wrapped**: computed client-side from commits/focus/skills for a date range (`getWeekRange`); exported with `html-to-image`.
-- **Public profile**: unauthenticated route reads only public rows via RLS; renders commits, skills, heatmap, and wrapped link. Include meta/OG tags + share button.
+- **Public profile**: unauthenticated route reads only public rows via RLS; renders commits, skills, heatmap, and wrapped link. `src/lib/profileSeo.js` is the single source for server (`api/u/[username].js`, `api/og/[username].js`) and client (`useProfileMeta`) metadata; DB failures return 503 + `Retry-After` (not cached, no `noindex`), private/missing/invalid returns 404 + `noindex`; CDN cache max ~3 min (`s-maxage=60, stale-while-revalidate=120`); `/sitemap.xml` pages public profiles above 5000 URLs; wrapped URLs are always `noindex`.
 
 ## 5. Auth Flows
 
@@ -118,7 +118,7 @@ supabase/
   "build": "vite build",
   "preview": "vite preview",
   "lint": "eslint .",
-  "test": "vitest",
+  "test": "node --test src/lib/*.test.js src/data/*.test.js src/features/paths/*.test.js tests/api-*.test.js",
   "test:e2e": "playwright test",
   "typecheck": "tsc --noEmit"
 }

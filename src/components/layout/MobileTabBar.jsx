@@ -3,7 +3,6 @@ import { BOTTOM_NAV_ITEMS, PROGRESS_ITEMS } from './navItems'
 
 const MobileTabBar = () => {
   const { pathname } = useLocation()
-  const isProgressActive = PROGRESS_ITEMS.some((item) => pathname.startsWith(item.path))
   const progressPath = PROGRESS_ITEMS[0].path
 
   return (

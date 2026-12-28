@@ -1,5 +1,13 @@
 export const SITE_URL = 'https://levelgit.vercel.app'
-export const DEFAULT_OG_IMAGE = `${SITE_URL}/og-levelgit-v2.png`
+export const DEFAULT_OG_IMAGE = `${SITE_URL}/og/og-home-v3.png`
+export const DEFAULT_OG_IMAGE_ALT = 'LevelGit — version control your growth'
+export const PROFILE_OG_IMAGE = `${SITE_URL}/og/og-profile-v1.png`
+export const PROFILE_OG_IMAGE_ALT = 'LevelGit public profile'
+export const WRAPPED_OG_IMAGE = `${SITE_URL}/og/og-wrapped-v1.png`
+export const WRAPPED_OG_IMAGE_ALT = 'LevelGit wrapped'
+export const OG_IMAGE_WIDTH = '1200'
+export const OG_IMAGE_HEIGHT = '630'
+export const OG_IMAGE_TYPE = 'image/png'
 export const DEFAULT_TITLE = 'LevelGit — Version control your growth'
 export const DEFAULT_DESCRIPTION =
   'LevelGit is a learning journal for developers. Turn what you learn into commits with real evidence, level up skills, and share your progress when you choose.'

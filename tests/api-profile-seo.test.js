@@ -11,8 +11,15 @@ const HTML = `<!doctype html><html><head>
 <meta property="og:description" content="old" />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://levelgit.vercel.app/" />
-<meta property="og:image" content="https://levelgit.vercel.app/og-levelgit-v2.png" />
+<meta property="og:image" content="https://levelgit.vercel.app/og/og-home-v3.png" />
+<meta property="og:image:secure_url" content="https://levelgit.vercel.app/og/og-home-v3.png" />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="LevelGit — version control your growth" />
 <meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://levelgit.vercel.app/og/og-home-v3.png" />
+<meta name="twitter:image:alt" content="LevelGit — version control your growth" />
 </head><body><div id="root"></div></body></html>`
 
 const PROFILE = {
@@ -90,7 +97,10 @@ test('public profile returns 200 with searchable name, canonical URL and JSON-LD
   assert.match(metaTag(html, /<title>[^<]*<\/title>/), /Maya Okafor \(@maya\) · LevelGit/)
   assert.match(metaTag(html, /<meta name="description"[^>]*>/), /Building in public/)
   assert.match(metaTag(html, /<link rel="canonical"[^>]*>/), /href="https:\/\/levelgit\.vercel\.app\/u\/maya"/)
-  assert.match(metaTag(html, /<meta property="og:image"[^>]*>/), /\/api\/og\/maya\.png/)
+  assert.match(metaTag(html, /<meta property="og:image"[^>]*>/), /\/api\/og\/maya\.png\?v=3/)
+  assert.match(metaTag(html, /<meta property="og:image:width"[^>]*>/), /1200/)
+  assert.match(metaTag(html, /<meta property="og:image:height"[^>]*>/), /630/)
+  assert.match(metaTag(html, /<meta name="twitter:image:alt"[^>]*>/), /Maya Okafor/)
   assert.match(metaTag(html, /<meta name="robots"[^>]*>/), /index, follow/)
   assert.match(html, /"@type":"ProfilePage"/)
   assert.equal(response.headers.get('x-robots-tag'), 'index, follow')
@@ -214,7 +224,10 @@ test('public wrapped route is 200 noindex with wrapped canonical and preview', a
   assert.match(metaTag(html, /<title>[^<]*<\/title>/), /Maya Okafor \(@maya\) · weekly wrapped · LevelGit/)
   assert.match(metaTag(html, /<meta name="robots"[^>]*>/), /noindex, nofollow/)
   assert.match(metaTag(html, /<link rel="canonical"[^>]*>/), /href="https:\/\/levelgit\.vercel\.app\/u\/maya\/wrapped\/week"/)
-  assert.match(metaTag(html, /<meta property="og:image"[^>]*>/), /\/api\/og\/maya\.png/)
+  assert.match(metaTag(html, /<meta property="og:image"[^>]*>/), /\/og\/og-wrapped-v1\.png/)
+  assert.match(metaTag(html, /<meta property="og:image:width"[^>]*>/), /1200/)
+  assert.match(metaTag(html, /<meta property="og:image:height"[^>]*>/), /630/)
+  assert.match(metaTag(html, /<meta name="twitter:image:alt"[^>]*>/), /LevelGit wrapped/)
   assert.equal(metaTag(html, /<meta property="og:type"[^>]*>/), '<meta property="og:type" content="website" />')
   assert.doesNotMatch(html, /ProfilePage/)
   assert.match(fetchCalls.find((c) => c.url.includes('/rest/v1/profiles')).url, /username=eq\.maya/)

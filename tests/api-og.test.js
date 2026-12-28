@@ -5,7 +5,7 @@ import handler from '../api/og/[username].js'
 const PROFILE = {
   username: 'maya',
   display_name: 'Maya <Dev> & Co',
-  bio: 'Building <b>safely</b> "today"',
+  bio: 'Building <b>safely> "today"',
   goal: 'Ship daily',
   avatar_url: 'https://avatars.githubusercontent.com/u/1?v=4',
   is_public: true,
@@ -15,6 +15,9 @@ let profileResponse
 let avatarContentType
 let fetchCalls
 let originalConsoleError
+let renderCalls
+
+const PNG = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 0])
 
 beforeEach(() => {
   originalConsoleError = console.error
@@ -22,6 +25,11 @@ beforeEach(() => {
   profileResponse = { status: 200, rows: [PROFILE] }
   avatarContentType = 'image/png'
   fetchCalls = []
+  renderCalls = []
+  globalThis.__renderOgImage = async (element, options) => {
+    renderCalls.push({ element, options })
+    return new Response(PNG, { status: options.status, headers: options.headers })
+  }
   globalThis.fetch = async (input) => {
     const url = String(input)
     fetchCalls.push(url)
@@ -44,37 +52,35 @@ beforeEach(() => {
 
 afterEach(() => {
   console.error = originalConsoleError
+  delete globalThis.__renderOgImage
   globalThis.fetch = fetch
 })
 
 async function getOg(path = '/api/og/maya.png', context = { params: { username: 'maya' } }) {
   const response = await handler(new Request(`https://levelgit.vercel.app${path}`), context)
-  return { response, body: await response.text() }
+  const body = new Uint8Array(await response.arrayBuffer())
+  return { response, body }
 }
 
-test('public profile preview is 200, escaped and short-cached', async () => {
+test('public profile preview is 200 PNG and short-cached', async () => {
   const { response, body } = await getOg()
   assert.equal(response.status, 200)
+  assert.equal(response.headers.get('content-type'), 'image/png')
   assert.match(response.headers.get('cache-control'), /s-maxage=60, stale-while-revalidate=120/)
   assert.equal(response.headers.get('x-robots-tag'), null)
-  assert.match(body, /<svg /)
-  assert.match(body, /Maya &lt;Dev&gt; &amp; Co/)
-  assert.match(body, /Building &lt;b&gt;safely&lt;\/b&gt; &quot;today&quot;/)
-  assert.match(body, /data:image\/png;base64,/)
+  assert.deepEqual(Array.from(body.slice(0, 8)), [137, 80, 78, 71, 13, 10, 26, 10])
+  assert.equal(renderCalls.length, 1)
+  assert.equal(renderCalls[0].options.width, 1200)
+  assert.equal(renderCalls[0].options.height, 630)
 })
 
-test('SVG avatar payloads are not embedded in the social image', async () => {
-  avatarContentType = 'image/svg+xml'
-  const { body } = await getOg()
-  assert.doesNotMatch(body, /data:image\/svg\+xml/)
-})
-
-test('private, missing and invalid profiles stay 404 with noindex', async () => {
+test('private, missing and invalid profiles stay 404 PNG with noindex', async () => {
   profileResponse.rows = [{ ...PROFILE, is_public: false, bio: 'secret' }]
   const priv = await getOg()
   assert.equal(priv.response.status, 404)
+  assert.equal(priv.response.headers.get('content-type'), 'image/png')
   assert.equal(priv.response.headers.get('x-robots-tag'), 'noindex, nofollow')
-  assert.doesNotMatch(priv.body, /Maya|secret/)
+  assert.deepEqual(Array.from(priv.body.slice(0, 8)), [137, 80, 78, 71, 13, 10, 26, 10])
 
   profileResponse.rows = []
   const missing = await getOg()
@@ -86,14 +92,15 @@ test('private, missing and invalid profiles stay 404 with noindex', async () => 
   assert.equal(invalid.response.headers.get('x-robots-tag'), 'noindex, nofollow')
 })
 
-test('database failure returns 503 with Retry-After and no noindex', async () => {
+test('database failure returns 503 PNG with Retry-After and no noindex', async () => {
   for (const failure of [{ status: 503, rows: [] }, { error: new Error('network down') }]) {
     profileResponse = failure
     const { response, body } = await getOg()
     assert.equal(response.status, 503)
+    assert.equal(response.headers.get('content-type'), 'image/png')
     assert.equal(response.headers.get('retry-after'), '60')
     assert.equal(response.headers.get('cache-control'), 'no-store')
     assert.equal(response.headers.get('x-robots-tag'), null)
-    assert.doesNotMatch(body, /Maya|noindex|ProfilePage/)
+    assert.deepEqual(Array.from(body.slice(0, 8)), [137, 80, 78, 71, 13, 10, 26, 10])
   }
 })

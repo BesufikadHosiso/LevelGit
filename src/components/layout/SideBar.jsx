@@ -15,7 +15,7 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
       > {/* LevelGit: version control your developer growth */}
         <div className={`flex items-center mb-6 ${isOpen ? 'justify-between' : 'justify-center'}`}>
           <img 
-            src="/LevelGitLogo.png" 
+            src="/brand/logo-light.svg" 
             alt="LevelGit Logo" 
             width="36"
             height="36"

@@ -1,5 +1,14 @@
 import { useEffect } from 'react'
-import { DEFAULT_DESCRIPTION, DEFAULT_TITLE, SITE_URL } from './seo'
+import {
+  DEFAULT_DESCRIPTION,
+  DEFAULT_OG_IMAGE,
+  DEFAULT_OG_IMAGE_ALT,
+  DEFAULT_TITLE,
+  OG_IMAGE_HEIGHT,
+  OG_IMAGE_TYPE,
+  OG_IMAGE_WIDTH,
+  SITE_URL,
+} from './seo'
 import { buildProfileMeta, buildWrappedMeta } from './profileSeo'
 
 function upsertMeta(attribute, key, content) {
@@ -64,10 +73,16 @@ export function useProfileMeta({
       ogDescription: readMeta('property', 'og:description', DEFAULT_DESCRIPTION),
       ogType: readMeta('property', 'og:type', 'website'),
       ogUrl: readMeta('property', 'og:url', null),
-      ogImage: readMeta('property', 'og:image', `${baseUrl}/og-levelgit-v2.png`),
+      ogImage: readMeta('property', 'og:image', DEFAULT_OG_IMAGE),
+      ogImageSecureUrl: readMeta('property', 'og:image:secure_url', DEFAULT_OG_IMAGE),
+      ogImageType: readMeta('property', 'og:image:type', OG_IMAGE_TYPE),
+      ogImageWidth: readMeta('property', 'og:image:width', OG_IMAGE_WIDTH),
+      ogImageHeight: readMeta('property', 'og:image:height', OG_IMAGE_HEIGHT),
+      ogImageAlt: readMeta('property', 'og:image:alt', DEFAULT_OG_IMAGE_ALT),
       twitterTitle: readMeta('name', 'twitter:title', DEFAULT_TITLE),
       twitterDescription: readMeta('name', 'twitter:description', DEFAULT_DESCRIPTION),
-      twitterImage: readMeta('name', 'twitter:image', `${baseUrl}/og-levelgit-v2.png`),
+      twitterImage: readMeta('name', 'twitter:image', DEFAULT_OG_IMAGE),
+      twitterImageAlt: readMeta('name', 'twitter:image:alt', DEFAULT_OG_IMAGE_ALT),
     }
 
     const profile = {
@@ -91,9 +106,15 @@ export function useProfileMeta({
     upsertMeta('property', 'og:type', meta.type)
     upsertMeta('property', 'og:url', meta.url)
     upsertMeta('property', 'og:image', meta.image)
+    upsertMeta('property', 'og:image:secure_url', meta.image)
+    upsertMeta('property', 'og:image:type', meta.imageType)
+    upsertMeta('property', 'og:image:width', meta.imageWidth)
+    upsertMeta('property', 'og:image:height', meta.imageHeight)
+    upsertMeta('property', 'og:image:alt', meta.imageAlt)
     upsertMeta('name', 'twitter:title', meta.title)
     upsertMeta('name', 'twitter:description', meta.description)
     upsertMeta('name', 'twitter:image', meta.image)
+    upsertMeta('name', 'twitter:image:alt', meta.imageAlt)
 
     return () => {
       document.title = previous.title
@@ -105,9 +126,15 @@ export function useProfileMeta({
       upsertMeta('property', 'og:type', previous.ogType)
       upsertMeta('property', 'og:url', previous.ogUrl)
       upsertMeta('property', 'og:image', previous.ogImage)
+      upsertMeta('property', 'og:image:secure_url', previous.ogImageSecureUrl)
+      upsertMeta('property', 'og:image:type', previous.ogImageType)
+      upsertMeta('property', 'og:image:width', previous.ogImageWidth)
+      upsertMeta('property', 'og:image:height', previous.ogImageHeight)
+      upsertMeta('property', 'og:image:alt', previous.ogImageAlt)
       upsertMeta('name', 'twitter:title', previous.twitterTitle)
       upsertMeta('name', 'twitter:description', previous.twitterDescription)
       upsertMeta('name', 'twitter:image', previous.twitterImage)
+      upsertMeta('name', 'twitter:image:alt', previous.twitterImageAlt)
     }
   }, [username, displayName, bio, goal, avatarUrl, isPublic, wrappedPeriod])
 }

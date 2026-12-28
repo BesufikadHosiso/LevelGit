@@ -124,8 +124,8 @@ export async function showTimerNotification({
   const options = {
     body,
     tag,
-    icon: '/LevelGitLogo.png',
-    badge: '/LevelGitLogo.png',
+    icon: '/brand/icon-192.png',
+    badge: '/brand/icon-192.png',
     silent: true, // The app plays its own chime when foregrounded.
     renotify,
     requireInteraction,

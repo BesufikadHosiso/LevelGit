@@ -1,8 +1,16 @@
 import {
   DEFAULT_DESCRIPTION,
   DEFAULT_OG_IMAGE,
+  DEFAULT_OG_IMAGE_ALT,
   DEFAULT_TITLE,
+  OG_IMAGE_HEIGHT,
+  OG_IMAGE_TYPE,
+  OG_IMAGE_WIDTH,
+  PROFILE_OG_IMAGE,
+  PROFILE_OG_IMAGE_ALT,
   SITE_URL,
+  WRAPPED_OG_IMAGE,
+  WRAPPED_OG_IMAGE_ALT,
   escapeHtml,
   isTrustedAvatarUrl,
   normalizeUsername,
@@ -19,7 +27,11 @@ export function buildProfileMeta(profile, { siteUrl = SITE_URL } = {}) {
       title: 'Profile not found · LevelGit',
       description: 'This LevelGit profile is not available.',
       url: `${siteUrl}/`,
-      image: `${siteUrl}/og-levelgit-v2.png`,
+      image: PROFILE_OG_IMAGE.replace(SITE_URL, siteUrl),
+      imageAlt: PROFILE_OG_IMAGE_ALT,
+      imageType: OG_IMAGE_TYPE,
+      imageWidth: OG_IMAGE_WIDTH,
+      imageHeight: OG_IMAGE_HEIGHT,
       type: 'website',
       noindex: true,
       jsonLd: null,
@@ -33,7 +45,11 @@ export function buildProfileMeta(profile, { siteUrl = SITE_URL } = {}) {
       title: 'Profile not found · LevelGit',
       description: 'This LevelGit profile is not available.',
       url: `${siteUrl}/u/${encodeURIComponent(username || String(profile.username).toLowerCase())}`,
-      image: `${siteUrl}/og-levelgit-v2.png`,
+      image: PROFILE_OG_IMAGE.replace(SITE_URL, siteUrl),
+      imageAlt: PROFILE_OG_IMAGE_ALT,
+      imageType: OG_IMAGE_TYPE,
+      imageWidth: OG_IMAGE_WIDTH,
+      imageHeight: OG_IMAGE_HEIGHT,
       type: 'website',
       noindex: true,
       jsonLd: null,
@@ -54,7 +70,11 @@ export function buildProfileMeta(profile, { siteUrl = SITE_URL } = {}) {
     title,
     description,
     url,
-    image: `${siteUrl}/api/og/${encodeURIComponent(username)}.png`,
+    image: `${siteUrl}/api/og/${encodeURIComponent(username)}.png?v=3`,
+    imageAlt: `${safeProfile.display_name || `@${username}`} on LevelGit`,
+    imageType: OG_IMAGE_TYPE,
+    imageWidth: OG_IMAGE_WIDTH,
+    imageHeight: OG_IMAGE_HEIGHT,
     type: 'profile',
     noindex: false,
     jsonLd: {
@@ -92,7 +112,11 @@ export function buildUnavailableMeta({ siteUrl = SITE_URL, noindex = false } = {
     title: 'LevelGit is temporarily unavailable',
     description: 'Profiles could not be loaded right now. Please try again shortly.',
     url: null,
-    image: `${siteUrl}/og-levelgit-v2.png`,
+    image: PROFILE_OG_IMAGE.replace(SITE_URL, siteUrl),
+    imageAlt: PROFILE_OG_IMAGE_ALT,
+    imageType: OG_IMAGE_TYPE,
+    imageWidth: OG_IMAGE_WIDTH,
+    imageHeight: OG_IMAGE_HEIGHT,
     type: 'website',
     noindex,
     jsonLd: null,
@@ -110,7 +134,11 @@ export function buildWrappedMeta(profile, { period, siteUrl = SITE_URL } = {}) {
       title: 'Profile not found · LevelGit',
       description: 'This LevelGit profile is not available.',
       url: null,
-      image: `${siteUrl}/og-levelgit-v2.png`,
+      image: WRAPPED_OG_IMAGE.replace(SITE_URL, siteUrl),
+      imageAlt: WRAPPED_OG_IMAGE_ALT,
+      imageType: OG_IMAGE_TYPE,
+      imageWidth: OG_IMAGE_WIDTH,
+      imageHeight: OG_IMAGE_HEIGHT,
       type: 'website',
       noindex: true,
       jsonLd: null,
@@ -126,14 +154,33 @@ export function buildWrappedMeta(profile, { period, siteUrl = SITE_URL } = {}) {
       trimText(profile.bio || profile.goal, 120) ||
       `${name} is sharing a ${periodLabel} learning wrapped on LevelGit.`,
     url: `${siteUrl}/u/${username}/wrapped/${safePeriod}`,
-    image: `${siteUrl}/api/og/${encodeURIComponent(username)}.png`,
+    image: WRAPPED_OG_IMAGE.replace(SITE_URL, siteUrl),
+    imageAlt: WRAPPED_OG_IMAGE_ALT,
+    imageType: OG_IMAGE_TYPE,
+    imageWidth: OG_IMAGE_WIDTH,
+    imageHeight: OG_IMAGE_HEIGHT,
     type: 'website',
     noindex: true,
     jsonLd: null,
   }
 }
 
-export function injectMeta(html, { title, description, url, image, type = 'website', noindex = false, jsonLd = null }) {
+export function injectMeta(
+  html,
+  {
+    title,
+    description,
+    url,
+    image,
+    imageAlt = DEFAULT_OG_IMAGE_ALT,
+    imageType = OG_IMAGE_TYPE,
+    imageWidth = OG_IMAGE_WIDTH,
+    imageHeight = OG_IMAGE_HEIGHT,
+    type = 'website',
+    noindex = false,
+    jsonLd = null,
+  },
+) {
   let out = String(html)
   // Replacement callbacks prevent `$&`, `$'` and `` $` `` in user text from
   // being interpreted as replacement patterns.
@@ -142,6 +189,9 @@ export function injectMeta(html, { title, description, url, image, type = 'websi
       ? out.replace(pattern, () => tag)
       : out.replace('</head>', () => `  ${tag}\n  </head>`)
   }
+  const remove = (pattern) => {
+    out = out.replace(pattern, '')
+  }
 
   out = out.replace(/<title>[^<]*<\/title>/i, () => `<title>${escapeHtml(title)}</title>`)
   upsert(/<meta\s+name="description"[^>]*>/i, `<meta name="description" content="${escapeHtml(description)}" />`)
@@ -149,7 +199,7 @@ export function injectMeta(html, { title, description, url, image, type = 'websi
   if (url) {
     upsert(/<link\s+rel="canonical"[^>]*>/i, `<link rel="canonical" href="${escapeHtml(url)}" />`)
   } else {
-    out = out.replace(/<link\s+rel="canonical"[^>]*>/gi, '')
+    remove(/<link\s+rel="canonical"[^>]*>/gi)
   }
   upsert(/<meta\s+property="og:title"[^>]*>/i, `<meta property="og:title" content="${escapeHtml(title)}" />`)
   upsert(/<meta\s+property="og:description"[^>]*>/i, `<meta property="og:description" content="${escapeHtml(description)}" />`)
@@ -157,13 +207,19 @@ export function injectMeta(html, { title, description, url, image, type = 'websi
   if (url) {
     upsert(/<meta\s+property="og:url"[^>]*>/i, `<meta property="og:url" content="${escapeHtml(url)}" />`)
   } else {
-    out = out.replace(/<meta\s+property="og:url"[^>]*>/gi, '')
+    remove(/<meta\s+property="og:url"[^>]*>/gi)
   }
   upsert(/<meta\s+property="og:image"[^>]*>/i, `<meta property="og:image" content="${escapeHtml(image)}" />`)
+  upsert(/<meta\s+property="og:image:secure_url"[^>]*>/i, `<meta property="og:image:secure_url" content="${escapeHtml(image)}" />`)
+  upsert(/<meta\s+property="og:image:type"[^>]*>/i, `<meta property="og:image:type" content="${escapeHtml(imageType)}" />`)
+  upsert(/<meta\s+property="og:image:width"[^>]*>/i, `<meta property="og:image:width" content="${escapeHtml(imageWidth)}" />`)
+  upsert(/<meta\s+property="og:image:height"[^>]*>/i, `<meta property="og:image:height" content="${escapeHtml(imageHeight)}" />`)
+  upsert(/<meta\s+property="og:image:alt"[^>]*>/i, `<meta property="og:image:alt" content="${escapeHtml(imageAlt)}" />`)
   upsert(/<meta\s+name="twitter:card"[^>]*>/i, `<meta name="twitter:card" content="summary_large_image" />`)
   upsert(/<meta\s+name="twitter:title"[^>]*>/i, `<meta name="twitter:title" content="${escapeHtml(title)}" />`)
   upsert(/<meta\s+name="twitter:description"[^>]*>/i, `<meta name="twitter:description" content="${escapeHtml(description)}" />`)
   upsert(/<meta\s+name="twitter:image"[^>]*>/i, `<meta name="twitter:image" content="${escapeHtml(image)}" />`)
+  upsert(/<meta\s+name="twitter:image:alt"[^>]*>/i, `<meta name="twitter:image:alt" content="${escapeHtml(imageAlt)}" />`)
 
   out = out.replace(/\s*<script type="application\/ld\+json">[\s\S]*?<\/script>/i, '')
   if (jsonLd) {
@@ -186,6 +242,10 @@ export function defaultLandingMeta() {
     description: DEFAULT_DESCRIPTION,
     url: `${SITE_URL}/`,
     image: DEFAULT_OG_IMAGE,
+    imageAlt: DEFAULT_OG_IMAGE_ALT,
+    imageType: OG_IMAGE_TYPE,
+    imageWidth: OG_IMAGE_WIDTH,
+    imageHeight: OG_IMAGE_HEIGHT,
     type: 'website',
     noindex: false,
     jsonLd: null,

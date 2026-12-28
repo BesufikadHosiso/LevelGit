@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="442 140 396 396">
+<path fill="#b93a18" fill-rule="evenodd" d="M475 397 L540 360 V313 L605 276 V228 L673 263 V433 H805 V499 H556 L475 452 Z
+M497 405 L541 379 L604 414 L557 441 Z M561 319 L608 292 L669 327 L623 355 Z"/>
+<g fill="none" stroke="#b93a18" stroke-width="15" stroke-linejoin="miter">
+<path d="M612.5 250 V229 L696 181 L798 241 V357"/>
+<path d="M694 230 V418"/>
+<path d="M694 332 L734 309 V272 M734 278 L798 241"/>
+</g>
+<circle cx="694" cy="230" r="16" fill="#b93a18"/><circle cx="734" cy="272" r="15.5" fill="#b93a18"/>
+</svg>

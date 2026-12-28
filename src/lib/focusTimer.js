@@ -304,12 +304,46 @@ export function readStoredTimer(storage) {
   }
 }
 
+/** Single authoritative status for a timer at a given wall-clock instant. */
+export function getTimerStatus(timer, now = Date.now()) {
+  if (!timer) return 'idle'
+  if (timer.status === 'paused') {
+    return Math.max(0, Number(timer.remainingMs) || 0) > 0 ? 'paused' : 'idle'
+  }
+  return computeRemainingMs(timer, now) > 0 ? 'running' : 'expired'
+}
+
+/**
+ * Restores one authoritative session from storage. An expired running session
+ * is cleared and returned as a payload so the caller can complete it exactly
+ * once; paused/running sessions are restored with wall-clock accuracy.
+ */
+export function reconcileRestoredTimer(storage, now = Date.now()) {
+  const timer = readStoredTimer(storage)
+  const status = getTimerStatus(timer, now)
+  if (status === 'expired') {
+    writeStoredTimer(null, storage)
+    return {
+      timer: null,
+      expiredTimer: timer,
+      payload: buildFocusSessionPayload(timer, { natural: true, now: timer.endAt }),
+    }
+  }
+  if (status === 'idle' && timer) {
+    writeStoredTimer(null, storage)
+  }
+  return { timer: status === 'idle' ? null : timer, expiredTimer: null, payload: null }
+}
+
 export function writeStoredTimer(timer, storage) {
   const store = getStorage(storage)
   if (!store) return
   try {
-    if (!timer) store.removeItem(FOCUS_STORAGE_KEY)
-    else store.setItem(FOCUS_STORAGE_KEY, JSON.stringify(timer))
+    const serialized = timer ? JSON.stringify(timer) : null
+    // Avoid redundant writes (and cross-tab storage events) when state is unchanged.
+    if (store.getItem(FOCUS_STORAGE_KEY) === serialized) return
+    if (!serialized) store.removeItem(FOCUS_STORAGE_KEY)
+    else store.setItem(FOCUS_STORAGE_KEY, serialized)
   } catch {
     // storage may be unavailable; the timer still runs in memory
   }

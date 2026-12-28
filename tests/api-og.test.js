@@ -1,6 +1,6 @@
 import test, { afterEach, beforeEach } from 'node:test'
 import assert from 'node:assert/strict'
-import handler from '../api/og/[username].js'
+import handler, { GET, config } from '../api/og/[username].js'
 
 const PROFILE = {
   username: 'maya',
@@ -56,11 +56,19 @@ afterEach(() => {
   globalThis.fetch = fetch
 })
 
-async function getOg(path = '/api/og/maya.png', context = { params: { username: 'maya' } }) {
-  const response = await handler(new Request(`https://levelgit.vercel.app${path}`), context)
+async function getOg(path = '/api/og/maya.png', requestInit) {
+  // Mirror Vercel Node.js web handler invocation: fn(request) with no context.params.
+  const request = new Request(`https://levelgit.vercel.app${path}`, requestInit)
+  const response = await handler.fetch(request)
   const body = new Uint8Array(await response.arrayBuffer())
   return { response, body }
 }
+
+test('OG handler runs on Node.js runtime to stay above the 1MB Edge size limit', () => {
+  assert.equal(config.runtime, 'nodejs')
+  assert.equal(typeof GET, 'function')
+  assert.equal(typeof handler.fetch, 'function')
+})
 
 test('public profile preview is 200 PNG and short-cached', async () => {
   const { response, body } = await getOg()
@@ -72,6 +80,19 @@ test('public profile preview is 200 PNG and short-cached', async () => {
   assert.equal(renderCalls.length, 1)
   assert.equal(renderCalls[0].options.width, 1200)
   assert.equal(renderCalls[0].options.height, 630)
+  assert.ok(fetchCalls.some((u) => u.includes('username=eq.maya')))
+})
+
+test('resolves username from rewrite query param and bare path', async () => {
+  const viaQuery = await GET(new Request('https://levelgit.vercel.app/api/og/[username]?username=maya.png'))
+  assert.equal(viaQuery.status, 200)
+  await viaQuery.arrayBuffer()
+
+  const viaBarePath = await GET(new Request('https://levelgit.vercel.app/api/og/maya'))
+  assert.equal(viaBarePath.status, 200)
+  await viaBarePath.arrayBuffer()
+
+  assert.ok(fetchCalls.filter((u) => u.includes('username=eq.maya')).length >= 2)
 })
 
 test('private, missing and invalid profiles stay 404 PNG with noindex', async () => {
@@ -87,7 +108,7 @@ test('private, missing and invalid profiles stay 404 PNG with noindex', async ()
   assert.equal(missing.response.status, 404)
   assert.equal(missing.response.headers.get('x-robots-tag'), 'noindex, nofollow')
 
-  const invalid = await getOg('/api/og/ab.png', { params: { username: 'ab' } })
+  const invalid = await getOg('/api/og/ab.png')
   assert.equal(invalid.response.status, 404)
   assert.equal(invalid.response.headers.get('x-robots-tag'), 'noindex, nofollow')
 })

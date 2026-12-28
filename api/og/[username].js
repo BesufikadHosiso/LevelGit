@@ -7,7 +7,7 @@ import {
   trimText,
 } from '../../src/lib/seo.js'
 
-export const config = { runtime: 'edge' }
+export const config = { runtime: 'nodejs', maxDuration: 15 }
 
 const FALLBACK_SUPABASE_URL = 'https://ovkwkyhffkxdpygqrrmb.supabase.co'
 const FALLBACK_SUPABASE_ANON_KEY = 'sb_publishable_ORBwQee-1uZawHoIyxp9GA_MQ33R2bj'
@@ -185,9 +185,29 @@ async function pngResponse(element, { status = 200, cacheControl = CACHE_SOON, h
   return new ImageResponse(element, options)
 }
 
-export default async function handler(request, context) {
-  const raw = context?.params?.username ?? new URL(request.url).pathname.split('/').pop() ?? ''
-  const username = normalizeUsername(String(raw).replace(/\.png$/i, '').replace(/\.svg$/i, ''))
+function safeDecode(value) {
+  try {
+    return decodeURIComponent(String(value || ''))
+  } catch {
+    return ''
+  }
+}
+
+function extractRawUsername(request, url) {
+  const fromQuery = url.searchParams.get('username') || request?.query?.username
+  if (fromQuery) return String(fromQuery)
+
+  const segments = url.pathname.split('/').filter(Boolean)
+  const ogIndex = segments.lastIndexOf('og')
+  const fromPath = ogIndex >= 0 ? segments[ogIndex + 1] : segments[segments.length - 1]
+  if (fromPath && fromPath !== '[username]') return safeDecode(fromPath)
+  return ''
+}
+
+async function handleOgRequest(request) {
+  const url = new URL(request.url, 'https://levelgit.vercel.app')
+  const raw = extractRawUsername(request, url).replace(/\.(?:png|svg)$/i, '')
+  const username = normalizeUsername(raw)
   if (!username) {
     return await pngResponse(fallbackImage(), { status: 404, headers: { 'x-robots-tag': 'noindex, nofollow' } })
   }
@@ -210,4 +230,12 @@ export default async function handler(request, context) {
 
   const avatarDataUrl = await fetchAvatarDataUrl(profile.avatar_url)
   return await pngResponse(profileImage(profile, avatarDataUrl), { status: 200, cacheControl: CACHE_SOON })
+}
+
+export async function GET(request) {
+  return handleOgRequest(request)
+}
+
+export default {
+  fetch: handleOgRequest,
 }

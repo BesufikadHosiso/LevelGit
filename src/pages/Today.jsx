@@ -7,7 +7,7 @@ import CommitComposer from '../components/commits/CommitComposer'
 import MomentumBar from '../components/dashboard/MomentumBar'
 import TodayCommits from '../components/dashboard/TodayCommits'
 import ResumeCard from '../components/dashboard/ResumeCard'
-import QuickTimer from '../components/dashboard/QuickTimer'
+import LiveFocusCard from '../components/dashboard/LiveFocusCard'
 import { useAuth } from '../app/useAuth'
 import { usePageTitle } from '../lib/usePageTitle'
 import {
@@ -164,7 +164,7 @@ const Today = () => {
                 activePath={pathQuery.data}
                 timeZone={timeZone}
               />
-              <QuickTimer />
+              <LiveFocusCard />
             </div>
           </div>
 

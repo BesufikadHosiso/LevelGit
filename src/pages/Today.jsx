@@ -97,14 +97,14 @@ const Today = () => {
   }
 
   return (
-    <div className="space-y-6">
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div className="space-y-5 sm:space-y-6">
+      <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-4">
         <div className="min-w-0">
           <p className="text-sm text-muted">{formatLongDateKey(todayKey)}</p>
-          <h1 className="text-headline mt-1 font-semibold text-ink">
+          <h1 className="text-headline mt-1 font-semibold font-display text-ink">
             {greeting}, {displayName}.
           </h1>
-          <p className="mt-2 max-w-xl text-base leading-relaxed text-muted">
+          <p className="mt-1.5 max-w-xl text-sm leading-relaxed text-muted sm:text-base">
             {todayCommits.length > 0
               ? `${todayCommits.length} ${todayCommits.length === 1 ? 'commit' : 'commits'} logged today. Keep the thread going.`
               : 'What clicked today? One clear insight is enough to keep moving.'}
@@ -152,13 +152,13 @@ const Today = () => {
         <>
           <MomentumBar momentum={momentum} activeDates={activeDates} todayKey={todayKey} />
 
-          <div className="grid gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,0.85fr)] lg:items-start">
+          <div className="grid gap-5 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,0.9fr)] lg:items-start lg:gap-6">
             <TodayCommits
               commits={todayCommits}
               timeZone={timeZone}
             />
 
-            <div className="space-y-6">
+            <div className="space-y-5 lg:space-y-6">
               <ResumeCard
                 lastCommit={lastCommit}
                 activePath={pathQuery.data}

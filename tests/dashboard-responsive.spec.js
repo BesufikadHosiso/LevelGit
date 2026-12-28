@@ -50,3 +50,16 @@ for (const { path, label } of PAGES) {
     })
   }
 }
+
+for (const { width, height } of VIEWPORTS) {
+  test(`today greeting stays within 30-34px at ${width}x${height}`, async ({ page }) => {
+    await installMockSupabase(page)
+    await page.setViewportSize({ width, height })
+    await page.goto('/today')
+    const heading = page.getByRole('heading', { level: 1 })
+    await expect(heading).toBeVisible()
+    const size = await heading.evaluate((el) => parseFloat(getComputedStyle(el).fontSize))
+    expect(size).toBeGreaterThanOrEqual(30)
+    expect(size).toBeLessThanOrEqual(34)
+  })
+}

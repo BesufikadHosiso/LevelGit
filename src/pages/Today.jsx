@@ -6,7 +6,7 @@ import Skeleton from '../components/ui/Skeleton'
 import CommitComposer from '../components/commits/CommitComposer'
 import MomentumBar from '../components/dashboard/MomentumBar'
 import TodayCommits from '../components/dashboard/TodayCommits'
-import ResumeCard from '../components/dashboard/ResumeCard'
+import ContinuationCard from '../components/dashboard/ContinuationCard'
 import LiveFocusCard from '../components/dashboard/LiveFocusCard'
 import { useAuth } from '../app/useAuth'
 import { usePageTitle } from '../lib/usePageTitle'
@@ -18,11 +18,13 @@ import {
 } from '../lib/dates'
 import { buildDailyActivity, computeMomentum, getActiveDates } from '../lib/momentum'
 import {
-  useActivePath,
+  useActivePaths,
   useActivityCommits,
   useFocusSessions,
   useGithubActivity,
 } from '../features/dashboard/queries'
+import { selectContinuation } from '../features/dashboard/continuation'
+import { useSkillLevels } from '../features/skills/queries'
 
 function greetingFor(timeZone) {
   const parts = new Intl.DateTimeFormat('en-US', {
@@ -47,7 +49,8 @@ const Today = () => {
   const commitsQuery = useActivityCommits({ userId: user?.id, timeZone, todayKey })
   const focusQuery = useFocusSessions({ userId: user?.id, timeZone, todayKey })
   const githubQuery = useGithubActivity({ userId: user?.id, todayKey })
-  const pathQuery = useActivePath({ userId: user?.id })
+  const pathQuery = useActivePaths({ userId: user?.id })
+  const skillLevelsQuery = useSkillLevels(user?.id)
 
   const commits = useMemo(() => commitsQuery.data ?? [], [commitsQuery.data])
   const byDate = useMemo(
@@ -78,7 +81,15 @@ const Today = () => {
     [commits, timeZone, todayKey],
   )
 
-  const lastCommit = commits[0] ?? null
+  const continuation = useMemo(
+    () =>
+      selectContinuation({
+        commits,
+        paths: pathQuery.data ?? [],
+        skillLevels: skillLevelsQuery.data ?? [],
+      }),
+    [commits, pathQuery.data, skillLevelsQuery.data],
+  )
   const displayName = profile?.display_name || profile?.username || 'there'
   const greeting = greetingFor(timeZone)
 
@@ -86,7 +97,8 @@ const Today = () => {
     commitsQuery.isLoading ||
     focusQuery.isLoading ||
     githubQuery.isLoading ||
-    pathQuery.isLoading
+    pathQuery.isLoading ||
+    skillLevelsQuery.isLoading
   const error = commitsQuery.error || focusQuery.error || githubQuery.error
 
   const retry = () => {
@@ -94,6 +106,7 @@ const Today = () => {
     focusQuery.refetch()
     githubQuery.refetch()
     pathQuery.refetch()
+    skillLevelsQuery.refetch()
   }
 
   return (
@@ -159,12 +172,8 @@ const Today = () => {
             />
 
             <div className="space-y-5 lg:space-y-6">
-              <ResumeCard
-                lastCommit={lastCommit}
-                activePath={pathQuery.data}
-                timeZone={timeZone}
-              />
               <LiveFocusCard />
+              <ContinuationCard result={continuation} timeZone={timeZone} />
             </div>
           </div>
 

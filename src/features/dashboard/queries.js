@@ -69,7 +69,7 @@ export function useGithubActivity({ userId, todayKey, enabled = true }) {
   })
 }
 
-export function useActivePath({ userId, enabled = true }) {
+export function useActivePaths({ userId, enabled = true }) {
   return useQuery({
     queryKey: ['paths', userId, 'active'],
     queryFn: async () => {
@@ -81,14 +81,12 @@ export function useActivePath({ userId, enabled = true }) {
         .eq('user_id', userId)
         .eq('status', 'active')
         .order('updated_at', { ascending: false })
-        .limit(1)
-        .maybeSingle()
+        .limit(50)
       if (error) throw error
-      if (!data) return null
-      return {
-        ...data,
-        path_steps: [...(data.path_steps ?? [])].sort((a, b) => a.position - b.position),
-      }
+      return (data ?? []).map((path) => ({
+        ...path,
+        path_steps: [...(path.path_steps ?? [])].sort((a, b) => a.position - b.position),
+      }))
     },
     enabled: Boolean(userId) && enabled,
   })

@@ -143,7 +143,7 @@ const CommitCard = ({ commit, timeZone = 'UTC', onEdit, onDelete, compact = fals
       {commit.insight && (
         <p
           className={cn(
-            'mt-1.5 text-sm leading-relaxed text-muted',
+            'mt-1.5 text-sm leading-relaxed text-ink/80',
             compact && 'line-clamp-2',
           )}
         >
@@ -161,7 +161,9 @@ const CommitCard = ({ commit, timeZone = 'UTC', onEdit, onDelete, compact = fals
       {(skills.length > 0 || commit.evidence_url) && (
         <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-2">
           {skills.map((skill) => (
-            <Pill key={skill.id}>{skill.name}</Pill>
+            <Pill key={skill.id} className="text-ink/85">
+              {skill.name}
+            </Pill>
           ))}
           {commit.evidence_url && (
             <a

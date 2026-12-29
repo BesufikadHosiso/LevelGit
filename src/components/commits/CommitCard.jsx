@@ -41,18 +41,18 @@ const CommitCard = ({ commit, timeZone = 'UTC', onEdit, onDelete, compact = fals
         commit._optimistic && 'opacity-80',
       )}
     >
-      <div className="flex flex-wrap items-start justify-between gap-2 sm:gap-3">
-        <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
-          <span className="inline-flex items-center gap-1.5 font-mono text-ink">
+      <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2 sm:gap-3">
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
+          <span className="inline-flex shrink-0 items-center gap-1.5 font-mono text-ink">
             <GitCommitHorizontal className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             {commit.short_hash || '······'}
           </span>
-          <span aria-hidden="true">·</span>
-          <time dateTime={commit.committed_at}>{timestamp.label}</time>
+          <span aria-hidden="true" className="text-faint">·</span>
+          <time dateTime={commit.committed_at} className="whitespace-nowrap">{timestamp.label}</time>
           {duration && (
             <>
-              <span aria-hidden="true">·</span>
-              <span className="inline-flex items-center gap-1">
+              <span aria-hidden="true" className="text-faint">·</span>
+              <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap">
                 <Timer className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 {duration}
               </span>
@@ -60,14 +60,14 @@ const CommitCard = ({ commit, timeZone = 'UTC', onEdit, onDelete, compact = fals
           )}
           {commit.energy && (
             <>
-              <span aria-hidden="true">·</span>
-              <span className="capitalize">{commit.energy} energy</span>
+              <span aria-hidden="true" className="text-faint">·</span>
+              <span className="whitespace-nowrap capitalize">{commit.energy} energy</span>
             </>
           )}
         </div>
 
-        <div className="flex shrink-0 items-center gap-1">
-          <Badge color={commit._optimistic ? 'neutral' : 'moss'}>
+        <div className="flex shrink-0 items-center gap-1 self-start">
+          <Badge color={commit._optimistic ? 'neutral' : 'moss'} className="whitespace-nowrap">
             {commit._optimistic ? (
               'Saving…'
             ) : (

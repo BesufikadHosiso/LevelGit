@@ -34,7 +34,7 @@ const AppShell = () => {
           <SideRail />
           <main
             id="main-content"
-            className="mx-auto w-full max-w-[1200px] px-4 pt-6 pb-28 sm:px-6 lg:px-8 lg:pt-10"
+            className="mx-auto w-full max-w-[1200px] px-4 pt-6 pb-[calc(7.5rem+env(safe-area-inset-bottom,0px))] sm:px-6 lg:px-8 lg:pt-10 lg:pb-10"
           >
             <Suspense fallback={<PageSkeleton />}>
               <Outlet />

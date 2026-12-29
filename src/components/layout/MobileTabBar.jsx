@@ -8,30 +8,32 @@ const MobileTabBar = () => {
   return (
     <nav
       aria-label="Primary"
-      className="fixed inset-x-0 bottom-0 z-50 border-t border-border/50 bg-bg/80 backdrop-blur-xl lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-50 border-t border-border/50 bg-bg/90 backdrop-blur-xl lg:hidden"
       style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
     >
-      <ul className="mx-auto flex h-[60px] max-w-lg items-center justify-around px-2">
+      <ul className="mx-auto flex h-[64px] max-w-lg items-center justify-around px-2">
         {BOTTOM_NAV_ITEMS.map(({ name, path, icon: Icon }) => {
           const isActive = pathname === path || (name === 'Skills' && pathname.startsWith('/skills'))
           const targetPath = name === 'Skills' ? progressPath : path
-          
+
           return (
-            <li key={path}>
+            <li key={path} className="flex min-w-0 flex-1 justify-center">
               <NavLink
                 to={targetPath}
                 className={() =>
-                  `flex flex-col items-center justify-center gap-1 transition-all duration-300 ${
-                    isActive ? 'text-accent' : 'text-muted/70 hover:text-ink'
+                  `flex min-h-11 min-w-11 flex-col items-center justify-center gap-1 rounded-input px-2 py-1.5 transition-colors duration-150 ease-standard focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                    isActive ? 'text-accent' : 'text-muted hover:text-ink'
                   }`
                 }
               >
                 <Icon
-                  className="h-5 w-5"
-                  strokeWidth={isActive ? 2.5 : 2}
+                  className="h-5 w-5 shrink-0"
+                  strokeWidth={isActive ? 2.25 : 1.75}
                   aria-hidden="true"
                 />
-                <span className="text-[10px] font-medium tracking-tight">{name === 'Skills' ? 'Progress' : name}</span>
+                <span className="text-[11px] font-medium leading-none tracking-tight">
+                  {name === 'Skills' ? 'Progress' : name}
+                </span>
               </NavLink>
             </li>
           )

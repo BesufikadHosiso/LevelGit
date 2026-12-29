@@ -262,48 +262,54 @@ const LiveFocusCard = () => {
           </div>
 
           <fieldset className="mt-4">
-            <legend className="sr-only">Focus length</legend>
-            <div className="grid grid-cols-3 gap-2">
-              {PRESETS.map((option) => (
-                <label key={option} className="relative cursor-pointer">
-                  <input
-                    type="radio"
-                    name="quick-focus-minutes"
-                    value={option}
-                    checked={setup.minutes === option}
-                    onChange={() => updateSetup({ minutes: option })}
-                    className="peer sr-only"
-                  />
-                  <span className="flex min-h-11 items-center justify-center rounded-input border border-border bg-surface px-2 text-sm font-medium text-muted transition-colors duration-150 peer-checked:border-ink peer-checked:bg-ink peer-checked:text-bg peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent">
-                    {option} min
-                  </span>
-                </label>
-              ))}
+            <legend className="text-xs font-medium text-muted">Duration</legend>
+            <div className="mt-2 grid grid-cols-3 gap-2">
+              {PRESETS.map((option) => {
+                const selected = setup.minutes === option
+                return (
+                  <label key={option} className="relative cursor-pointer">
+                    <input
+                      type="radio"
+                      name="quick-focus-minutes"
+                      value={option}
+                      checked={selected}
+                      onChange={() => updateSetup({ minutes: option })}
+                      className="peer sr-only"
+                    />
+                    <span className="flex min-h-11 items-center justify-center rounded-input border border-border bg-surface px-2 text-sm font-medium text-muted transition-colors duration-150 hover:border-border-strong hover:bg-surface-2 hover:text-ink peer-checked:border-border-strong peer-checked:bg-surface-2 peer-checked:text-ink peer-checked:shadow-[inset_0_0_0_1px_var(--color-border-strong)] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent">
+                      <span className="tabular-nums">{option}</span>&nbsp;min
+                    </span>
+                  </label>
+                )
+              })}
             </div>
           </fieldset>
 
           <fieldset className="mt-3">
-            <legend className="sr-only">Energy</legend>
-            <div className="grid grid-cols-4 gap-1.5">
-              {ENERGY_CHOICES.map((option) => (
-                <label key={option.label} className="relative cursor-pointer">
-                  <input
-                    type="radio"
-                    name="quick-focus-energy"
-                    value={option.value}
-                    checked={setup.energy === option.value}
-                    onChange={() => updateSetup({ energy: option.value })}
-                    className="peer sr-only"
-                  />
-                  <span className="flex min-h-11 items-center justify-center rounded-input border border-border bg-surface px-1 text-xs font-medium text-muted transition-colors duration-150 peer-checked:border-accent peer-checked:bg-accent-soft peer-checked:text-accent peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent sm:text-sm">
-                    {option.label}
-                  </span>
-                </label>
-              ))}
+            <legend className="text-xs font-medium text-muted">Energy</legend>
+            <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
+              {ENERGY_CHOICES.map((option) => {
+                const selected = setup.energy === option.value
+                return (
+                  <label key={option.label} className="relative cursor-pointer">
+                    <input
+                      type="radio"
+                      name="quick-focus-energy"
+                      value={option.value}
+                      checked={selected}
+                      onChange={() => updateSetup({ energy: option.value })}
+                      className="peer sr-only"
+                    />
+                    <span className="flex min-h-11 items-center justify-center rounded-input border border-border bg-surface px-2 text-xs font-medium text-muted transition-colors duration-150 hover:border-border-strong hover:bg-surface-2 hover:text-ink peer-checked:border-accent/40 peer-checked:bg-accent-soft peer-checked:text-accent peer-checked:shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--color-accent)_28%,transparent)] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent sm:text-sm">
+                      {option.label}
+                    </span>
+                  </label>
+                )
+              })}
             </div>
           </fieldset>
 
-          <Button variant="secondary" fullWidth className="mt-4" onClick={handleStart}>
+          <Button fullWidth className="mt-4" onClick={handleStart}>
             <Play className="h-4 w-4" aria-hidden="true" />
             Start {setup.minutes} min focus
           </Button>

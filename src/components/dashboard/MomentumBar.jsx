@@ -94,7 +94,7 @@ const MomentumBar = ({ momentum, activeDates = [], todayKey }) => {
         <div className="w-full min-w-0 shrink-0 lg:w-[22rem]">
           <div className="grid grid-cols-7 gap-1 sm:gap-1.5 mb-1" aria-hidden="true">
             {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((label, index) => (
-              <span key={index} className="text-center text-[11px] text-muted">
+              <span key={index} className="text-center text-[11px] font-medium text-ink/65">
                 {label}
               </span>
             ))}
@@ -123,8 +123,15 @@ const MomentumBar = ({ momentum, activeDates = [], todayKey }) => {
                       isToday && 'ring-2 ring-accent ring-offset-1 ring-offset-surface',
                     )}
                     aria-hidden="true"
+                    title={`${isToday ? 'Today, ' : ''}${formatDateKey(dateKey, { includeYear: false })}: ${status}`}
                   >
-                    <span className="text-xs sm:text-sm leading-none tabular-nums font-medium">
+                    <span
+                      className={cn(
+                        'text-xs leading-none tabular-nums sm:text-sm',
+                        isActive || isFrozen ? 'font-semibold' : 'font-medium',
+                        !isActive && !isFrozen && 'text-ink/80',
+                      )}
+                    >
                       {dayNumber}
                     </span>
                   </span>

@@ -7,8 +7,45 @@ import { formatCommitTimestamp } from '../../lib/dates'
 const linkClass =
   'inline-flex min-h-11 items-center gap-1.5 rounded-input text-sm font-medium text-indigo underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
 
+function ProgressBar({ doneCount, stepCount, label }) {
+  if (!Number.isFinite(stepCount) || stepCount <= 0) return null
+  const safeDone = Math.min(Math.max(0, doneCount), stepCount)
+  const percent = Math.round((safeDone / stepCount) * 100)
+  return (
+    <div className="mt-3">
+      <div className="flex items-baseline justify-between gap-3">
+        <p className="text-xs text-muted">
+          <span className="font-mono tabular-nums text-ink">{safeDone}</span> of{' '}
+          <span className="font-mono tabular-nums text-ink">{stepCount}</span> steps completed
+        </p>
+        <p className="font-mono text-[11px] tabular-nums text-muted">{percent}%</p>
+      </div>
+      <div
+        role="progressbar"
+        aria-label={label}
+        aria-valuemin={0}
+        aria-valuemax={stepCount}
+        aria-valuenow={safeDone}
+        aria-valuetext={`${safeDone} of ${stepCount} steps completed`}
+        className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-surface-2"
+      >
+        <div
+          className="h-full rounded-full bg-moss motion-safe:transition-[width] motion-safe:duration-300"
+          style={{ width: `${percent}%` }}
+        />
+      </div>
+    </div>
+  )
+}
+
 const ContinuationCard = ({ result, timeZone = 'UTC' }) => {
   const isEmpty = !result || result.kind === 'empty'
+  const isPath = result?.kind === 'path'
+  const relatedSkills = (result?.relatedSkills ?? []).filter((entry) => entry?.id && entry?.name)
+  const currentSkillId = result?.skill?.id ?? null
+  const otherRelatedSkills = relatedSkills.filter((entry) => entry.id !== currentSkillId)
+  const singleSkillPath =
+    isPath && Boolean(result.skill) && otherRelatedSkills.length === 0
 
   return (
     <Card as="section" className="p-4 sm:p-6" padded={false} aria-labelledby="continuation-title">
@@ -27,10 +64,12 @@ const ContinuationCard = ({ result, timeZone = 'UTC' }) => {
           <p className="text-xs text-muted">
             {isEmpty
               ? 'Your current skill and next step'
-              : result.kind === 'path'
-                ? result.skill
-                  ? 'Current skill · active path'
-                  : 'Active path'
+              : isPath
+                ? singleSkillPath
+                  ? 'Single-skill learning path'
+                  : result.skill
+                    ? 'Active path'
+                    : 'Active path'
                 : 'Current skill'}
           </p>
         </div>
@@ -52,46 +91,65 @@ const ContinuationCard = ({ result, timeZone = 'UTC' }) => {
             </Link>
           </div>
         </div>
-      ) : result.kind === 'path' ? (
+      ) : isPath ? (
         <div className="mt-4">
-          {result.skill && (
-            <div>
-              <p className="text-xs font-medium uppercase tracking-wide text-muted">Skill</p>
-              <p className="mt-0.5 font-display text-xl font-semibold tracking-tight text-ink">
-                {result.skill.name}
+          <div>
+            <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-muted">
+              {singleSkillPath ? 'Learning path' : 'Learning path'}
+            </p>
+            <p className="mt-1 font-display text-xl font-semibold leading-snug tracking-tight text-ink sm:text-[1.35rem]">
+              {result.path.title}
+            </p>
+            <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
+              {singleSkillPath && result.skill?.level != null && (
+                <span className="font-mono tabular-nums">Skill level {result.skill.level}</span>
+              )}
+              {result.official && (
+                <>
+                  {singleSkillPath && result.skill?.level != null && (
+                    <span aria-hidden="true" className="text-faint">·</span>
+                  )}
+                  <span>Official path · {result.official.sourceName}</span>
+                </>
+              )}
+            </div>
+          </div>
+
+          <ProgressBar
+            doneCount={result.doneCount}
+            stepCount={result.stepCount}
+            label={`${result.path.title} progress`}
+          />
+
+          {!singleSkillPath && result.skill && (
+            <div className="mt-4">
+              <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-muted">
+                Current skill
               </p>
-              <div className="mt-1.5 flex flex-wrap items-center gap-2">
+              <div className="mt-1 flex flex-wrap items-center gap-2">
+                <p className="text-sm font-semibold text-ink">{result.skill.name}</p>
                 {result.skill.level != null && (
-                  <span className="font-mono text-xs text-muted">Level {result.skill.level}</span>
-                )}
-                {result.relatedSkills.length > 1 && (
-                  <div className="flex flex-wrap gap-1.5" aria-label="Skills on this path">
-                    {result.relatedSkills
-                      .filter((entry) => entry.id !== result.skill.id)
-                      .map((entry) => (
-                        <Pill key={entry.id}>{entry.name}</Pill>
-                      ))}
-                  </div>
+                  <span className="font-mono text-xs tabular-nums text-muted">
+                    Level {result.skill.level}
+                  </span>
                 )}
               </div>
+              {otherRelatedSkills.length > 0 && (
+                <div className="mt-2 flex flex-wrap gap-1.5" aria-label="Other skills on this path">
+                  {otherRelatedSkills.map((entry) => (
+                    <Pill key={entry.id}>{entry.name}</Pill>
+                  ))}
+                </div>
+              )}
             </div>
           )}
 
-          <div className={`${result.skill ? 'mt-4 border-t border-border pt-4' : ''}`}>
-            <p className="text-xs font-medium uppercase tracking-wide text-muted">Path</p>
-            <p className="mt-1 text-base font-semibold leading-snug text-ink">{result.path.title}</p>
-            {result.official && (
-              <p className="mt-0.5 text-xs text-muted">Official path · {result.official.sourceName}</p>
-            )}
-            {result.stepCount > 0 && (
-              <p className="mt-1 font-mono text-xs text-muted">
-                {result.doneCount} of {result.stepCount} steps done
-              </p>
-            )}
-
+          <div className="mt-4">
+            <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-muted">
+              {result.nextStep ? 'Next step' : 'Status'}
+            </p>
             {result.nextStep ? (
-              <div className="mt-3">
-                <p className="text-xs font-medium uppercase tracking-wide text-muted">Next step</p>
+              <>
                 <p className="mt-1 text-sm font-medium leading-snug text-ink">
                   {result.nextStep.title}
                 </p>
@@ -109,28 +167,32 @@ const ContinuationCard = ({ result, timeZone = 'UTC' }) => {
                     <span className="sr-only">(opens in a new tab)</span>
                   </a>
                 )}
-              </div>
-            ) : (
-              <p className="mt-3 text-sm leading-relaxed text-muted">
+              </>
+            ) : result.stepCount > 0 ? (
+              <p className="mt-1 text-sm leading-relaxed text-muted">
                 All steps done — ready to complete this path.
               </p>
+            ) : (
+              <p className="mt-1 text-sm leading-relaxed text-muted">
+                No steps added yet. Open the path to plan the next milestone.
+              </p>
             )}
-
-            <Link to={`/paths/${result.path.id}`} className={`${linkClass} mt-2`}>
-              Open path
-              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </Link>
           </div>
+
+          <Link to={`/paths/${result.path.id}`} className={`${linkClass} mt-3`}>
+            Continue path
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </Link>
         </div>
       ) : (
         <div className="mt-4">
-          <p className="text-xs font-medium uppercase tracking-wide text-muted">Skill</p>
-          <p className="mt-0.5 font-display text-xl font-semibold tracking-tight text-ink">
+          <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-muted">Skill</p>
+          <p className="mt-1 font-display text-xl font-semibold tracking-tight text-ink">
             {result.skill.name}
           </p>
-          <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
+          <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted">
             {result.skill.level != null && (
-              <span className="font-mono">Level {result.skill.level}</span>
+              <span className="font-mono tabular-nums">Level {result.skill.level}</span>
             )}
             {result.skill.lastCommittedAt && (
               <span>

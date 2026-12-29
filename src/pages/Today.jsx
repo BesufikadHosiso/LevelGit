@@ -150,14 +150,14 @@ const Today = () => {
         <div className="space-y-6" aria-label="Loading today" role="status">
           <Skeleton className="h-44 w-full rounded-card" />
           <div className="grid gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,0.85fr)]">
-            <div className="space-y-3">
+            <div className="space-y-4 lg:col-start-2 lg:row-start-1">
+              <Skeleton className="h-64 w-full rounded-card" />
+              <Skeleton className="h-56 w-full rounded-card" />
+            </div>
+            <div className="space-y-3 lg:col-start-1 lg:row-start-1">
               <Skeleton className="h-6 w-32" />
               <Skeleton className="h-28 w-full rounded-card" />
               <Skeleton className="h-28 w-full rounded-card" />
-            </div>
-            <div className="space-y-4">
-              <Skeleton className="h-64 w-full rounded-card" />
-              <Skeleton className="h-56 w-full rounded-card" />
             </div>
           </div>
         </div>
@@ -166,14 +166,16 @@ const Today = () => {
           <MomentumBar momentum={momentum} activeDates={activeDates} todayKey={todayKey} />
 
           <div className="grid gap-5 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,0.9fr)] lg:items-start lg:gap-6">
-            <TodayCommits
-              commits={todayCommits}
-              timeZone={timeZone}
-            />
-
-            <div className="space-y-5 lg:space-y-6">
+            <div className="space-y-5 lg:col-start-2 lg:row-start-1 lg:space-y-6">
               <LiveFocusCard />
               <ContinuationCard result={continuation} timeZone={timeZone} />
+            </div>
+
+            <div className="min-w-0 lg:col-start-1 lg:row-start-1">
+              <TodayCommits
+                commits={todayCommits}
+                timeZone={timeZone}
+              />
             </div>
           </div>
 

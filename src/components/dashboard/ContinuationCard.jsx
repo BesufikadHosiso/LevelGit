@@ -27,7 +27,7 @@ function ProgressBar({ doneCount, stepCount, label }) {
         aria-valuemax={stepCount}
         aria-valuenow={safeDone}
         aria-valuetext={`${safeDone} of ${stepCount} steps completed`}
-        className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-surface-2"
+        className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-surface-2"
       >
         <div
           className="h-full rounded-full bg-moss motion-safe:transition-[width] motion-safe:duration-300"

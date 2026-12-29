@@ -10,10 +10,12 @@ import {
   earlyFinishMinutes,
   elapsedMs,
   formatClock,
+  getTimerStatus,
   normalizeTimer,
   pauseTimer,
   readFocusPrefs,
   readStoredTimer,
+  reconcileRestoredTimer,
   resumeTimer,
   suggestFocusMinutes,
   totalMsFromParts,
@@ -197,4 +199,40 @@ test('expired running timer is detected by remaining time', () => {
   assert.equal(computeRemainingMs(timer, start + 89_000), 1_000)
   assert.equal(computeRemainingMs(timer, start + 90_000), 0)
   assert.equal(computeRemainingMs(timer, start + 120_000), 0)
+})
+
+test('restoration reconciles running, paused, and expired sessions from one store', () => {
+  const map = new Map()
+  const storage = {
+    getItem: (key) => (map.has(key) ? map.get(key) : null),
+    setItem: (key, value) => map.set(key, String(value)),
+    removeItem: (key) => map.delete(key),
+  }
+  const start = 1_700_000_000_000
+  const running = createRunningTimer({ minutes: 25, energy: 'medium', now: start })
+  writeStoredTimer(running, storage)
+  assert.deepEqual(reconcileRestoredTimer(storage, start + 60_000), {
+    timer: running,
+    expiredTimer: null,
+    payload: null,
+  })
+  assert.equal(getTimerStatus(running, start + 60_000), 'running')
+
+  const paused = pauseTimer(running, start + 5 * 60 * 1000)
+  writeStoredTimer(paused, storage)
+  assert.deepEqual(reconcileRestoredTimer(storage, start + 3 * 60 * 60 * 1000), {
+    timer: paused,
+    expiredTimer: null,
+    payload: null,
+  })
+  assert.equal(getTimerStatus(paused, start + 3 * 60 * 60 * 1000), 'paused')
+  assert.equal(computeRemainingMs(paused, start + 3 * 60 * 60 * 1000), 20 * 60 * 1000)
+
+  writeStoredTimer(running, storage)
+  const restored = reconcileRestoredTimer(storage, start + 30 * 60 * 1000)
+  assert.equal(restored.timer, null)
+  assert.equal(restored.expiredTimer.endAt, start + 25 * 60 * 1000)
+  assert.deepEqual(restored.payload, buildFocusSessionPayload(running, { natural: true }))
+  assert.equal(readStoredTimer(storage), null)
+  assert.equal(getTimerStatus(null, start), 'idle')
 })

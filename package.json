@@ -10,7 +10,7 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint .",
-    "test": "node --test src/lib/*.test.js src/data/*.test.js src/features/paths/*.test.js tests/api-*.test.js",
+    "test": "node --test src/lib/*.test.js src/data/*.test.js src/features/dashboard/*.test.js src/features/paths/*.test.js tests/api-*.test.js",
     "preview": "vite preview",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",

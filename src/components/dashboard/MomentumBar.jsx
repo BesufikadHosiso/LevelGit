@@ -20,8 +20,8 @@ const MomentumBar = ({ momentum, activeDates = [], todayKey }) => {
   const streakDays = paused ? (momentum?.bestRunDays ?? 0) : (momentum?.currentRunDays ?? 0)
 
   return (
-    <Card as="section" className="p-4 sm:p-6" padded={false} aria-labelledby="momentum-title">
-      <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between lg:gap-10">
+    <Card as="section" className="p-4 sm:p-5" padded={false} aria-labelledby="momentum-title">
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
         <div className="min-w-0">
           <h2 id="momentum-title" className="text-base font-semibold text-ink">
             Momentum
@@ -29,25 +29,25 @@ const MomentumBar = ({ momentum, activeDates = [], todayKey }) => {
 
           {hasActivity ? (
             paused ? (
-              <p className="mt-2 text-2xl font-semibold tracking-tight text-ink">
+              <p className="mt-1.5 text-xl font-semibold tracking-tight text-ink">
                 Best run:{' '}
                 <span className="font-mono tabular-nums">{dayLabel(streakDays)}</span>
               </p>
             ) : (
-              <p className="mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                <span className="font-mono text-4xl font-medium leading-none tracking-tight text-ink tabular-nums">
+              <p className="mt-1.5 flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                <span className="font-mono text-3xl font-medium leading-none tracking-tight text-ink tabular-nums">
                   {streakDays}
                 </span>
-                <span className="text-lg font-semibold text-ink">day streak</span>
+                <span className="text-base font-semibold text-ink">day streak</span>
               </p>
             )
           ) : (
-            <p className="mt-2 text-2xl font-semibold tracking-tight text-ink">
+            <p className="mt-1.5 text-xl font-semibold tracking-tight text-ink">
               Start your streak
             </p>
           )}
 
-          <p className="mt-2 flex items-start gap-2 text-sm leading-relaxed text-muted">
+          <p className="mt-1.5 flex items-start gap-2 text-sm leading-relaxed text-muted">
             {paused ? (
               <PauseCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber" aria-hidden="true" />
             ) : (
@@ -56,7 +56,7 @@ const MomentumBar = ({ momentum, activeDates = [], todayKey }) => {
             <span>{momentumStatusText(momentum)}</span>
           </p>
 
-          <dl className="mt-4 flex flex-wrap gap-x-8 gap-y-2">
+          <dl className="mt-3 flex flex-wrap gap-x-6 gap-y-2">
             <div>
               <dt className="text-xs text-muted">Best run</dt>
               <dd className="mt-0.5 font-mono text-sm text-ink tabular-nums">
@@ -71,7 +71,7 @@ const MomentumBar = ({ momentum, activeDates = [], todayKey }) => {
             </div>
           </dl>
 
-          <div className="mt-4 flex flex-wrap items-center gap-2">
+          <div className="mt-3 flex flex-wrap items-center gap-2">
             <span className="flex items-center gap-1" aria-hidden="true">
               {Array.from({ length: MAX_FREEZES }, (_, index) => (
                 <span
@@ -91,8 +91,8 @@ const MomentumBar = ({ momentum, activeDates = [], todayKey }) => {
           </div>
         </div>
 
-        <div className="w-full min-w-0 shrink-0 lg:w-[26rem]">
-          <div className="grid grid-cols-7 gap-1.5 sm:gap-2 mb-1.5" aria-hidden="true">
+        <div className="w-full min-w-0 shrink-0 lg:w-[22rem]">
+          <div className="grid grid-cols-7 gap-1 sm:gap-1.5 mb-1" aria-hidden="true">
             {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((label, index) => (
               <span key={index} className="text-center text-[11px] text-muted">
                 {label}
@@ -100,7 +100,7 @@ const MomentumBar = ({ momentum, activeDates = [], todayKey }) => {
             ))}
           </div>
           <ol
-            className="grid grid-cols-7 gap-1.5 sm:gap-2"
+            className="grid grid-cols-7 gap-1 sm:gap-1.5"
             aria-label="Activity over the last 14 days"
           >
             {days.map((dateKey) => {
@@ -137,7 +137,7 @@ const MomentumBar = ({ momentum, activeDates = [], todayKey }) => {
             })}
           </ol>
 
-          <ul className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted">
+          <ul className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted">
             <li className="inline-flex items-center gap-1.5">
               <span className="h-3 w-3 rounded-[3px] border border-moss/40 bg-moss-soft" />
               Active

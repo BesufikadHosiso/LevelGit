@@ -8,7 +8,7 @@ const TodayCommits = ({ commits = [], loading = false, timeZone = 'UTC' }) => {
     <section aria-labelledby="today-commits-heading" className="min-w-0">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-baseline gap-2.5">
-          <h2 id="today-commits-heading" className="text-base font-semibold text-ink">
+          <h2 id="today-commits-heading" className="text-lg font-semibold tracking-tight text-ink">
             Today
           </h2>
           {!loading && (
@@ -19,7 +19,7 @@ const TodayCommits = ({ commits = [], loading = false, timeZone = 'UTC' }) => {
         </div>
         <Link
           to="/commits"
-          className="inline-flex min-h-10 items-center gap-1.5 rounded-input px-2 text-sm font-medium text-muted transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-input px-2 text-sm font-medium text-muted transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           View all
           <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -27,7 +27,7 @@ const TodayCommits = ({ commits = [], loading = false, timeZone = 'UTC' }) => {
       </div>
 
       {loading ? (
-        <div className="mt-3 space-y-3">
+        <div className="mt-3 space-y-2.5">
           <Skeleton className="h-28 w-full rounded-card" />
           <Skeleton className="h-28 w-full rounded-card" />
         </div>
@@ -47,7 +47,7 @@ const TodayCommits = ({ commits = [], loading = false, timeZone = 'UTC' }) => {
           </p>
         </div>
       ) : (
-        <div className="mt-3 space-y-3">
+        <div className="mt-3 space-y-2.5">
           {commits.map((commit) => (
             <CommitCard key={commit.id} commit={commit} timeZone={timeZone} compact />
           ))}

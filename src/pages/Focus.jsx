@@ -1,13 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import CommitComposer from '../components/commits/CommitComposer'
 import FocusSetup from '../features/focus/FocusSetup'
 import FocusRunning from '../features/focus/FocusRunning'
 import FocusComplete from '../features/focus/FocusComplete'
-import { useAuth } from '../app/useAuth'
 import { usePageTitle } from '../lib/usePageTitle'
-import { useCreateFocusSession } from '../features/focus/queries'
-import { useBackgroundTimer } from '../features/focus/useBackgroundTimer'
+import { useFocusSession } from '../features/focus/focusSessionContext'
 import { useToast } from '../components/ui/useToast'
 import {
   clampTotalMs,
@@ -23,31 +21,10 @@ import {
   primeChime,
   requestNotificationPermission,
 } from '../lib/notifications'
-import { clearFocusNag, isFocusPageVisible, notifyTimeUp } from '../lib/focusNotification'
-import { clearFocusCompletion, readFocusCompletion, writeFocusCompletion } from '../lib/focusNotification'
+import { clearFocusNag } from '../lib/focusNotification'
 import { useFocusImmersionState } from '../app/FocusImmersionContext'
 
 const NO_PREFILL = {}
-
-function normalizeCompletion(stored) {
-  if (!stored) return null
-  // Recover from an interrupted save (tab closed/refreshed mid-request).
-  if (stored?.saving && !stored?.session) {
-    if (stored.payload) {
-      const recovered = {
-        ...stored,
-        saving: false,
-        pendingSave: false,
-        error: stored.error || 'Saving was interrupted. You can try again.',
-      }
-      writeFocusCompletion(recovered)
-      return recovered
-    }
-    clearFocusCompletion()
-    return null
-  }
-  return stored
-}
 
 function getInitialTotalMs(searchParams, prefs) {
   const raw = searchParams.get('minutes')
@@ -62,9 +39,7 @@ function getInitialTotalMs(searchParams, prefs) {
 }
 
 const Focus = () => {
-  const { user } = useAuth()
   const [searchParams] = useSearchParams()
-  const { mutateAsync: saveFocusSession } = useCreateFocusSession(user?.id)
   const { setImmersion } = useFocusImmersionState()
   const [prefs] = useState(() => readFocusPrefs())
   const initialTotalMs = getInitialTotalMs(searchParams, prefs)
@@ -73,63 +48,28 @@ const Focus = () => {
   const [totalMs, setTotalMs] = useState(initialTotalMs)
   const [energy, setEnergy] = useState(() => prefs.energy || '')
   const toast = useToast()
-  const [completion, setCompletion] = useState(() => normalizeCompletion(readFocusCompletion()))
   const [composer, setComposer] = useState(null)
   const [notificationState, setNotificationState] = useState(getNotificationPermission)
   const [idleDimmed, setIdleDimmed] = useState(false)
   const idleTimerRef = useRef(null)
-
-  const handleComplete = useCallback(
-    async (payload, finishedTimer, reason) => {
-      const next = {
-        payload,
-        minutes: payload?.duration_minutes ?? minutesFromMs(finishedTimer?.durationMs ?? finishedTimer?.minutes * 60000),
-        totalMs: finishedTimer?.durationMs ?? (finishedTimer?.minutes ?? 0) * 60000,
-        energy: finishedTimer?.energy || '',
-        reason,
-        saving: true,
-        pendingSave: false,
-        session: null,
-        error: '',
-      }
-      setCompletion(next)
-      writeFocusCompletion(next)
-      if (reason === 'natural' && isFocusPageVisible()) {
-        void notifyTimeUp({ minutes: next.minutes })
-      }
-
-      try {
-        const session = await saveFocusSession(payload)
-        setCompletion((current) => {
-          const saved = current ? { ...current, saving: false, session, pendingSave: false, error: '' } : current
-          if (saved) writeFocusCompletion(saved)
-          return saved
-        })
-      } catch (saveError) {
-        const message = saveError?.message || 'Could not save this focus session.'
-        toast.error(message)
-        setCompletion((current) => {
-          const failed = current ? { ...current, saving: false, pendingSave: false, error: message } : current
-          if (failed) writeFocusCompletion(failed)
-          return failed
-        })
-      }
-    },
-    [saveFocusSession, toast],
-  )
 
   const {
     timer,
     remainingMs,
     totalMs: runningTotalMs,
     canAddFiveMinutes,
-    start,
-    pause,
-    resume,
+    completion,
+    startSession,
+    pauseSession,
+    resumeSession,
     addFiveMinutes,
     finishEarly,
-    discard,
-  } = useBackgroundTimer({ onComplete: handleComplete })
+    discardSession,
+    retrySave,
+    saveOnly,
+    startAnother,
+    handleSaved,
+  } = useFocusSession()
 
   // Page title / tab title.
   const isPaused = timer?.status === 'paused'
@@ -140,63 +80,6 @@ const Focus = () => {
       ? `${formatClock(remainingMs)} ${isPaused ? 'paused' : 'left'} · Focus · LevelGit`
       : baseTitle,
   )
-
-  // Keep browser tab title in sync even when usePageTitle isn't enough (it is).
-  useEffect(() => {
-    if (!timer) return undefined
-    document.title = `${formatClock(remainingMs)} ${isPaused ? 'paused' : 'left'} · Focus · LevelGit`
-    return undefined
-  }, [timer, remainingMs, isPaused])
-
-  // Sync completion from storage (background handler / other tabs).
-  useEffect(() => {
-    if (typeof window !== 'undefined' && window.location.pathname === '/focus') {
-      clearFocusNag()
-      window.dispatchEvent(new CustomEvent('focus-completion-handled'))
-    }
-    const onUpdate = () => setCompletion(normalizeCompletion(readFocusCompletion()))
-    window.addEventListener('focus-completion-updated', onUpdate)
-    window.addEventListener('focus', onUpdate)
-    document.addEventListener('visibilitychange', onUpdate)
-    return () => {
-      window.removeEventListener('focus-completion-updated', onUpdate)
-      window.removeEventListener('focus', onUpdate)
-      document.removeEventListener('visibilitychange', onUpdate)
-    }
-  }, [])
-
-  // If a completion was created while the user was away, save it when they open Focus.
-  useEffect(() => {
-    if (!completion?.pendingSave || completion?.saving || completion?.session || !completion?.payload) return
-    let cancelled = false
-    const save = async () => {
-      setCompletion((current) => {
-        const next = current ? { ...current, saving: true, pendingSave: false, error: '' } : current
-        if (next) writeFocusCompletion(next)
-        return next
-      })
-      try {
-        const session = await saveFocusSession(completion.payload)
-        if (cancelled) return
-        setCompletion((current) => {
-          const next = current ? { ...current, saving: false, session, pendingSave: false, error: '' } : current
-          if (next) writeFocusCompletion(next)
-          return next
-        })
-      } catch (saveError) {
-        if (cancelled) return
-        const message = saveError?.message || 'Could not save this focus session.'
-        toast.error(message)
-        setCompletion((current) => {
-          const next = current ? { ...current, saving: false, pendingSave: false, error: message } : current
-          if (next) writeFocusCompletion(next)
-          return next
-        })
-      }
-    }
-    void save()
-    return () => { cancelled = true }
-  }, [completion?.pendingSave, completion?.saving, completion?.session, completion?.payload, saveFocusSession, toast])
 
   // Persist prefs.
   useEffect(() => {
@@ -221,11 +104,6 @@ const Focus = () => {
     }
   }, [timer])
 
-  // Report immersion to shell.
-  useEffect(() => {
-    // Immersion removed
-  }, [timer, idleDimmed, setImmersion])
-
   useEffect(() => () => setImmersion({ active: false, dimmed: false }), [setImmersion])
 
   const chooseEnergy = (value) => {
@@ -247,57 +125,17 @@ const Focus = () => {
   }
 
   const handleStart = () => {
-    primeChime()
     clearFocusNag()
-    clearFocusCompletion()
-    setCompletion(null)
-    start({ totalMs, energy })
+    startSession({ totalMs, energy })
   }
 
   const handleRepeatLast = () => {
     const lastMs = clampTotalMs(prefs.lastTotalMs) ?? 25 * 60 * 1000
     const lastEnergy = prefs.energy || ''
-    primeChime()
     clearFocusNag()
-    clearFocusCompletion()
-    setCompletion(null)
     setEnergy(lastEnergy)
     setTotalMs(lastMs)
-    start({ totalMs: lastMs, energy: lastEnergy })
-  }
-
-  const handleDiscard = () => {
-    discard()
-    toast.info('Session discarded. Nothing was saved.')
-  }
-
-  const handleFinishEarly = () => {
-    finishEarly()
-  }
-
-  const retrySave = async () => {
-    if (!completion?.payload) return
-    setCompletion((current) => {
-      const next = current ? { ...current, saving: true, pendingSave: false, error: '' } : current
-      if (next) writeFocusCompletion(next)
-      return next
-    })
-    try {
-      const session = await saveFocusSession(completion.payload)
-      setCompletion((current) => {
-        const next = current ? { ...current, saving: false, session, pendingSave: false, error: '' } : current
-        if (next) writeFocusCompletion(next)
-        return next
-      })
-    } catch (saveError) {
-      const message = saveError?.message || 'Could not save this focus session.'
-      toast.error(message)
-      setCompletion((current) => {
-        const next = current ? { ...current, saving: false, pendingSave: false, error: message } : current
-        if (next) writeFocusCompletion(next)
-        return next
-      })
-    }
+    startSession({ totalMs: lastMs, energy: lastEnergy })
   }
 
   const logCommit = () => {
@@ -311,29 +149,9 @@ const Focus = () => {
     })
   }
 
-  const handleSaved = () => {
+  const onSaved = () => {
     setComposer(null)
-    setCompletion(null)
-    clearFocusCompletion()
-    clearFocusNag()
-    window.dispatchEvent(new CustomEvent('focus-completion-handled'))
-    toast.success('Commit saved. Nice work.')
-  }
-
-  const startAnother = () => {
-    setCompletion(null)
-    clearFocusCompletion()
-    clearFocusNag()
-    window.dispatchEvent(new CustomEvent('focus-completion-handled'))
-    setStep('energy')
-  }
-
-  const saveOnly = () => {
-    setCompletion(null)
-    clearFocusCompletion()
-    clearFocusNag()
-    window.dispatchEvent(new CustomEvent('focus-completion-handled'))
-    toast.success('Session saved. You can log a commit from Commits.')
+    handleSaved()
   }
 
   const activeEnergy = timer?.energy || energy
@@ -358,11 +176,11 @@ const Focus = () => {
             canAddFiveMinutes={canAddFiveMinutes}
             notificationState={notificationState}
             dimmed={idleDimmed}
-            onPause={pause}
-            onResume={resume}
+            onPause={pauseSession}
+            onResume={resumeSession}
             onAddFiveMinutes={addFiveMinutes}
-            onFinishEarly={handleFinishEarly}
-            onDiscard={handleDiscard}
+            onFinishEarly={finishEarly}
+            onDiscard={discardSession}
             onEnableAlerts={requestAlerts}
           />
         ) : showCompletion ? (
@@ -396,7 +214,7 @@ const Focus = () => {
         onClose={() => setComposer(null)}
         prefill={composer?.prefill ?? NO_PREFILL}
         focusSessionId={composer?.sessionId ?? null}
-        onSaved={handleSaved}
+        onSaved={onSaved}
       />
     </div>
   )

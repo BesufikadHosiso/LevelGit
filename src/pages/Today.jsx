@@ -6,8 +6,8 @@ import Skeleton from '../components/ui/Skeleton'
 import CommitComposer from '../components/commits/CommitComposer'
 import MomentumBar from '../components/dashboard/MomentumBar'
 import TodayCommits from '../components/dashboard/TodayCommits'
-import ResumeCard from '../components/dashboard/ResumeCard'
-import QuickTimer from '../components/dashboard/QuickTimer'
+import ContinuationCard from '../components/dashboard/ContinuationCard'
+import LiveFocusCard from '../components/dashboard/LiveFocusCard'
 import { useAuth } from '../app/useAuth'
 import { usePageTitle } from '../lib/usePageTitle'
 import {
@@ -18,11 +18,13 @@ import {
 } from '../lib/dates'
 import { buildDailyActivity, computeMomentum, getActiveDates } from '../lib/momentum'
 import {
-  useActivePath,
+  useActivePaths,
   useActivityCommits,
   useFocusSessions,
   useGithubActivity,
 } from '../features/dashboard/queries'
+import { selectContinuation } from '../features/dashboard/continuation'
+import { useSkillLevels } from '../features/skills/queries'
 
 function greetingFor(timeZone) {
   const parts = new Intl.DateTimeFormat('en-US', {
@@ -47,7 +49,8 @@ const Today = () => {
   const commitsQuery = useActivityCommits({ userId: user?.id, timeZone, todayKey })
   const focusQuery = useFocusSessions({ userId: user?.id, timeZone, todayKey })
   const githubQuery = useGithubActivity({ userId: user?.id, todayKey })
-  const pathQuery = useActivePath({ userId: user?.id })
+  const pathQuery = useActivePaths({ userId: user?.id })
+  const skillLevelsQuery = useSkillLevels(user?.id)
 
   const commits = useMemo(() => commitsQuery.data ?? [], [commitsQuery.data])
   const byDate = useMemo(
@@ -78,7 +81,15 @@ const Today = () => {
     [commits, timeZone, todayKey],
   )
 
-  const lastCommit = commits[0] ?? null
+  const continuation = useMemo(
+    () =>
+      selectContinuation({
+        commits,
+        paths: pathQuery.data ?? [],
+        skillLevels: skillLevelsQuery.data ?? [],
+      }),
+    [commits, pathQuery.data, skillLevelsQuery.data],
+  )
   const displayName = profile?.display_name || profile?.username || 'there'
   const greeting = greetingFor(timeZone)
 
@@ -86,7 +97,8 @@ const Today = () => {
     commitsQuery.isLoading ||
     focusQuery.isLoading ||
     githubQuery.isLoading ||
-    pathQuery.isLoading
+    pathQuery.isLoading ||
+    skillLevelsQuery.isLoading
   const error = commitsQuery.error || focusQuery.error || githubQuery.error
 
   const retry = () => {
@@ -94,17 +106,18 @@ const Today = () => {
     focusQuery.refetch()
     githubQuery.refetch()
     pathQuery.refetch()
+    skillLevelsQuery.refetch()
   }
 
   return (
-    <div className="space-y-6">
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div className="space-y-5 sm:space-y-6">
+      <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-4">
         <div className="min-w-0">
           <p className="text-sm text-muted">{formatLongDateKey(todayKey)}</p>
-          <h1 className="text-headline mt-1 font-semibold text-ink">
+          <h1 className="text-headline mt-1 font-semibold font-display text-ink">
             {greeting}, {displayName}.
           </h1>
-          <p className="mt-2 max-w-xl text-base leading-relaxed text-muted">
+          <p className="mt-1.5 max-w-xl text-sm leading-relaxed text-muted sm:text-base">
             {todayCommits.length > 0
               ? `${todayCommits.length} ${todayCommits.length === 1 ? 'commit' : 'commits'} logged today. Keep the thread going.`
               : 'What clicked today? One clear insight is enough to keep moving.'}
@@ -152,19 +165,15 @@ const Today = () => {
         <>
           <MomentumBar momentum={momentum} activeDates={activeDates} todayKey={todayKey} />
 
-          <div className="grid gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,0.85fr)] lg:items-start">
+          <div className="grid gap-5 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,0.9fr)] lg:items-start lg:gap-6">
             <TodayCommits
               commits={todayCommits}
               timeZone={timeZone}
             />
 
-            <div className="space-y-6">
-              <ResumeCard
-                lastCommit={lastCommit}
-                activePath={pathQuery.data}
-                timeZone={timeZone}
-              />
-              <QuickTimer />
+            <div className="space-y-5 lg:space-y-6">
+              <LiveFocusCard />
+              <ContinuationCard result={continuation} timeZone={timeZone} />
             </div>
           </div>
 

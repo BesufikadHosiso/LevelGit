@@ -13,19 +13,20 @@ const SideRail = () => {
       </div>
 
       <nav aria-label="Main navigation" className="mt-8 flex-1">
-        <ul className="space-y-1">
+        <ul className="space-y-1.5">
           {DESKTOP_NAV_ITEMS.map((item) => {
             const Icon = item.icon
-            const isActive = pathname === item.path || (item.name === 'Skills' && pathname.startsWith('/skills'))
+            const isActive =
+              pathname === item.path || (item.name === 'Skills' && pathname.startsWith('/skills'))
             return (
               <li key={item.path}>
                 <NavLink
                   to={item.path}
                   className={() =>
                     cn(
-                      'group relative flex min-h-11 items-center gap-3 rounded-input px-3 text-sm font-medium transition-colors duration-150 ease-standard focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
+                      'group relative flex min-h-11 items-center gap-3 rounded-input px-3 py-2 text-sm font-medium transition-colors duration-150 ease-standard focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
                       isActive
-                        ? 'border border-border bg-surface text-ink'
+                        ? 'border border-border bg-surface text-ink shadow-[inset_0_0_0_1px_rgba(255,255,255,0)]'
                         : 'border border-transparent text-muted hover:bg-surface-2 hover:text-ink',
                     )
                   }
@@ -34,19 +35,19 @@ const SideRail = () => {
                     <>
                       {isActive && (
                         <span
-                          className="absolute top-2.5 bottom-2.5 left-0 w-[3px] rounded-full bg-accent"
+                          className="absolute top-2 bottom-2 left-0 w-[3px] rounded-full bg-accent"
                           aria-hidden="true"
                         />
                       )}
                       <Icon
                         className={cn(
-                          'h-[18px] w-[18px] shrink-0',
+                          'h-5 w-5 shrink-0 transition-colors duration-150',
                           isActive ? 'text-accent' : 'text-muted group-hover:text-ink',
                         )}
                         strokeWidth={1.75}
                         aria-hidden="true"
                       />
-                      <span>{item.name}</span>
+                      <span className="min-w-0 truncate">{item.name}</span>
                     </>
                   )}
                 </NavLink>

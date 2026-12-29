@@ -88,8 +88,11 @@ export async function installMockSupabase(page, { data = {}, onPost } = {}) {
 
     const wantsObject = request.headers()['accept']?.includes('application/vnd.pgrst.object+json')
 
-    if (request.method() === 'POST') {
+    if (request.method() === 'POST' || request.method() === 'PATCH') {
       onPost?.(table, request.postDataJSON() ?? {})
+    }
+
+    if (request.method() === 'POST') {
       const created = { id: `created-${Date.now()}`, ...(request.postDataJSON() ?? {}) }
       return route.fulfill({
         status: 201,

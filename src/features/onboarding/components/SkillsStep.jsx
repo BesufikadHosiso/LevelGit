@@ -16,7 +16,7 @@ const SkillsStep = ({
   onToggleSuggestion,
 }) => (
   <section aria-labelledby="skills-step-title" className="w-full">
-    <div className="space-y-2">
+    <div data-onboarding-stagger="1" className="space-y-2">
       <h1 id="skills-step-title" className="font-display text-3xl font-semibold leading-tight tracking-[-0.035em] text-ink sm:text-[2rem]">
         What are you learning?
       </h1>
@@ -24,7 +24,7 @@ const SkillsStep = ({
         Choose the skills you want to track as you grow. You can change these later.
       </p>
     </div>
-    <div className="mt-8 space-y-7">
+    <div data-onboarding-stagger="2" className="mt-8 space-y-7">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
         <Input
           containerClassName="min-w-0 flex-1"

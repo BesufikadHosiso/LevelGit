@@ -197,10 +197,35 @@ const Onboarding = () => {
   }, [user, step, skills, values, getValues])
 
   useEffect(() => {
-    window.history.replaceState({ ...(window.history.state || {}), onboardingFlow: true, onboardingStep: step }, '')
+    const currentState = window.history.state || {}
+    const hasMatchingOnboardingEntry = currentState.onboardingFlow === true
+      && Number(currentState.onboardingStep) === step
+
+    // A saved draft can restore step 2 or 3 in a fresh tab, where no
+    // onboarding history entries exist. Seed those entries so browser Back
+    // still moves through the onboarding steps instead of leaving the page.
+    if (!hasMatchingOnboardingEntry) {
+      window.history.replaceState({
+        ...currentState,
+        onboardingFlow: true,
+        onboardingStep: 1,
+      }, '')
+
+      for (let nextStep = 2; nextStep <= step; nextStep += 1) {
+        window.history.pushState({
+          onboardingFlow: true,
+          onboardingStep: nextStep,
+        }, '')
+      }
+    }
+
     const handlePopState = (event) => {
       const previousStep = Number(event.state?.onboardingStep)
-      setStep(previousStep >= 1 && previousStep <= 3 ? previousStep : 1)
+      setStep(
+        event.state?.onboardingFlow === true && previousStep >= 1 && previousStep <= 3
+          ? previousStep
+          : 1,
+      )
     }
     window.addEventListener('popstate', handlePopState)
     return () => window.removeEventListener('popstate', handlePopState)

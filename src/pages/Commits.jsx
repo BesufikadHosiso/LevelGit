@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { GitCommitHorizontal, Plus, RotateCcw, Search } from 'lucide-react'
 import Button from '../components/ui/Button'
+import Modal from '../components/ui/Modal'
 import Card from '../components/ui/Card'
 import CommitRow from '../components/commits/CommitRow'
 import DateGroupHeader from '../components/commits/DateGroupHeader'
@@ -16,7 +17,7 @@ import { COMMITS_PAGE_SIZE, useCommits, useDeleteCommit } from '../features/comm
 import { useSkills } from '../features/skills/queries'
 import { useActivityCommits } from '../features/dashboard/queries'
 import { groupCommitsByDay } from '../lib/commitGroups'
-import { formatDateKey } from '../lib/dates'
+import { formatDateKey, dateKeyInTimeZone } from '../lib/dates'
 
 const Commits = () => {
   usePageTitle('Commits · LevelGit')
@@ -46,7 +47,7 @@ const Commits = () => {
   const isInitialError = commitsQuery.isError && !commitsQuery.data
   const matchLabel = isLoading ? 'Searching…' : commits.length === 0 ? 'No commits match' : `${commits.length} ${commits.length === 1 ? 'commit matches' : 'commits match'}${commitsQuery.hasNextPage ? '+' : ''}`
   const currentMonth = todayKey.slice(0, 7)
-  const monthCommits = activityCommits.filter((commit) => commit.committed_at && commit.committed_at && commit.committed_at.slice(0, 7) === currentMonth)
+  const monthCommits = activityCommits.filter((commit) => dateKeyInTimeZone(commit.committed_at, timeZone).startsWith(currentMonth))
   const monthMinutes = monthCommits.reduce((total, commit) => total + (Number(commit.duration_minutes) || 0), 0)
   const summary = `${monthCommits.length} ${monthCommits.length === 1 ? 'commit' : 'commits'} · ${formatDuration(monthMinutes) || '0 min'} logged this month`
 
@@ -123,11 +124,9 @@ const Commits = () => {
       )}
 
       <CommitComposer open={composer.open} commit={composer.commit} onClose={closeComposer}/>
-      <dialog open={Boolean(deleteTarget)} onCancel={(event) => { event.preventDefault(); setDeleteTarget(null) }} className="fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md rounded-modal border border-border bg-surface p-5 text-ink shadow-popover backdrop:bg-scrim">
-        <h2 className="text-base font-semibold">Delete this commit?</h2>
-        {deleteTarget && <p className="mt-3 text-sm leading-relaxed text-muted"><span className="font-mono text-xs text-faint">{deleteTarget.short_hash}</span> — <span className="font-medium text-ink">{deleteTarget.title}</span> will be removed from your timeline, momentum, and skill levels. This can't be undone.</p>}
-        <div className="mt-6 flex justify-end gap-2"><Button variant="secondary" onClick={() => setDeleteTarget(null)}>Cancel</Button><Button color="danger" onClick={confirmDelete}>Delete commit</Button></div>
-      </dialog>
+      <Modal isOpen={Boolean(deleteTarget)} onClose={() => setDeleteTarget(null)} title="Delete this commit?" variant="warning" confirmText="Delete commit" onConfirm={confirmDelete}>
+        {deleteTarget ? <><span className="font-mono text-xs text-faint">{deleteTarget.short_hash}</span> — <span className="font-medium text-ink">{deleteTarget.title}</span> will be removed from your timeline, momentum, and skill levels. This can't be undone.</> : null}
+      </Modal>
     </div>
   )
 }

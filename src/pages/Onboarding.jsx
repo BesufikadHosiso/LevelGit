@@ -25,6 +25,7 @@ const schema = z.object({
 })
 
 const MAX_SKILLS = 12
+const USERNAME_PATTERN = /^[a-z0-9_]{3,24}$/
 const GOAL_SUGGESTIONS = [
   'Become a full-stack developer.',
   'Master frontend engineering.',
@@ -66,6 +67,8 @@ const Onboarding = () => {
   const [skillInput, setSkillInput] = useState('')
   const [skillsError, setSkillsError] = useState('')
   const [formError, setFormError] = useState('')
+  const [usernameStatus, setUsernameStatus] = useState('idle')
+  const usernameCheckSequence = useRef(0)
   const [submitting, setSubmitting] = useState(false)
   const [signOutLoading, setSignOutLoading] = useState(false)
   const submitLock = useRef(false)
@@ -103,6 +106,44 @@ const Onboarding = () => {
   const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
   const publicBase = APP_URL.replace(/^https?:\/\//, '').replace(/\/$/, '')
   const profileUrl = `${publicBase}/u/${username.trim().toLowerCase() || 'yourhandle'}`
+
+  useEffect(() => {
+    const normalizedUsername = username.trim().toLowerCase()
+    const sequence = ++usernameCheckSequence.current
+    let active = true
+
+    if (!normalizedUsername) {
+      setUsernameStatus('idle')
+      return () => { active = false }
+    }
+
+    if (!USERNAME_PATTERN.test(normalizedUsername)) {
+      setUsernameStatus('invalid')
+      return () => { active = false }
+    }
+
+    setUsernameStatus('checking')
+    const timeoutId = window.setTimeout(async () => {
+      const { data, error } = await supabase.rpc('is_username_available', {
+        p_username: normalizedUsername,
+      })
+
+      if (!active || sequence !== usernameCheckSequence.current) return
+
+      if (error) {
+        console.error('Username availability check failed:', error)
+        setUsernameStatus('unavailable')
+        return
+      }
+
+      setUsernameStatus(data === true ? 'available' : 'taken')
+    }, 450)
+
+    return () => {
+      active = false
+      window.clearTimeout(timeoutId)
+    }
+  }, [username, user?.id])
 
   useEffect(() => {
     if (!user) return
@@ -171,6 +212,15 @@ const Onboarding = () => {
     if (!valid) {
       const firstInvalid = ['username', 'display_name', 'goal'].find((field) => getFieldState(field).invalid)
       if (firstInvalid) setFocus(firstInvalid)
+      return
+    }
+    if (usernameStatus !== 'available') {
+      if (usernameStatus === 'taken') {
+        setError('username', { type: 'manual', message: 'That username is already taken. Try another.' })
+      } else if (usernameStatus === 'unavailable') {
+        setError('username', { type: 'manual', message: 'We could not verify this username. Check your connection and try again.' })
+      }
+      setFocus('username')
       return
     }
     goToStep(2)
@@ -322,6 +372,7 @@ const Onboarding = () => {
           username={username}
           goal={goal}
           profileUrl={profileUrl}
+          usernameStatus={usernameStatus}
           goalSuggestions={GOAL_SUGGESTIONS}
           onGoalSuggestion={(suggestion) => setValue('goal', goal.trim() === suggestion ? '' : suggestion, { shouldDirty: true, shouldValidate: true })}
         />

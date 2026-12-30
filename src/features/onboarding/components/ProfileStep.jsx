@@ -13,7 +13,6 @@ const STATUS_COPY = {
 const ProfileStep = ({
   register,
   errors = {},
-  username = '',
   goal = '',
   usernameStatus = 'idle',
   profileUrl = '',

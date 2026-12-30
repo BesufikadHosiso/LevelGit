@@ -309,6 +309,12 @@ const Onboarding = () => {
     }
   }
 
+  const handleStepSubmit = (event) => {
+    event.preventDefault()
+    if (step === 1) handleProfileNext()
+    else if (step === 2) goToStep(3)
+  }
+
   const renderStep = () => {
     if (step === 1) {
       return (
@@ -318,7 +324,6 @@ const Onboarding = () => {
           username={username}
           goal={goal}
           profileUrl={profileUrl}
-          usernameStatus={username && !usernameReady ? 'invalid' : 'idle'}
           goalSuggestions={GOAL_SUGGESTIONS}
           onGoalSuggestion={(suggestion) => setValue('goal', goal.trim() === suggestion ? '' : suggestion, { shouldDirty: true, shouldValidate: true })}
         />
@@ -357,7 +362,7 @@ const Onboarding = () => {
         <StepIndicator currentStep={step} />
         <form
           className="mt-8 w-full"
-          onSubmit={step === 3 ? handleSubmit(onSubmit) : (event) => event.preventDefault()}
+          onSubmit={step === 3 ? handleSubmit(onSubmit) : handleStepSubmit}
           noValidate
           aria-label="Create your LevelGit profile"
         >

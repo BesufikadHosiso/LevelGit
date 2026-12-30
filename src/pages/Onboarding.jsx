@@ -25,7 +25,6 @@ const schema = z.object({
 })
 
 const MAX_SKILLS = 12
-const USERNAME_PATTERN = /^[a-z0-9_]{3,24}$/
 const GOAL_SUGGESTIONS = [
   'Become a full-stack developer.',
   'Master frontend engineering.',
@@ -103,7 +102,6 @@ const Onboarding = () => {
   const isPublic = values.is_public === true
   const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
   const publicBase = APP_URL.replace(/^https?:\/\//, '').replace(/\/$/, '')
-  const usernameReady = USERNAME_PATTERN.test(username.trim().toLowerCase())
   const profileUrl = `${publicBase}/u/${username.trim().toLowerCase() || 'yourhandle'}`
 
   useEffect(() => {

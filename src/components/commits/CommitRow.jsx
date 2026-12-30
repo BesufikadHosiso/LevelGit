@@ -99,7 +99,7 @@ const CommitRow = ({ commit, timeZone = 'UTC', onEdit, onDelete }) => {
               target="_blank"
               rel="noopener noreferrer"
               title={commit.evidence_url}
-              className="hidden min-h-9 items-center px-1 text-xs text-muted underline-offset-4 hover:text-ink hover:underline focus-visible:rounded-input sm:inline-flex sm:opacity-70 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"
+              className="hidden min-h-9 items-center px-1 text-xs text-muted underline-offset-4 hover:text-ink hover:underline focus-visible:rounded-input sm:inline-flex sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"
             >
               {commit.evidence_label || prettyUrl(commit.evidence_url)}
             </a>

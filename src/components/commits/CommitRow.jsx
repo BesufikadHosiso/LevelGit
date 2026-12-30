@@ -87,7 +87,7 @@ const CommitRow = ({ commit, timeZone = 'UTC', onEdit, onDelete }) => {
             {duration && (timestamp.timeLabel || commit.energy) && <span aria-hidden="true">·</span>}
             <time dateTime={commit.committed_at}>{timestamp.timeLabel}</time>
             {commit.energy && <><span aria-hidden="true">·</span><span className="capitalize">{commit.energy} energy</span></>}
-            <span className="font-mono text-[11px] text-faint">{commit.short_hash || 'pending'}</span>
+            {commit.short_hash && <span className="font-mono text-[11px] text-faint">{commit.short_hash}</span>}
             {commit._optimistic && <span className="text-faint">Saving…</span>}
             {!commit._optimistic && !commit.evidence_url && <span className="text-faint">No evidence</span>}
           </div>
@@ -99,7 +99,7 @@ const CommitRow = ({ commit, timeZone = 'UTC', onEdit, onDelete }) => {
               target="_blank"
               rel="noopener noreferrer"
               title={commit.evidence_url}
-              className="hidden min-h-9 items-center px-1 text-xs text-muted underline-offset-4 hover:text-ink hover:underline focus-visible:rounded-input sm:inline-flex sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"
+              className="hidden min-h-9 items-center px-1 text-xs text-muted underline-offset-4 hover:text-ink hover:underline focus-visible:rounded-input sm:inline-flex [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-focus-within:opacity-100"
             >
               {commit.evidence_label || prettyUrl(commit.evidence_url)}
             </a>

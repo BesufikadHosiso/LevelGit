@@ -18,6 +18,7 @@ const ProfileStep = ({
   profileUrl = '',
   goalSuggestions = [],
   onGoalSuggestion,
+  onUsernameKeyDown,
 }) => {
   const statusText = STATUS_COPY[usernameStatus]
   const statusIsPositive = usernameStatus === 'available'
@@ -41,6 +42,7 @@ const ProfileStep = ({
             autoCorrect="off"
             autoCapitalize="none"
             spellCheck="false"
+            onKeyDown={onUsernameKeyDown}
             hint="3–24 lowercase letters, numbers, and underscores."
             error={errors.username?.message}
             {...register('username', {

@@ -25,7 +25,7 @@ const ProfileStep = ({
 
   return (
     <section aria-labelledby="profile-step-title" className="w-full">
-      <div className="space-y-2">
+      <div data-onboarding-stagger="1" className="space-y-2">
         <h1 id="profile-step-title" className="font-display text-3xl font-semibold leading-tight tracking-[-0.035em] text-ink sm:text-[2rem]">
           Let&apos;s set up your profile.
         </h1>
@@ -33,7 +33,7 @@ const ProfileStep = ({
           Choose a username and tell us where you&apos;re heading.
         </p>
       </div>
-      <div className="mt-8 space-y-6">
+      <div data-onboarding-stagger="2" className="mt-8 space-y-6">
         <div>
           <Input
             label="Username"

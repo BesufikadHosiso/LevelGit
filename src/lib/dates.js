@@ -117,6 +117,24 @@ export function formatDateKey(dateKey, { includeYear = true } = {}) {
   }).format(dateKeyToUtcDate(dateKey))
 }
 
+export function formatWeekRangeLabel(startKey, endKey) {
+  if (!isDateKey(startKey) || !isDateKey(endKey)) return ''
+  const start = parseDateKey(startKey)
+  const end = parseDateKey(endKey)
+  const sameMonth = start.year === end.year && start.month === end.month
+  const sameYear = start.year === end.year
+  const fmt = (dateKey, { month = 'short', year = false } = {}) =>
+    new Intl.DateTimeFormat(undefined, {
+      timeZone: 'UTC',
+      month,
+      ...(year ? { year: 'numeric' } : {}),
+    }).format(dateKeyToUtcDate(dateKey))
+
+  if (sameMonth) return fmt(endKey, { month: 'short', year: true })
+  if (sameYear) return `${fmt(startKey, { month: 'short' })} – ${fmt(endKey, { month: 'short', year: true })}`
+  return `${fmt(startKey, { month: 'short', year: true })} – ${fmt(endKey, { month: 'short', year: true })}`
+}
+
 export function formatLongDateKey(dateKey) {
   if (!isDateKey(dateKey)) return ''
   return new Intl.DateTimeFormat(undefined, {

@@ -42,12 +42,12 @@ const ActivityStrip = ({ commits = [], timeZone = 'UTC', todayKey, selectedDay =
                   <button
                     key={day.key}
                     type="button"
-                    disabled={loading}
+                    disabled={loading || day.isFuture}
                     onClick={() => onDaySelect?.(selectedDay === day.key ? '' : day.key)}
                     aria-pressed={selectedDay === day.key}
                     aria-label={`${formatDateKey(day.key)}: ${day.count} commits, ${day.minutes} minutes`}
                     title={`${formatDateKey(day.key)} · ${day.count} commits · ${day.minutes} min`}
-                    className={`heat-cell h-3 w-3 rounded-[2px] border border-transparent transition-[outline-color] hover:outline hover:outline-1 hover:outline-border-strong focus-visible:outline-2 focus-visible:outline-accent ${selectedDay === day.key ? 'outline outline-2 outline-accent outline-offset-1' : ''}`}
+                    className={`heat-cell h-3 w-3 rounded-[2px] border border-transparent transition-[outline-color] hover:outline hover:outline-1 hover:outline-border-strong focus-visible:outline-2 focus-visible:outline-accent ${day.isFuture ? 'opacity-30' : ''} ${selectedDay === day.key ? 'outline outline-2 outline-accent outline-offset-1' : ''}`}
                     data-level={day.level}
                   />
                 ))}

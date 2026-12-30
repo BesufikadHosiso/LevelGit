@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { ArrowLeft, ArrowRight, CircleAlert, Loader2 } from 'lucide-react'
+import { ArrowLeft, ArrowRight, CircleAlert } from 'lucide-react'
 import { toast } from 'sonner'
 import { z } from 'zod'
 import Button from '../components/ui/Button'
@@ -79,6 +79,7 @@ const Onboarding = () => {
     setError,
     setValue,
     setFocus,
+    getFieldState,
     trigger,
     getValues,
     control,
@@ -170,9 +171,8 @@ const Onboarding = () => {
   const handleProfileNext = async () => {
     const valid = await trigger(['username', 'display_name', 'goal'])
     if (!valid) {
-      if (errors.username) setFocus('username')
-      else if (errors.display_name) setFocus('display_name')
-      else setFocus('goal')
+      const firstInvalid = ['username', 'display_name', 'goal'].find((field) => getFieldState(field).invalid)
+      if (firstInvalid) setFocus(firstInvalid)
       return
     }
     goToStep(2)
@@ -223,13 +223,13 @@ const Onboarding = () => {
 
   const handleSignOut = async () => {
     setSignOutLoading(true)
-    clearDraft(user?.id)
     const { error } = await supabase.auth.signOut()
     if (error) {
       setSignOutLoading(false)
       toast.error('Could not sign out. Please try again.')
       return
     }
+    clearDraft(user?.id)
     navigate('/login', { replace: true })
   }
 

@@ -48,6 +48,7 @@ export function useCommits({
   dateRange = 'all',
   timeZone = 'UTC',
   todayKey,
+  dayKey = '',
   pageSize = COMMITS_PAGE_SIZE,
   enabled = true,
 }) {
@@ -58,6 +59,7 @@ export function useCommits({
       search: term,
       skillId: skillId || '',
       dateRange: dateRange || 'all',
+      dayKey: dayKey || '',
       todayKey,
     }),
     queryFn: async ({ pageParam = 0 }) => {
@@ -93,6 +95,10 @@ export function useCommits({
 
       const startIso = dateRangeStartIso(dateRange, timeZone, todayKey)
       if (startIso) query = query.gte('committed_at', startIso)
+      if (dayKey) {
+        query = query.gte('committed_at', zonedDateTimeToUtc(dayKey, timeZone).toISOString())
+          .lt('committed_at', zonedDateTimeToUtc(addDaysToKey(dayKey, 1), timeZone).toISOString())
+      }
       if (dateRange === 'today') {
         query = query.lt(
           'committed_at',

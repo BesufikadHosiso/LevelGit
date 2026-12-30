@@ -36,6 +36,11 @@
   --heat-2: #8fcca8;
   --heat-3: #3f9a6b;
   --heat-4: #1f7a4d;
+  --heatmap-0: #ebe9e2;
+  --heatmap-1: #d7e4d4;
+  --heatmap-2: #a9c59f;
+  --heatmap-3: #719667;
+  --heatmap-4: #426d3c;
 
   --grid-line: rgba(20, 20, 19, 0.05);
   --scrim: rgba(20, 20, 19, 0.45);
@@ -71,6 +76,11 @@
   --heat-2: #1f6a47;
   --heat-3: #2e9e6c;
   --heat-4: #3ecf8e;
+  --heatmap-0: #1a1c21;
+  --heatmap-1: #263b2b;
+  --heatmap-2: #355b3c;
+  --heatmap-3: #4b7950;
+  --heatmap-4: #6d9a68;
 
   --grid-line: rgba(237, 237, 234, 0.055);
   --scrim: rgba(0, 0, 0, 0.65);
@@ -1040,3 +1050,10 @@ progress.progress-track--indigo::-moz-progress-bar {
     margin-left: auto;
   }
 }
+
+/* Commit activity strip: muted moss intensity, independent of brand accent. */
+.heat-cell[data-level="0"] { background: var(--heatmap-0); }
+.heat-cell[data-level="1"] { background: var(--heatmap-1); }
+.heat-cell[data-level="2"] { background: var(--heatmap-2); }
+.heat-cell[data-level="3"] { background: var(--heatmap-3); }
+.heat-cell[data-level="4"] { background: var(--heatmap-4); }

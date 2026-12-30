@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { Plus, RotateCcw } from 'lucide-react'
 import Button from '../components/ui/Button'
 import Card from '../components/ui/Card'
@@ -42,6 +42,23 @@ const Today = () => {
   usePageTitle('Today · LevelGit')
   const { user, profile } = useAuth()
   const [composerOpen, setComposerOpen] = useState(false)
+  const logCommitButtonRef = useRef(null)
+  const emptyLogCommitButtonRef = useRef(null)
+  const composerOpenerRef = useRef(null)
+
+  const openComposer = (openerRef) => {
+    composerOpenerRef.current = openerRef?.current ?? null
+    setComposerOpen(true)
+  }
+
+  const closeComposer = () => {
+    setComposerOpen(false)
+    const opener = composerOpenerRef.current
+    composerOpenerRef.current = null
+    if (opener && typeof opener.focus === 'function') {
+      requestAnimationFrame(() => opener.focus())
+    }
+  }
 
   const timeZone = getProfileTimeZone(profile)
   const todayKey = todayKeyInTimeZone(timeZone)
@@ -124,12 +141,13 @@ const Today = () => {
           </p>
         </div>
         <Button
+          ref={logCommitButtonRef}
           size="lg"
-          onClick={() => setComposerOpen(true)}
+          onClick={() => openComposer(logCommitButtonRef)}
           className="w-full shrink-0 sm:w-auto"
         >
           <Plus className="h-4 w-4" aria-hidden="true" />
-          Log a commit
+          Log commit
         </Button>
       </header>
 
@@ -175,6 +193,8 @@ const Today = () => {
               <TodayCommits
                 commits={todayCommits}
                 timeZone={timeZone}
+                onLogCommit={() => openComposer(emptyLogCommitButtonRef)}
+                logCommitButtonRef={emptyLogCommitButtonRef}
               />
             </div>
           </div>
@@ -182,7 +202,7 @@ const Today = () => {
         </>
       )}
 
-      <CommitComposer open={composerOpen} onClose={() => setComposerOpen(false)} />
+      <CommitComposer open={composerOpen} onClose={closeComposer} />
     </div>
   )
 }

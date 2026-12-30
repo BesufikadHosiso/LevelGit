@@ -2,12 +2,12 @@ import { Link, useLocation } from 'react-router-dom'
 import Brand from './Brand'
 import SkipLink from '../ui/SkipLink'
 
-const PublicShell = ({ children }) => {
+const PublicShell = ({ children, className = '', ...props }) => {
   const { pathname } = useLocation()
   const showSignIn = pathname !== '/login'
 
   return (
-    <div className="flex min-h-dvh flex-col bg-bg text-ink">
+    <div className={`flex min-h-dvh flex-col bg-bg text-ink ${className}`} {...props}>
       <SkipLink targetId="main-content" />
       <header className="sticky top-0 z-30 border-b border-border bg-bg/85 backdrop-blur-xl">
         <div className="container-page flex h-16 items-center justify-between gap-3">

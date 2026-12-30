@@ -352,8 +352,39 @@
   }
 }
 
+/* Restrained radial warmth behind the onboarding composition. */
+.onboarding-glow {
+  position: absolute;
+  inset: -2rem 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 58% 42% at 55% 16%,
+    color-mix(in srgb, var(--accent) 12%, transparent),
+    transparent 72%
+  );
+}
+
+/* Comfortable tap targets for onboarding chips without changing shared Pill usage. */
+.onboarding-chip {
+  min-height: 2.25rem;
+}
+
+.onboarding-chip > button[aria-label^='Remove'] {
+  position: relative;
+}
+
+.onboarding-chip > button[aria-label^='Remove']::before {
+  content: '';
+  position: absolute;
+  inset: -0.5rem;
+}
+
 @media (forced-colors: active) {
   .bg-graph-paper {
+    background-image: none;
+  }
+
+  .onboarding-glow {
     background-image: none;
   }
 

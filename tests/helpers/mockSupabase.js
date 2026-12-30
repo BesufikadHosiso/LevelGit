@@ -39,7 +39,7 @@ export function buildAuthSession(now = Date.now()) {
 }
 
 /** Installs a deterministic Supabase REST/auth mock so authenticated UI can be rendered offline. */
-export async function installMockSupabase(page, { data = {}, onPost } = {}) {
+export async function installMockSupabase(page, { data = {}, onPost, onRpc } = {}) {
   const fixtures = {
     profiles: [SAMPLE_PROFILE],
     commits: [],
@@ -76,6 +76,16 @@ export async function installMockSupabase(page, { data = {}, onPost } = {}) {
         status: 200,
         contentType: 'application/json',
         body: JSON.stringify({}),
+      })
+    }
+
+    if (pathname === '/rest/v1/rpc/is_username_available' && request.method() === 'POST') {
+      const args = request.postDataJSON() ?? {}
+      const available = onRpc ? await onRpc('is_username_available', args) : true
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify(available),
       })
     }
 

@@ -25,6 +25,7 @@ const schema = z.object({
 })
 
 const MAX_SKILLS = 12
+const EMPTY_VALUES = {}
 const USERNAME_PATTERN = /^[a-z0-9_]{3,24}$/
 const GOAL_SUGGESTIONS = [
   'Become a full-stack developer.',
@@ -99,7 +100,7 @@ const Onboarding = () => {
     },
   })
 
-  const values = useWatch({ control }) || {}
+  const values = useWatch({ control }) ?? EMPTY_VALUES
   const username = values.username || ''
   const displayName = values.display_name || ''
   const goal = values.goal || ''
@@ -112,18 +113,32 @@ const Onboarding = () => {
     const normalizedUsername = username.trim().toLowerCase()
     const sequence = ++usernameCheckSequence.current
     let active = true
+    let statusTimeoutId
 
     if (!normalizedUsername) {
-      setUsernameStatus('idle')
-      return () => { active = false }
+      statusTimeoutId = window.setTimeout(() => {
+        if (active) setUsernameStatus('idle')
+      }, 0)
+      return () => {
+        active = false
+        window.clearTimeout(statusTimeoutId)
+      }
     }
 
     if (!USERNAME_PATTERN.test(normalizedUsername)) {
-      setUsernameStatus('invalid')
-      return () => { active = false }
+      statusTimeoutId = window.setTimeout(() => {
+        if (active) setUsernameStatus('invalid')
+      }, 0)
+      return () => {
+        active = false
+        window.clearTimeout(statusTimeoutId)
+      }
     }
 
-    setUsernameStatus('checking')
+    statusTimeoutId = window.setTimeout(() => {
+      if (active) setUsernameStatus('checking')
+    }, 0)
+
     const timeoutId = window.setTimeout(async () => {
       const { data, error } = await supabase.rpc('is_username_available', {
         p_username: normalizedUsername,
@@ -142,6 +157,7 @@ const Onboarding = () => {
 
     return () => {
       active = false
+      window.clearTimeout(statusTimeoutId)
       window.clearTimeout(timeoutId)
     }
   }, [username, user?.id])
@@ -377,6 +393,7 @@ const Onboarding = () => {
   }
 
   const handleStepSubmit = (event) => {
+    if (step === 3) return handleSubmit(onSubmit)(event)
     event.preventDefault()
     if (step === 1) handleProfileNext()
     else if (step === 2) goToStep(3)
@@ -388,7 +405,6 @@ const Onboarding = () => {
         <ProfileStep
           register={register}
           errors={errors}
-          username={username}
           goal={goal}
           profileUrl={profileUrl}
           usernameStatus={usernameStatus}
@@ -430,7 +446,7 @@ const Onboarding = () => {
         <StepIndicator currentStep={step} />
         <form
           className="mt-8 w-full"
-          onSubmit={step === 3 ? handleSubmit(onSubmit) : handleStepSubmit}
+          onSubmit={handleStepSubmit}
           noValidate
           aria-label="Create your LevelGit profile"
         >

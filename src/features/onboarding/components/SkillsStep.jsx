@@ -17,49 +17,34 @@ const SkillsStep = ({
 }) => (
   <section aria-labelledby="skills-step-title" className="w-full">
     <div className="space-y-2">
-      <h1
-        id="skills-step-title"
-        className="font-display text-3xl font-semibold leading-tight tracking-[-0.035em] text-ink sm:text-[2rem]"
-      >
+      <h1 id="skills-step-title" className="font-display text-3xl font-semibold leading-tight tracking-[-0.035em] text-ink sm:text-[2rem]">
         What are you learning?
       </h1>
       <p className="max-w-prose text-base leading-relaxed text-muted">
         Choose the skills you want to track as you grow. You can change these later.
       </p>
     </div>
-
-    <div className="mt-8 space-y-6">
-      <div>
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
-          <Input
-            containerClassName="min-w-0 flex-1"
-            label="Add a skill"
-            placeholder="Type a skill and press Enter"
-            value={skillInput}
-            onChange={(event) => onSkillInputChange?.(event.target.value)}
-            onKeyDown={onSkillKeyDown}
-            error={skillError}
-          />
-          <Button
-            type="button"
-            variant="secondary"
-            onClick={onAddSkill}
-            className="w-full sm:w-auto"
-          >
-            <Plus className="h-4 w-4" aria-hidden="true" />
-            Add
-          </Button>
-        </div>
+    <div className="mt-8 space-y-7">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
+        <Input
+          containerClassName="min-w-0 flex-1"
+          label="Add a skill"
+          placeholder="Type a skill and press Enter"
+          value={skillInput}
+          onChange={(event) => onSkillInputChange?.(event.target.value)}
+          onKeyDown={onSkillKeyDown}
+          error={skillError}
+        />
+        <Button type="button" variant="secondary" onClick={onAddSkill} className="w-full sm:w-auto">
+          <Plus className="h-4 w-4" aria-hidden="true" />
+          Add
+        </Button>
       </div>
-
       <div className="space-y-3">
         <div className="flex items-center justify-between gap-3">
           <h2 className="text-sm font-semibold text-ink">Your skills</h2>
-          <p className="text-xs text-muted" aria-live="polite">
-            {skills.length} of {maxSkills}
-          </p>
+          <p className="text-xs text-muted" aria-live="polite">{skills.length} of {maxSkills}</p>
         </div>
-
         {skills.length > 0 ? (
           <ul className="flex flex-wrap gap-2" aria-label="Selected skills">
             {skills.map((skill) => (
@@ -79,32 +64,32 @@ const SkillsStep = ({
             ))}
           </ul>
         ) : (
-          <p className="text-sm text-muted">No skills selected yet. You can add them now or skip this step.</p>
+          <p className="text-sm leading-relaxed text-muted">No skills selected yet. You can skip this step and add skills later.</p>
         )}
       </div>
-
-      {suggestions.length > 0 && (
-        <div className="space-y-3">
+      <div className="space-y-3">
+        <div className="flex items-center justify-between gap-3">
           <h2 className="text-sm font-semibold text-ink">Suggestions</h2>
-          <div className="flex flex-wrap gap-2">
-            {suggestions.map((skill) => {
-              const selected = skills.some((item) => item.toLowerCase() === skill.toLowerCase())
-              return (
-                <Pill
-                  key={skill}
-                  selected={selected}
-                  onClick={() => onToggleSuggestion?.(skill)}
-                  className="onboarding-chip"
-                >
-                  {selected ? '✓ ' : '+ '}{skill}
-                </Pill>
-              )
-            })}
-          </div>
+          <span className="text-xs text-muted">Tap to add or remove</span>
         </div>
-      )}
+        <div className="flex flex-wrap gap-2">
+          {suggestions.map((skill) => {
+            const selected = skills.some((item) => item.toLowerCase() === skill.toLowerCase())
+            return (
+              <Pill
+                key={skill}
+                selected={selected}
+                onClick={() => onToggleSuggestion?.(skill)}
+                className="onboarding-chip"
+              >
+                {selected ? '✓ ' : '+ '}{skill}
+              </Pill>
+            )
+          })}
+        </div>
+        <p className="text-xs leading-relaxed text-muted">You can add up to {maxSkills} skills. Skill XP comes from commits you log.</p>
+      </div>
     </div>
   </section>
 )
-
 export default SkillsStep

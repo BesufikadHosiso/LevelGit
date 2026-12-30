@@ -95,7 +95,11 @@ export function useCommits({
 
       const startIso = dateRangeStartIso(dateRange, timeZone, todayKey)
       if (startIso) query = query.gte('committed_at', startIso)
-      if (dayKey) {\n        query = query.gte('committed_at', zonedDateTimeToUtc(dayKey, timeZone).toISOString())\n          .lt('committed_at', zonedDateTimeToUtc(addDaysToKey(dayKey, 1), timeZone).toISOString())\n      }\n      if (dateRange === 'today') {
+      if (dayKey) {
+        query = query.gte('committed_at', zonedDateTimeToUtc(dayKey, timeZone).toISOString())
+          .lt('committed_at', zonedDateTimeToUtc(addDaysToKey(dayKey, 1), timeZone).toISOString())
+      }
+      if (dateRange === 'today') {
         query = query.lt(
           'committed_at',
           zonedDateTimeToUtc(addDaysToKey(todayKey, 1), timeZone).toISOString(),

@@ -67,6 +67,7 @@ test('continuation card centers the current skill and real path next step', asyn
   await expect(card.getByText('Skill level 3')).toBeVisible()
   await expect(card.getByText('1 of 2 steps completed')).toBeVisible()
   await expect(card.getByRole('progressbar', { name: /JavaScript foundations progress/i })).toHaveAttribute('aria-valuenow', '1')
+  await expect(card).not.toContainText('Learning path')
   await expect(card.getByText('Next step')).toBeVisible()
   await expect(card.getByText('Write and compose functions')).toBeVisible()
   await expect(card.getByRole('link', { name: /MDN: Functions guide/ })).toBeVisible()
@@ -117,7 +118,8 @@ test('continuation card falls back to a standalone skill when no path matches', 
 
   await page.goto('/today')
   const card = continuationCard(page)
-  await expect(card.getByText('Current skill', { exact: true })).toBeVisible()
+  await expect(card.getByRole('heading', { name: 'Continue learning' })).toBeVisible()
+  await expect(card.getByText('Current skill', { exact: true })).toHaveCount(0)
   await expect(card.getByText('Rust', { exact: true })).toBeVisible()
   await expect(card.getByText(/No path is linked to this skill yet/)).toBeVisible()
   await expect(card).not.toContainText('SQL joins')

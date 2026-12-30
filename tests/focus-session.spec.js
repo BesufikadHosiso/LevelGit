@@ -146,7 +146,7 @@ test('today live card starts and controls the same session as the focus page', a
 
   await page.goto('/today')
   await page.getByText('10 min', { exact: true }).click()
-  await page.getByRole('button', { name: 'Start 10 min focus' }).click()
+  await page.getByRole('button', { name: 'Start focus' }).click()
   await expect(page.getByRole('heading', { name: 'Focus running' })).toBeVisible()
   await expect(page.getByRole('timer')).toBeVisible()
   await expect(page.getByText('10 min planned')).toBeVisible()
@@ -185,7 +185,7 @@ test('today live card starts and controls the same session as the focus page', a
   await expect.poll(() => saves.length).toBe(1)
   await expect(page.getByRole('button', { name: 'Start another' })).toBeVisible()
   await page.getByRole('button', { name: 'Start another' }).click()
-  await expect(page.getByRole('button', { name: 'Start 10 min focus' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Start focus' })).toBeVisible()
 })
 
 test('discarding from the today live card returns to idle without saving', async ({ page }) => {
@@ -197,12 +197,12 @@ test('discarding from the today live card returns to idle without saving', async
   })
 
   await page.goto('/today')
-  await page.getByRole('button', { name: 'Start 25 min focus' }).click()
+  await page.getByRole('button', { name: 'Start focus' }).click()
   await expect(page.getByRole('heading', { name: 'Focus running' })).toBeVisible()
   await page.getByRole('button', { name: 'Discard' }).click()
   await page.getByRole('dialog').getByRole('button', { name: 'Discard session' }).click()
   await expect(page.getByRole('heading', { name: 'Quick focus' })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Start 25 min focus' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Start focus' })).toBeVisible()
   expect(await readStoredTimer(page)).toBeNull()
   expect(saves).toBe(0)
 })

@@ -141,3 +141,19 @@ test('Enter advances and browser Back returns to the previous onboarding step', 
   await expect(page.getByRole('heading', { name: "Let's set up your profile." })).toBeVisible()
   await expect(username).toHaveValue('keyboard_user')
 })
+
+test('browser Back returns to the previous step after refreshing a restored draft', async ({ page }) => {
+  await openOnboarding(page)
+  const username = page.getByRole('textbox', { name: 'Username' })
+  await username.fill('restored_user')
+  await expect(page.getByText('Available', { exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Next step' }).click()
+  await expect(page.getByRole('heading', { name: 'What are you learning?' })).toBeVisible()
+
+  await page.reload()
+  await expect(page.getByRole('heading', { name: 'What are you learning?' })).toBeVisible()
+
+  await page.goBack()
+  await expect(page.getByRole('heading', { name: "Let's set up your profile." })).toBeVisible()
+  await expect(page.getByRole('textbox', { name: 'Username' })).toHaveValue('restored_user')
+})

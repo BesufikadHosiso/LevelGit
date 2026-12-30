@@ -364,6 +364,28 @@
   );
 }
 
+/* Onboarding entrance is intentionally restrained and runs only when motion is allowed. */
+@media (prefers-reduced-motion: no-preference) {
+  .onboarding-step-reveal.is-visible {
+    animation: onboarding-fade-rise 600ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+}
+
+@keyframes onboarding-fade-rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .onboarding-step-reveal,
+  .onboarding-step-reveal.is-visible {
+    opacity: 1;
+    transform: none;
+    animation: none;
+    transition: none;
+  }
+}
+
 /* Comfortable tap targets for onboarding chips without changing shared Pill usage. */
 .onboarding-chip {
   min-height: 2.25rem;

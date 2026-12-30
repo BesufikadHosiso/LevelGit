@@ -129,11 +129,6 @@ const MomentumBar = ({ momentum, activeDates = [], todayKey }) => {
                         title={description}
                       >
                         {Number(dateKey.slice(8, 10))}
-                        {isActive && (
-                          <span className="momentum-date-mark" aria-hidden="true">
-                            ✓
-                          </span>
-                        )}
                         {isFrozen && (
                           <span className="momentum-date-mark" aria-hidden="true">
                             –

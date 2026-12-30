@@ -22,8 +22,10 @@ test('groups commits by the supplied timezone day and totals duration', () => {
 test('activity strip includes empty days and assigns a zero level', () => {
   const days = buildActivityDays(commits, 'UTC', today, 7)
   assert.equal(days.length, 7)
-  assert.equal(days.at(-1).key, today)
-  assert.equal(days.at(-1).count, 2)
+  const todayCell = days.find((day) => day.key === today)
+  assert.equal(todayCell.count, 2)
+  assert.equal(days.length, 7)
+  assert.equal(days.at(-1).isFuture, true)
   assert.equal(days[0].level, 0)
 })
 

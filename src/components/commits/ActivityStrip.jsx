@@ -23,7 +23,7 @@ const ActivityStrip = ({ commits = [], timeZone = 'UTC', todayKey, selectedDay =
         <div className="flex items-center gap-2 text-[11px] text-faint">
           <span>Less</span>
           {[0, 1, 2, 3, 4].map((level) => (
-            <span key={level} className={`h-2.5 w-2.5 rounded-[2px] heat-cell heat-${level}`} aria-hidden="true" />
+            <span key={level} className="h-2.5 w-2.5 rounded-[2px] heat-cell" data-level={level} aria-hidden="true" />
           ))}
           <span>More</span>
         </div>

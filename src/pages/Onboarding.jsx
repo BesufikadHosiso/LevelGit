@@ -495,7 +495,7 @@ const Onboarding = () => {
             ) : <span aria-hidden="true" />}
 
             {step === 1 && (
-              <Button type="button" size="lg" onClick={handleProfileNext} className="w-full sm:w-auto">
+              <Button type="submit" size="lg" className="w-full sm:w-auto">
                 Next step
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Button>

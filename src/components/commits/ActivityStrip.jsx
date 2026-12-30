@@ -1,15 +1,19 @@
-import { addDaysToKey, formatDateKey } from '../../lib/dates'
+import { formatDateKey } from '../../lib/dates'
 import { buildActivityDays } from '../../lib/commitGroups'
 
 const ActivityStrip = ({ commits = [], timeZone = 'UTC', todayKey, selectedDay = '', onDaySelect, loading = false }) => {
   const days = buildActivityDays(commits, timeZone, todayKey, 112)
   const weeks = Array.from({ length: 16 }, (_, index) => days.slice(index * 7, index * 7 + 7))
-  const monthLabels = weeks.map((week, index) => {
+  let previousMonth = ''
+  const monthLabels = weeks.map((week) => {
     const first = week[0]
     if (!first) return ''
     const date = new Date(`${first.key}T12:00:00Z`)
     const label = new Intl.DateTimeFormat(undefined, { month: 'short', timeZone: 'UTC' }).format(date)
-    return index === 0 || label !== weeks[index - 1]?.[0]?.key?.slice(5, 7) ? label : ''
+    const monthKey = first.key.slice(0, 7)
+    const show = monthKey !== previousMonth
+    previousMonth = monthKey
+    return show ? label : ''
   })
 
   return (
@@ -26,12 +30,12 @@ const ActivityStrip = ({ commits = [], timeZone = 'UTC', todayKey, selectedDay =
       </div>
       <div className="overflow-x-auto pb-1">
         <div className="min-w-[560px]">
-          <div className="mb-1 grid grid-cols-16 gap-1 pl-0">
+          <div className="mb-1 grid grid-cols-[repeat(16,minmax(0,1fr))] gap-1 pl-0">
             {monthLabels.map((label, index) => (
               <span key={index} className="text-[10px] text-faint">{label}</span>
             ))}
           </div>
-          <div className="grid grid-cols-16 gap-1" role="group" aria-label="Choose a day to filter commits">
+          <div className="grid grid-cols-[repeat(16,minmax(0,1fr))] gap-1" role="group" aria-label="Choose a day to filter commits">
             {weeks.map((week, weekIndex) => (
               <div key={weekIndex} className="grid grid-rows-7 gap-1">
                 {week.map((day) => (

@@ -37,11 +37,12 @@ export function buildActivityDays(commits = [], timeZone = 'UTC', todayKey, days
     totals.set(key, current)
   }
 
-  const startKey = addDaysToKey(todayKey, -(days - 1))
+  const weekday = new Date(`${todayKey}T12:00:00Z`).getUTCDay()
+  const startKey = addDaysToKey(todayKey, -(days - 7 + weekday))
   const values = Array.from({ length: days }, (_, index) => {
     const key = addDaysToKey(startKey, index)
     const total = totals.get(key) || { count: 0, minutes: 0 }
-    return { key, ...total }
+    return { key, ...total, isFuture: key > todayKey }
   })
   const maxMinutes = Math.max(1, ...values.map((day) => day.minutes))
   return values.map((day) => ({

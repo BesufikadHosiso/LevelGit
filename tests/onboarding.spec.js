@@ -75,7 +75,7 @@ test('onboarding saves profile, skills, and private-by-default visibility', asyn
   await skillInput.press('Enter')
   await skillInput.fill('Rust')
   await page.getByRole('button', { name: 'Add', exact: true }).click()
-  await page.getByRole('button', { name: 'React', exact: true }).click()
+  await page.getByRole('button', { name: /React/ }).click()
   await expect(page.locator('button[aria-label^="Remove "]')).toHaveCount(3)
   await page.getByRole('button', { name: 'Remove Rust' }).click()
   await expect(page.locator('button[aria-label^="Remove "]')).toHaveCount(2)

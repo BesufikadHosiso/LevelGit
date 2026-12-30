@@ -45,6 +45,13 @@ test('onboarding stays within the viewport from 320px through desktop', async ({
 test('onboarding has no serious accessibility violations on each step', async ({ page }) => {
   await openOnboarding(page)
   const audit = async () => {
+    const step = page.locator('[data-onboarding-reveal]')
+    await expect(step).toHaveClass(/is-visible/)
+    await step.evaluate(async (element) => {
+      const animations = element.getAnimations({ subtree: true })
+      await Promise.all(animations.map((animation) => animation.finished.catch(() => {})))
+    })
+
     const results = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
       .analyze()

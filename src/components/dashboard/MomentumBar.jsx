@@ -1,7 +1,7 @@
 import { Activity, CalendarDays, Flame } from 'lucide-react'
 import Card from '../ui/Card'
 import { cn } from '../../lib/utils'
-import { addDaysToKey, dateKeyToUtcDate, formatDateKey } from '../../lib/dates'
+import { addDaysToKey, dateKeyToUtcDate, diffDateKeys, formatDateKey, formatWeekRangeLabel } from '../../lib/dates'
 import { MAX_FREEZES, momentumStatusText } from '../../lib/momentum'
 
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
@@ -14,15 +14,6 @@ const FULL_WEEKDAYS = [
   'Saturday',
   'Sunday',
 ]
-
-const monthLabel = (dateKey, month) => {
-  if (!dateKey) return ''
-  return new Intl.DateTimeFormat(undefined, {
-    timeZone: 'UTC',
-    month,
-    year: 'numeric',
-  }).format(dateKeyToUtcDate(dateKey))
-}
 
 const MomentumBar = ({ momentum, activeDates = [], todayKey }) => {
   const activeSet = new Set(activeDates)
@@ -38,6 +29,7 @@ const MomentumBar = ({ momentum, activeDates = [], todayKey }) => {
   // week containing it so weekday labels and date cells always line up.
   const mondayOffset = todayKey ? (dateKeyToUtcDate(todayKey).getUTCDay() + 6) % 7 : 0
   const weekStart = todayKey ? addDaysToKey(todayKey, -mondayOffset) : ''
+  const weekEnd = weekStart ? addDaysToKey(weekStart, 6) : ''
   const days = weekStart
     ? WEEKDAYS.map((label, index) => ({
         label,
@@ -47,9 +39,8 @@ const MomentumBar = ({ momentum, activeDates = [], todayKey }) => {
     : []
 
   const stats = [
-    { label: ['Current', 'streak'], value: currentStreak },
-    { label: ['Best', 'streak'], value: bestStreak },
-    { label: ['Freezes', 'left'], value: freezesRemaining },
+    { label: 'Best streak', value: bestStreak },
+    { label: 'Freezes left', value: freezesRemaining },
   ]
 
   return (
@@ -62,8 +53,7 @@ const MomentumBar = ({ momentum, activeDates = [], todayKey }) => {
           </h2>
           <p className="momentum-month">
             <CalendarDays className="momentum-month-icon" aria-hidden="true" />
-            <span className="momentum-month-short">{monthLabel(todayKey, 'short')}</span>
-            <span className="momentum-month-long">{monthLabel(todayKey, 'long')}</span>
+            <span>{formatWeekRangeLabel(weekStart, weekEnd)}</span>
           </p>
         </header>
 
@@ -88,11 +78,8 @@ const MomentumBar = ({ momentum, activeDates = [], todayKey }) => {
 
           <dl className="momentum-stats">
             {stats.map(({ label, value }) => (
-              <div key={label[0]} className="momentum-stat">
-                <dt className="momentum-stat-label">
-                  {label[0]} <br />
-                  {label[1]}
-                </dt>
+              <div key={label} className="momentum-stat">
+                <dt className="momentum-stat-label">{label}</dt>
                 <dd className="momentum-stat-value">{value}</dd>
               </div>
             ))}
@@ -113,9 +100,16 @@ const MomentumBar = ({ momentum, activeDates = [], todayKey }) => {
               <ol className="momentum-dates" aria-label="Activity this week">
                 {days.map(({ fullLabel, dateKey }) => {
                   const isToday = dateKey === todayKey
-                  const isActive = activeSet.has(dateKey)
-                  const isFrozen = !isActive && frozenSet.has(dateKey)
-                  const status = isActive ? 'Active' : isFrozen ? 'Frozen' : 'No activity'
+                  const isUpcoming = todayKey ? diffDateKeys(dateKey, todayKey) > 0 : false
+                  const isActive = !isUpcoming && activeSet.has(dateKey)
+                  const isFrozen = !isUpcoming && !isActive && frozenSet.has(dateKey)
+                  const status = isUpcoming
+                    ? 'Upcoming'
+                    : isActive
+                      ? 'Active'
+                      : isFrozen
+                        ? 'Frozen'
+                        : 'No activity'
                   const description = `${isToday ? 'Today, ' : ''}${fullLabel} ${formatDateKey(
                     dateKey,
                     { includeYear: false },
@@ -126,6 +120,7 @@ const MomentumBar = ({ momentum, activeDates = [], todayKey }) => {
                       <span
                         className={cn(
                           'momentum-date',
+                          isUpcoming && 'momentum-date--upcoming',
                           isToday && 'momentum-date--today',
                           !isToday && isActive && 'momentum-date--active',
                           !isToday && !isActive && isFrozen && 'momentum-date--frozen',
@@ -134,6 +129,16 @@ const MomentumBar = ({ momentum, activeDates = [], todayKey }) => {
                         title={description}
                       >
                         {Number(dateKey.slice(8, 10))}
+                        {isActive && (
+                          <span className="momentum-date-mark" aria-hidden="true">
+                            ✓
+                          </span>
+                        )}
+                        {isFrozen && (
+                          <span className="momentum-date-mark" aria-hidden="true">
+                            –
+                          </span>
+                        )}
                       </span>
                       <span className="sr-only">{description}</span>
                     </li>
@@ -154,6 +159,10 @@ const MomentumBar = ({ momentum, activeDates = [], todayKey }) => {
               <li className="momentum-legend-item">
                 <span className="momentum-key momentum-key--today" aria-hidden="true" />
                 Today
+              </li>
+              <li className="momentum-legend-item">
+                <span className="momentum-key momentum-key--upcoming" aria-hidden="true" />
+                Upcoming
               </li>
             </ul>
           </div>

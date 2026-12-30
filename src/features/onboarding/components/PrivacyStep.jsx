@@ -44,7 +44,7 @@ const PrivacyStep = ({ isPublic = false, onVisibilityChange, displayName = '', u
               onChange={() => onVisibilityChange?.(value)}
               className="peer sr-only"
             />
-            <span className="flex items-start gap-3">
+            <span className="flex items-start gap-3 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-accent">
               <Icon className="mt-0.5 h-5 w-5 shrink-0 text-muted" aria-hidden="true" />
               <span className="min-w-0 flex-1">
                 <span className="flex items-center justify-between gap-3">

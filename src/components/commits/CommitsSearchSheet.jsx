@@ -19,7 +19,7 @@ const CommitsSearchSheet = ({ open, onClose, search, onSearchChange, skillId, on
   }, [onClose])
   const selectClass = "mt-1 h-11 w-full rounded-input border border-border bg-surface px-3 text-sm text-ink focus-visible:outline-2 focus-visible:outline-accent"
   return (
-    <dialog ref={dialogRef} onClose={onClose} closedby="any" aria-label="Search and filter commits" className="m-0 mt-auto max-h-[88dvh] w-full max-w-none bg-transparent p-0 text-ink backdrop:bg-scrim lg:hidden">
+    <dialog ref={dialogRef} onClose={onClose} closedby="any" aria-label="Search and filter commits" className="fixed inset-x-0 bottom-0 m-0 max-h-[88dvh] w-full max-w-none bg-transparent p-0 text-ink backdrop:bg-scrim lg:hidden">
       <div className="flex max-h-[88dvh] flex-col overflow-hidden rounded-t-modal border border-border bg-surface shadow-popover">
         <div className="flex items-center gap-2 border-b border-border p-3">
           <div className="flex h-11 min-w-0 flex-1 items-center gap-2 rounded-input border border-border bg-surface-2 px-3">

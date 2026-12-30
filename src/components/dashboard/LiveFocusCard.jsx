@@ -25,12 +25,6 @@ import {
 import { clearFocusNag } from '../../lib/focusNotification'
 
 const PRESETS = [10, 25, 50]
-const ENERGY_CHOICES = [
-  { value: '', label: 'Steady' },
-  { value: 'low', label: 'Low' },
-  { value: 'medium', label: 'Medium' },
-  { value: 'high', label: 'High' },
-]
 
 const ENERGY_LABELS = {
   low: 'Low energy',
@@ -43,7 +37,6 @@ function initialSetup() {
   const prefs = readFocusPrefs()
   return {
     minutes: PRESETS.includes(prefs.minutes) ? prefs.minutes : 25,
-    energy: prefs.energy,
   }
 }
 
@@ -87,7 +80,7 @@ const LiveFocusCard = () => {
     setSetup((current) => {
       const next = { ...current, ...patch }
       writeFocusPrefs({
-        energy: next.energy,
+        energy: readFocusPrefs().energy,
         minutes: next.minutes,
         lastTotalMs: next.minutes * 60 * 1000,
       })
@@ -96,14 +89,16 @@ const LiveFocusCard = () => {
   }
 
   const handleStart = () => {
+    // Use the saved energy choice (or the existing default) without overwriting it.
+    const { energy } = readFocusPrefs()
     const ms = setup.minutes * 60 * 1000
     writeFocusPrefs({
-      energy: setup.energy,
+      energy,
       minutes: setup.minutes,
       lastTotalMs: ms,
     })
     clearFocusNag()
-    startSession({ totalMs: ms, minutes: setup.minutes, energy: setup.energy })
+    startSession({ totalMs: ms, minutes: setup.minutes, energy })
   }
 
   const isPaused = timer?.status === 'paused'
@@ -251,14 +246,9 @@ const LiveFocusCard = () => {
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-input bg-accent-soft text-accent">
               <Timer className="h-5 w-5" aria-hidden="true" />
             </span>
-            <div className="min-w-0">
-              <h2 id="live-focus-title" className="text-base font-semibold text-ink">
-                Quick focus
-              </h2>
-              <p className="mt-0.5 text-sm leading-relaxed text-muted">
-                Pick a block and start here. It keeps counting if you switch tabs.
-              </p>
-            </div>
+            <h2 id="live-focus-title" className="text-base font-semibold text-ink">
+              Quick focus
+            </h2>
           </div>
 
           <fieldset className="mt-4">
@@ -285,33 +275,9 @@ const LiveFocusCard = () => {
             </div>
           </fieldset>
 
-          <fieldset className="mt-3">
-            <legend className="text-xs font-medium text-muted">Energy</legend>
-            <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
-              {ENERGY_CHOICES.map((option) => {
-                const selected = setup.energy === option.value
-                return (
-                  <label key={option.label} className="relative cursor-pointer">
-                    <input
-                      type="radio"
-                      name="quick-focus-energy"
-                      value={option.value}
-                      checked={selected}
-                      onChange={() => updateSetup({ energy: option.value })}
-                      className="peer sr-only"
-                    />
-                    <span className="flex min-h-11 items-center justify-center rounded-input border border-border bg-surface px-2 text-xs font-medium text-muted transition-colors duration-150 hover:border-border-strong hover:bg-surface-2 hover:text-ink peer-checked:border-accent/40 peer-checked:bg-accent-soft peer-checked:text-accent peer-checked:shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--color-accent)_28%,transparent)] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent sm:text-sm">
-                      {option.label}
-                    </span>
-                  </label>
-                )
-              })}
-            </div>
-          </fieldset>
-
-          <Button fullWidth className="mt-4" onClick={handleStart}>
+          <Button variant="secondary" fullWidth className="mt-4" onClick={handleStart}>
             <Play className="h-4 w-4" aria-hidden="true" />
-            Start {setup.minutes} min focus
+            Start focus
           </Button>
 
           <div className="mt-2 flex justify-center">
@@ -320,8 +286,7 @@ const LiveFocusCard = () => {
               className="inline-flex min-h-11 items-center gap-1.5 rounded-input px-2 text-sm text-muted transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               Custom time &amp; alerts
-              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-              <span className="sr-only">(opens Focus settings)</span>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
           </div>
         </>

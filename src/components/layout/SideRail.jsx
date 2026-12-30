@@ -26,7 +26,7 @@ const SideRail = () => {
                     cn(
                       'group relative flex min-h-11 items-center gap-3 rounded-input px-3 py-2 text-sm font-medium transition-colors duration-150 ease-standard focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
                       isActive
-                        ? 'border border-border bg-surface text-ink shadow-[inset_0_0_0_1px_rgba(255,255,255,0)]'
+                        ? 'border border-transparent bg-surface-2 text-ink'
                         : 'border border-transparent text-muted hover:bg-surface-2 hover:text-ink',
                     )
                   }
@@ -35,7 +35,7 @@ const SideRail = () => {
                     <>
                       {isActive && (
                         <span
-                          className="absolute top-2 bottom-2 left-0 w-[3px] rounded-full bg-accent"
+                          className="absolute top-2 bottom-2 left-0 w-0.5 rounded-full bg-accent"
                           aria-hidden="true"
                         />
                       )}

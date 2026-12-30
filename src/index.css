@@ -388,7 +388,16 @@
 
 /* Comfortable tap targets for onboarding chips without changing shared Pill usage. */
 .onboarding-chip {
-  min-height: 2.25rem;
+  min-height: 2.75rem;
+  align-items: center;
+}
+
+@media (max-width: 359px) {
+  .onboarding-chip {
+    max-width: 100%;
+    white-space: normal;
+    text-align: start;
+  }
 }
 
 .onboarding-chip > button[aria-label^='Remove'] {

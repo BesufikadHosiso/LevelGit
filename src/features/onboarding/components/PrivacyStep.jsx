@@ -17,7 +17,7 @@ const VISIBILITY_OPTIONS = [
 
 const PrivacyStep = ({ isPublic = false, onVisibilityChange, displayName = '', username = '', goal = '' }) => (
   <section aria-labelledby="privacy-step-title" className="w-full">
-    <div className="space-y-2">
+    <div data-onboarding-stagger="1" className="space-y-2">
       <h1 id="privacy-step-title" className="font-display text-3xl font-semibold leading-tight tracking-[-0.035em] text-ink sm:text-[2rem]">
         Who can see your profile?
       </h1>
@@ -25,7 +25,7 @@ const PrivacyStep = ({ isPublic = false, onVisibilityChange, displayName = '', u
         You decide how much of your learning journey to share.
       </p>
     </div>
-    <fieldset className="mt-8 space-y-3">
+    <fieldset data-onboarding-stagger="2" className="mt-8 space-y-3">
       <legend className="sr-only">Profile visibility</legend>
       {VISIBILITY_OPTIONS.map(({ value, title, description, Icon }) => {
         const selected = isPublic === value

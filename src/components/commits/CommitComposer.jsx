@@ -349,7 +349,7 @@ const CommitComposer = ({
                     value={field.value ?? []}
                     onChange={field.onChange}
                     error={errors.skill_ids?.message}
-                    allowCreate={false}
+                    allowCreate={true}
                   />
                 )}
               />

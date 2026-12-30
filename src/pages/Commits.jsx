@@ -61,7 +61,17 @@ const Commits = () => {
     setActionError('')
     deleteCommit.mutate(target.id, { onError: (error) => setActionError(error?.message || 'Could not delete that commit. Please try again.') })
   }
-  const skillOptions = [{ value: '', label: 'All skills' }, ...skills.map((skill) => ({ value: skill.id, label: skill.name }))]\n  const selectedSkillName = skills.find((skill) => skill.id === skillId)?.name\n  const emptyTitle = !hasFilters\n    ? 'Your journal starts with one commit.'\n    : dayKey\n      ? `No commits on ${formatDateKey(dayKey)}.`\n      : selectedSkillName && dateRange !== 'all'\n        ? `No ${selectedSkillName} commits ${dateRange === 'today' ? 'today' : `in the last ${dateRange === '7d' ? '7' : '30'} days`}.`\n        : selectedSkillName\n          ? `No ${selectedSkillName} commits yet.`\n          : 'No commits match those filters.'
+  const skillOptions = [{ value: '', label: 'All skills' }, ...skills.map((skill) => ({ value: skill.id, label: skill.name }))]
+  const selectedSkillName = skills.find((skill) => skill.id === skillId)?.name
+  const emptyTitle = !hasFilters
+    ? 'Your journal starts with one commit.'
+    : dayKey
+      ? `No commits on ${formatDateKey(dayKey)}.`
+      : selectedSkillName && dateRange !== 'all'
+        ? `No ${selectedSkillName} commits ${dateRange === 'today' ? 'today' : `in the last ${dateRange === '7d' ? '7' : '30'} days`}.`
+        : selectedSkillName
+          ? `No ${selectedSkillName} commits yet.`
+          : 'No commits match those filters.'
 
   return (
     <div className="space-y-5">

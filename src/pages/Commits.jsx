@@ -61,7 +61,7 @@ const Commits = () => {
     setActionError('')
     deleteCommit.mutate(target.id, { onError: (error) => setActionError(error?.message || 'Could not delete that commit. Please try again.') })
   }
-  const skillOptions = [{ value: '', label: 'All skills' }, ...skills.map((skill) => ({ value: skill.id, label: skill.name }))]
+  const skillOptions = [{ value: '', label: 'All skills' }, ...skills.map((skill) => ({ value: skill.id, label: skill.name }))]\n  const selectedSkillName = skills.find((skill) => skill.id === skillId)?.name\n  const emptyTitle = !hasFilters\n    ? 'Your journal starts with one commit.'\n    : dayKey\n      ? `No commits on ${formatDateKey(dayKey)}.`\n      : selectedSkillName && dateRange !== 'all'\n        ? `No ${selectedSkillName} commits ${dateRange === 'today' ? 'today' : `in the last ${dateRange === '7d' ? '7' : '30'} days`}.`\n        : selectedSkillName\n          ? `No ${selectedSkillName} commits yet.`\n          : 'No commits match those filters.'
 
   return (
     <div className="space-y-5">
@@ -105,9 +105,9 @@ const Commits = () => {
       ) : commits.length === 0 ? (
         <div className="border-y border-border py-12 text-center">
           <GitCommitHorizontal className="mx-auto h-5 w-5 text-faint" aria-hidden="true"/>
-          <h2 className="mt-3 text-sm font-semibold text-ink">{hasFilters ? 'No commits match those filters.' : 'Your journal starts with one commit.'}</h2>
+          <h2 className="mt-3 text-sm font-semibold text-ink">{emptyTitle}</h2>
           <p className="mx-auto mt-1 max-w-sm text-xs text-muted">{hasFilters ? 'Try a wider date range or remove a skill filter.' : 'Record what you learned, what you built, and the evidence behind it.'}</p>
-          {hasFilters ? <button type="button" onClick={clearFilters} className="mt-4 min-h-10 text-xs text-muted underline underline-offset-4">Clear filters</button> : <Button onClick={openCreate} className="mt-4">Log your first commit</Button>}
+          {hasFilters ? <button type="button" onClick={clearFilters} className="mt-4 min-h-10 text-xs text-muted underline underline-offset-4">Clear filters</button> : <Button variant="secondary" onClick={openCreate} className="mt-4">Log your first commit</Button>}
         </div>
       ) : (
         <div className="border-y border-border">

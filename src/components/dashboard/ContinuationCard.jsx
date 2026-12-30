@@ -46,6 +46,7 @@ const ContinuationCard = ({ result, timeZone = 'UTC' }) => {
   const otherRelatedSkills = relatedSkills.filter((entry) => entry.id !== currentSkillId)
   const singleSkillPath =
     isPath && Boolean(result.skill) && otherRelatedSkills.length === 0
+  const pathSkillLevel = singleSkillPath ? result.skill.level : null
 
   return (
     <Card as="section" className="p-4 sm:p-6" padded={false} aria-labelledby="continuation-title">
@@ -57,22 +58,9 @@ const ContinuationCard = ({ result, timeZone = 'UTC' }) => {
             <RouteIcon className="h-5 w-5" aria-hidden="true" />
           )}
         </span>
-        <div className="min-w-0">
-          <h2 id="continuation-title" className="text-base font-semibold text-ink">
-            Continue learning
-          </h2>
-          <p className="text-xs text-muted">
-            {isEmpty
-              ? 'Your current skill and next step'
-              : isPath
-                ? singleSkillPath
-                  ? 'Single-skill learning path'
-                  : result.skill
-                    ? 'Active path'
-                    : 'Active path'
-                : 'Current skill'}
-          </p>
-        </div>
+        <h2 id="continuation-title" className="min-w-0 text-base font-semibold text-ink">
+          Continue learning
+        </h2>
       </div>
 
       {isEmpty ? (
@@ -94,19 +82,16 @@ const ContinuationCard = ({ result, timeZone = 'UTC' }) => {
       ) : isPath ? (
         <div className="mt-4">
           <div>
-            <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-muted">
-              {singleSkillPath ? 'Learning path' : 'Learning path'}
-            </p>
-            <p className="mt-1 font-display text-xl font-semibold leading-snug tracking-tight text-ink sm:text-[1.35rem]">
+            <p className="font-display text-xl font-semibold leading-snug tracking-tight text-ink sm:text-[1.35rem]">
               {result.path.title}
             </p>
             <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
-              {singleSkillPath && result.skill?.level != null && (
-                <span className="font-mono tabular-nums">Skill level {result.skill.level}</span>
+              {pathSkillLevel != null && (
+                <span className="font-mono tabular-nums">Skill level {pathSkillLevel}</span>
               )}
               {result.official && (
                 <>
-                  {singleSkillPath && result.skill?.level != null && (
+                  {pathSkillLevel != null && (
                     <span aria-hidden="true" className="text-faint">·</span>
                   )}
                   <span>Official path · {result.official.sourceName}</span>
@@ -123,10 +108,7 @@ const ContinuationCard = ({ result, timeZone = 'UTC' }) => {
 
           {!singleSkillPath && result.skill && (
             <div className="mt-4">
-              <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-muted">
-                Current skill
-              </p>
-              <div className="mt-1 flex flex-wrap items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <p className="text-sm font-semibold text-ink">{result.skill.name}</p>
                 {result.skill.level != null && (
                   <span className="font-mono text-xs tabular-nums text-muted">
@@ -186,8 +168,7 @@ const ContinuationCard = ({ result, timeZone = 'UTC' }) => {
         </div>
       ) : (
         <div className="mt-4">
-          <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-muted">Skill</p>
-          <p className="mt-1 font-display text-xl font-semibold tracking-tight text-ink">
+          <p className="font-display text-xl font-semibold tracking-tight text-ink">
             {result.skill.name}
           </p>
           <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted">

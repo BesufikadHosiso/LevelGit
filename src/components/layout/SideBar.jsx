@@ -7,7 +7,7 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
       {/* ================= DESKTOP SIDEBAR ================= */}
       <aside 
         className={`
-          sticky top-0 z-40 h-screen bg-surface text-white p-3 hidden lg:flex flex-col justify-between lg:justify-start overflow-hidden
+          sticky top-0 z-40 h-screen bg-surface text-ink p-3 hidden lg:flex flex-col justify-between lg:justify-start overflow-hidden
           transition-all duration-300 ease-in-out
           ${isOpen ? 'w-64' : 'w-20'}
         `}
@@ -27,7 +27,7 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
           
           <button 
             onClick={() => setIsOpen(!isOpen)}
-            className="text-white focus:outline-none p-2 rounded-lg hover:bg-gray-700 transition-colors flex items-center justify-center shrink-0"
+            className="text-muted focus:outline-none p-2 rounded-input hover:bg-surface-2 transition-colors flex items-center justify-center shrink-0"
             aria-label={isOpen ? "Collapse sidebar" : "Expand sidebar"}
           >
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -46,13 +46,13 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
                 <NavLink
                   to={item.path}
                   className={({ isActive }) =>
-                    `flex items-center gap-3 rounded transition-all duration-200 py-2 px-3 ${isOpen ? 'justify-start' : 'justify-center'} ${
-                      isActive ? 'bg-gray-700 text-streak font-medium' : 'text-gray-300 hover:bg-gray-700 hover:text-white'
+                    `relative flex items-center gap-3 rounded-input transition-colors duration-150 py-2.5 px-3 ${isOpen ? 'justify-start' : 'justify-center'} ${
+                      isActive ? 'bg-surface-2 text-ink font-medium before:absolute before:inset-y-2 before:left-0 before:w-0.5 before:rounded-full before:bg-accent' : 'text-muted hover:bg-surface-2 hover:text-ink'
                     }`
                   }
                 >
                   {item.icon}
-                  <span className={`transition-opacity duration-200 whitespace-nowrap ${isOpen ? 'block opacity-100' : 'hidden opacity-0'}`}>
+                  <span className={`text-sm transition-opacity duration-200 whitespace-nowrap ${isOpen ? 'block opacity-100' : 'hidden opacity-0'}`}>
                     {item.name}
                   </span>
                 </NavLink>

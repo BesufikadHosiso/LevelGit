@@ -600,3 +600,36 @@ create policy "avatars_delete_own"
   on storage.objects for delete
   to authenticated
   using (bucket_id = 'avatars' and (storage.foldername(name))[1] = auth.uid()::text);
+
+-- ---------------------------------------------------------------------------
+-- Secure username availability check
+-- ---------------------------------------------------------------------------
+-- Returns only a boolean, including for private profiles. SECURITY DEFINER
+-- lets the function inspect usernames without exposing profile rows through RLS.
+
+create or replace function public.is_username_available(
+  p_username text
+)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $function$
+  select case
+    when (select auth.uid()) is null then false
+    when p_username is null
+      or p_username !~ '^[a-z0-9_]{3,24}$'
+      then false
+    else not exists (
+      select 1
+      from public.profiles as p
+      where lower(p.username) = p_username
+        and p.id <> (select auth.uid())
+    )
+  end;
+$function$;
+
+revoke all on function public.is_username_available(text) from public;
+revoke all on function public.is_username_available(text) from anon;
+grant execute on function public.is_username_available(text) to authenticated;

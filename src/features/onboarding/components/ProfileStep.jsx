@@ -51,7 +51,7 @@ const ProfileStep = ({
           {statusText && usernameStatus !== 'idle' && (
             <p className={`mt-2 flex items-center gap-1.5 text-sm ${statusIsPositive ? 'text-moss' : usernameStatus === 'checking' ? 'text-muted' : 'text-danger'}`} role="status" aria-live="polite">
               {statusIsPositive && <Check className="h-4 w-4 shrink-0" aria-hidden="true" />}
-              {usernameStatus === 'taken' && <CircleAlert className="h-4 w-4 shrink-0" aria-hidden="true" />}
+              {(usernameStatus === 'taken' || usernameStatus === 'unavailable' || usernameStatus === 'invalid') && <CircleAlert className="h-4 w-4 shrink-0" aria-hidden="true" />}
               {statusText}
             </p>
           )}

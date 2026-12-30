@@ -128,3 +128,16 @@ test('reduced-motion preference disables the onboarding entrance animation', asy
   const animationName = await step.evaluate((element) => getComputedStyle(element).animationName)
   expect(animationName).toBe('none')
 })
+
+test('Enter advances and browser Back returns to the previous onboarding step', async ({ page }) => {
+  await openOnboarding(page)
+  const username = page.getByRole('textbox', { name: 'Username' })
+  await username.fill('keyboard_user')
+  await expect(page.getByText('Available', { exact: true })).toBeVisible()
+  await username.press('Enter')
+  await expect(page.getByRole('heading', { name: 'What are you learning?' })).toBeVisible()
+
+  await page.goBack()
+  await expect(page.getByRole('heading', { name: "Let's set up your profile." })).toBeVisible()
+  await expect(username).toHaveValue('keyboard_user')
+})

@@ -72,6 +72,7 @@ const Onboarding = () => {
   const [submitting, setSubmitting] = useState(false)
   const [signOutLoading, setSignOutLoading] = useState(false)
   const submitLock = useRef(false)
+  const stepContentRef = useRef(null)
   const completed = useRef(false)
 
   const providerName = user?.user_metadata?.full_name || user?.user_metadata?.name || ''
@@ -194,6 +195,24 @@ const Onboarding = () => {
   useEffect(() => {
     if (step === 1 && errors.username) setFocus('username')
   }, [step, errors.username, setFocus])
+
+  useEffect(() => {
+    const element = stepContentRef.current
+    if (!element) return undefined
+
+    if (typeof IntersectionObserver === 'undefined') {
+      element.classList.add('is-visible')
+      return undefined
+    }
+
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return
+      element.classList.add('is-visible')
+      observer.disconnect()
+    }, { threshold: 0.01 })
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [step])
 
   const goToStep = (nextStep) => {
     const boundedStep = Math.min(3, Math.max(1, nextStep))
@@ -415,7 +434,7 @@ const Onboarding = () => {
           noValidate
           aria-label="Create your LevelGit profile"
         >
-          <div key={step} className="min-w-0">
+          <div key={step} ref={stepContentRef} data-onboarding-reveal className="onboarding-step-reveal min-w-0">
             {renderStep()}
           </div>
 

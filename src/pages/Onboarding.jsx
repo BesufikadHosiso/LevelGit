@@ -286,6 +286,13 @@ const Onboarding = () => {
     goToStep(2)
   }
 
+  const handleUsernameKeyDown = (event) => {
+    if (event.key !== 'Enter' || event.nativeEvent?.isComposing) return
+
+    event.preventDefault()
+    handleProfileNext()
+  }
+
   const hasSkill = (name) => skills.some((skill) => skill.toLowerCase() === name.toLowerCase())
 
   const addSkill = (raw) => {
@@ -433,6 +440,7 @@ const Onboarding = () => {
           goal={goal}
           profileUrl={profileUrl}
           usernameStatus={usernameStatus}
+          onUsernameKeyDown={handleUsernameKeyDown}
           goalSuggestions={GOAL_SUGGESTIONS}
           onGoalSuggestion={(suggestion) => setValue('goal', goal.trim() === suggestion ? '' : suggestion, { shouldDirty: true, shouldValidate: true })}
         />

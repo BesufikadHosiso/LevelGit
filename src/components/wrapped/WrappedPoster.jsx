@@ -1,218 +1,264 @@
 import { forwardRef } from 'react'
 import { addDaysToKey } from '../../lib/dates'
 
-function heatLevel(count) {
-  if (!count) return 0
-  if (count <= 2) return 1
-  if (count <= 4) return 2
-  if (count <= 7) return 3
-  return 4
+const BRAND = {
+  light: {
+    bg: '#F6F5F1',
+    surface: '#FFFFFF',
+    ink: '#141413',
+    muted: '#5F5E58',
+    accent: '#B93A18',
+    accentSoft: '#FBE8E1',
+    moss: '#1F7A4D',
+    indigo: '#2F4BE0',
+    border: 'rgba(20,20,19,.12)',
+    heat: ['#EBE9E2', '#D7E4D4', '#A9C59F', '#719667', '#426D3C'],
+  },
+  dark: {
+    bg: '#0B0C0E',
+    surface: '#121317',
+    ink: '#EDEDEB',
+    muted: '#9A9C9F',
+    accent: '#FF6B42',
+    accentSoft: 'rgba(255,107,66,.14)',
+    moss: '#3ECF8E',
+    indigo: '#7C8CFF',
+    border: 'rgba(237,237,234,.12)',
+    heat: ['#1A1C21', '#263B2B', '#355B3C', '#4B7950', '#6D9A68'],
+  },
 }
 
-function fitNumber(value) {
-  const text = String(value ?? '')
-  if (text.length > 6) return '96px'
-  if (text.length > 4) return '112px'
-  return '132px'
+const STORIES = [
+  { id: 'progress', theme: 'light', label: 'Your progress' },
+  { id: 'activity', theme: 'dark', label: 'You showed up' },
+  { id: 'growth', theme: 'dark', label: 'You grew' },
+  { id: 'momentum', theme: 'light', label: 'Keep building' },
+]
+
+function formatPeriodDate(dateKey) {
+  if (!dateKey) return ''
+  const date = new Date(`${dateKey}T12:00:00`)
+  return new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' }).format(date)
 }
 
-const WrappedPoster = forwardRef(function WrappedPoster({ username, displayName, summary }, ref) {
-  const days = summary.period === 'week' ? 7 : 30
-  const heatDays = Array.from({ length: days }, (_, index) => addDaysToKey(summary.endKey, -(days - 1 - index)))
-  const topSkill = summary.topSkills?.[0]?.name || 'Building momentum'
-  const persona = summary.commitCount >= 20 ? 'Shipping Machine' : summary.commitCount >= 8 ? 'Consistent Builder' : 'Focused Learner'
-  const name = displayName || `@${username}`
-  const xpValue = String(summary.xpLabel || '0').replace(/\s*XP$/i, '')
-  const xpFontSize = fitNumber(xpValue)
+function BrandHeader({ theme, index, periodLabel }) {
+  const palette = BRAND[theme]
+  const logo = theme === 'dark' ? '/brand/logo-dark.svg' : '/brand/logo-light.svg'
+  return (
+    <header className="flex items-center justify-between" style={{ color: palette.ink }}>
+      <div className="flex items-center gap-4">
+        <img src={logo} alt="" width="66" height="66" className="h-[66px] w-[66px] object-contain" />
+        <span className="text-[36px] font-semibold tracking-[-0.055em]">LevelGit</span>
+      </div>
+      <div className="flex flex-col items-end gap-3">
+        <span className="text-[22px] font-medium tabular-nums" style={{ color: palette.muted }}>
+          {String(index + 1).padStart(2, '0')} / 04
+        </span>
+        <div className="h-[8px] w-[140px] overflow-hidden rounded-full" style={{ background: palette.border }}>
+          <div className="h-full rounded-full" style={{ width: `${((index + 1) / 4) * 100}%`, background: palette.accent }} />
+        </div>
+      </div>
+    </header>
+  )
+}
 
+function StoryShell({ story, index, periodLabel, username, children }) {
+  const palette = BRAND[story.theme]
   return (
     <article
-      ref={ref}
-      className="relative overflow-hidden bg-[#0B0D12] text-[#F5F5F3] select-none"
-      style={{ width: 1080, height: 1920, boxSizing: 'border-box', fontFamily: '"Geist Sans", system-ui, sans-serif', backgroundColor: '#0B0D12' }}
-      aria-label={`LevelGit ${summary.periodLabel.toLowerCase()} recap for @${username}`}
+      className="relative flex h-full w-full flex-col overflow-hidden select-none"
+      style={{
+        width: 1080,
+        height: 1920,
+        boxSizing: 'border-box',
+        padding: '104px 88px 92px',
+        background: palette.bg,
+        color: palette.ink,
+        fontFamily: '"Geist Sans", system-ui, sans-serif',
+      }}
+      aria-label={`LevelGit Wrapped ${story.label} for @${username}`}
     >
-      {/* Background layers */}
-      <div className="absolute inset-0 bg-[#0B0D12]" />
-      <div className="absolute -top-24 -right-24 h-[720px] w-[720px] rounded-full" style={{ background: 'radial-gradient(circle at center, rgba(124,140,255,0.45) 0%, rgba(124,140,255,0.0) 68%)' }} />
-      <div className="absolute top-[520px] -left-32 h-[640px] w-[640px] rounded-full" style={{ background: 'radial-gradient(circle at center, rgba(62,207,142,0.28) 0%, rgba(62,207,142,0.0) 70%)' }} />
-      <div className="absolute bottom-[260px] right-[-80px] h-[560px] w-[560px] rounded-full" style={{ background: 'radial-gradient(circle at center, rgba(255,107,66,0.28) 0%, rgba(255,107,66,0.0) 72%)' }} />
-      <div
-        className="absolute inset-0 opacity-[0.08]"
-        style={{
-          backgroundImage:
-            'url("data:image/svg+xml,%3Csvg viewBox=%270 0 200 200%27 xmlns=%27http://www.w3.org/2000/svg%27%3E%3Cfilter id=%27n%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%270.9%27 numOctaves=%274%27 stitchTiles=%27stitch%27/%3E%3C/filter%3E%3Crect width=%27100%25%27 height=%27100%25%27 filter=%27url(%23n)%27/%3E%3C/svg%3E")',
-        }}
-      />
-      <div className="absolute inset-0" style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px)', backgroundSize: '72px 72px' }} />
-      <div className="absolute inset-0 border border-white/10" />
-
-      {/* Safe-zone content (1080x1920, 120px top/bottom, 80px sides) */}
-      <div className="relative flex h-full flex-col overflow-hidden" style={{ padding: '120px 80px', boxSizing: 'border-box' }}>
-        {/* Header */}
-        <header className="flex items-start justify-between gap-8 shrink-0">
-          <div className="min-w-0">
-            <p className="text-[28px] font-semibold tracking-tight text-white">
-              <span className="text-white">Level</span>
-              <span className="text-[#7CFFB2]">Git</span>
-            </p>
-            <p className="mt-1 truncate text-[20px] text-white/55" style={{ fontFamily: '"Geist Mono", ui-monospace, monospace' }}>
-              U/{username}
-            </p>
+      <div className="pointer-events-none absolute -right-[240px] top-[340px] h-[720px] w-[720px] rounded-full" style={{ border: `2px solid ${palette.accent}22` }} />
+      <div className="pointer-events-none absolute -bottom-[360px] -left-[280px] h-[760px] w-[760px] rounded-full" style={{ border: `2px solid ${palette.accent}18` }} />
+      <div className="relative z-10 flex h-full flex-col">
+        <BrandHeader theme={story.theme} index={index} periodLabel={periodLabel} />
+        {children(palette)}
+        <footer className="mt-auto flex items-end justify-between border-t pt-7" style={{ borderColor: palette.border }}>
+          <div>
+            <p className="text-[20px] font-semibold tracking-tight">Wrapped · {periodLabel}</p>
+            <p className="mt-2 text-[18px]" style={{ color: palette.muted }}>@{username}</p>
           </div>
-          <div className="shrink-0 rounded-full border border-white/15 bg-white/5 px-6 py-3 text-[20px] font-medium tracking-wide text-white/80 backdrop-blur-sm">
-            {summary.periodLabel} Recap
-          </div>
-        </header>
-
-        {/* Hero */}
-        <section className="mt-12 shrink-0">
-          <p className="text-[20px] font-medium uppercase tracking-[0.24em] text-[#7CFFB2]">Developer productivity recap</p>
-          <div className="mt-5 flex items-end justify-between gap-8">
-            <h1
-              className="max-w-[720px] text-[100px] font-semibold leading-[0.92] text-white"
-              style={{ letterSpacing: '-0.045em', fontFamily: '"Inter Tight", "Geist Sans", system-ui, sans-serif' }}
-            >
-              Built.
-              <br />
-              Learned.
-              <br />
-              <span className="text-white/45">Shipped.</span>
-            </h1>
-            <div className="w-[220px] shrink-0 rounded-[28px] border border-white/10 bg-white/[0.04] p-5 backdrop-blur-sm">
-              <p className="text-[14px] uppercase tracking-[0.18em] text-white/45">Streak</p>
-              <p className="mt-3 text-[60px] font-semibold leading-none text-[#FFB08F]" style={{ fontFamily: '"Geist Mono", ui-monospace, monospace' }}>
-                {summary.momentum?.currentRunDays ?? 0}
-                <span className="text-[26px] text-white/45">d</span>
-              </p>
-              <p className="mt-3 text-[18px] text-white/55">days in motion</p>
-            </div>
-          </div>
-          <p className="mt-6 max-w-[760px] text-[28px] leading-[1.35] text-white/68">
-            <span className="text-white/88">{name}</span> turned focused coding time into real progress this {summary.periodLabel.toLowerCase()}.
-          </p>
-
-          <div className="mt-7 inline-flex max-w-full items-center gap-4 rounded-full border border-[#7CFFB2]/25 bg-[#7CFFB2]/10 px-7 py-4">
-            <span className="h-3 w-3 shrink-0 rounded-full bg-[#7CFFB2]" />
-            <span className="whitespace-nowrap text-[22px] font-medium text-[#D9FFE9]">{persona}</span>
-            <span className="text-white/30">•</span>
-            <span className="min-w-0 truncate text-[22px] text-white/75">Top skill: {topSkill}</span>
-          </div>
-        </section>
-
-        {/* Commit activity + hero stat */}
-        <section className="mt-10 grid grid-cols-[1.12fr_0.88fr] gap-6 items-stretch shrink-0">
-          <div className="relative overflow-hidden rounded-[36px] border border-white/10 bg-white/[0.04] p-8 backdrop-blur-sm">
-            <div className="absolute top-0 right-0 h-56 w-56 rounded-full bg-[#7CFFB2]/10 blur-2xl" />
-            <div className="flex items-center justify-between gap-4">
-              <div>
-                <p className="text-[18px] uppercase tracking-[0.2em] text-white/45">Commit activity</p>
-                <p className="mt-2 text-[18px] text-white/40" style={{ fontFamily: '"Geist Mono", ui-monospace, monospace' }}>
-                  {summary.commitCount} commits • {summary.activeDays} active days
-                </p>
-              </div>
-              <div className="shrink-0 rounded-full border border-white/10 bg-white/[0.03] px-4 py-2 text-[16px] text-white/55" style={{ fontFamily: '"Geist Mono", ui-monospace, monospace' }}>
-                {summary.periodLabel}
-              </div>
-            </div>
-
-            <div className="mt-8 rounded-[28px] border border-white/10 bg-[#0F131A] p-7">
-              <div
-                className="grid gap-2"
-                style={{
-                  gridTemplateColumns: `repeat(${Math.ceil(heatDays.length / 7)}, 20px)`,
-                  gridTemplateRows: 'repeat(7, 20px)',
-                  gridAutoFlow: 'column',
-                }}
-                aria-label="Commit activity heatmap"
-                role="img"
-              >
-                {heatDays.map((dateKey) => {
-                  const level = heatLevel(summary.byDate[dateKey]?.heat ?? 0)
-                  return (
-                    <span
-                      key={dateKey}
-                      className="block h-5 w-5 rounded-[5px]"
-                      style={{
-                        backgroundColor: ['#1A1F27', '#1E5A3A', '#2A8552', '#3ECF8E', '#8CFFC0'][level],
-                        boxShadow: level > 0 ? 'inset 0 1px 0 rgba(255,255,255,0.12)' : 'inset 0 1px 0 rgba(255,255,255,0.03)',
-                      }}
-                      title={dateKey}
-                    />
-                  )
-                })}
-              </div>
-              <div className="mt-6 flex items-center gap-3">
-                <p className="text-[16px] text-white/55">Less</p>
-                <div className="flex items-center gap-1.5">
-                  {['#1A1F27', '#1E5A3A', '#2A8552', '#3ECF8E', '#8CFFC0'].map((color) => (
-                    <span key={color} className="h-3.5 w-3.5 rounded-[3px]" style={{ backgroundColor: color }} />
-                  ))}
-                </div>
-                <p className="text-[16px] text-white/55">More</p>
-              </div>
-            </div>
-
-            <p className="mt-6 text-[24px] leading-[1.4] text-white/62">
-              Every square is a day you showed up.
-            </p>
-          </div>
-
-          <div className="flex flex-col justify-between overflow-hidden rounded-[36px] border border-white/10 bg-[linear-gradient(180deg,rgba(124,140,255,0.22),rgba(255,255,255,0.04))] p-8 backdrop-blur-sm">
-            <div className="min-w-0">
-              <p className="text-[18px] uppercase tracking-[0.2em] text-white/55">Total XP earned</p>
-              <p className="mt-5 whitespace-nowrap font-semibold leading-none tracking-[-0.06em] text-white" style={{ fontFamily: '"Geist Mono", ui-monospace, monospace', fontSize: xpFontSize }}>
-                {xpValue}
-              </p>
-              <p className="mt-4 text-[28px] text-white/60">from real work</p>
-            </div>
-            <div className="mt-8 rounded-2xl border border-white/10 bg-black/20 px-5 py-5">
-              <p className="text-[16px] uppercase tracking-[0.16em] text-white/45">Focus time</p>
-              <p className="mt-2 text-[44px] font-semibold leading-none text-white" style={{ fontFamily: '"Geist Mono", ui-monospace, monospace' }}>
-                {summary.focusLabel}
-              </p>
-              <p className="mt-3 text-[18px] text-white/45">deep work, logged honestly</p>
-            </div>
-          </div>
-        </section>
-
-        {/* Bento stats */}
-        <section className="mt-6 grid grid-cols-2 gap-5 shrink-0">
-          {[
-            { label: 'Commits shipped', value: summary.commitCount, tone: 'text-white' },
-            { label: 'Active days', value: summary.activeDays, tone: 'text-[#7CFFB2]' },
-            { label: 'Focus / commit time', value: summary.focusLabel, tone: 'text-[#FFD7A8]', small: true },
-            { label: 'Top skill', value: topSkill, tone: 'text-[#B9C3FF]', small: true },
-          ].map((stat) => (
-            <div key={stat.label} className="min-w-0 overflow-hidden rounded-[30px] border border-white/10 bg-white/[0.04] p-7 backdrop-blur-sm">
-              <p className="text-[18px] uppercase tracking-[0.18em] text-white/45">{stat.label}</p>
-              <p
-                className={`mt-4 font-semibold tracking-[-0.04em] ${stat.tone} ${stat.small ? 'text-[40px] leading-[1.1] [display:-webkit-box] [-webkit-line-clamp:2] [-webkit-box-orient:vertical] overflow-hidden break-words' : 'text-[68px] leading-none'}`}
-                style={{ fontFamily: stat.small ? '"Geist Sans", system-ui, sans-serif' : '"Geist Mono", ui-monospace, monospace' }}
-              >
-                {stat.value}
-              </p>
-            </div>
-          ))}
-        </section>
-
-        {/* Footer */}
-        <footer className="mt-auto flex items-end justify-between gap-8 border-t border-white/10 pt-8">
-          <div className="min-w-0">
-            <p className="text-[18px] uppercase tracking-[0.2em] text-white/40">Proof of work</p>
-            <p className="mt-3 max-w-[560px] text-[24px] leading-[1.35] text-white/62">
-              Consistency beats intensity. Keep shipping.
-            </p>
-          </div>
-          <div className="shrink-0 text-right">
-            <p className="text-[24px] font-medium text-white/80">levelgit.vercel.app</p>
-            <p className="mt-2 text-[20px] text-white/40" style={{ fontFamily: '"Geist Mono", ui-monospace, monospace' }}>
-              U/{username}
-            </p>
-          </div>
+          <p className="text-[18px] font-medium" style={{ color: palette.muted }}>levelgit.vercel.app</p>
         </footer>
       </div>
     </article>
+  )
+}
+
+function ActivityHeatmap({ summary, palette }) {
+  const days = summary.period === 'week' ? 7 : 30
+  const dates = Array.from({ length: days }, (_, index) =>
+    addDaysToKey(summary.endKey, -(days - 1 - index)),
+  )
+  return (
+    <div className="mt-14 rounded-[34px] border p-8" style={{ borderColor: palette.border, background: palette.surface }}>
+      <div className="grid grid-cols-7 gap-3">
+        {dates.map((date) => {
+          const count = Number(summary.byDate?.[date]?.heat) || 0
+          const level = count === 0 ? 0 : count <= 2 ? 1 : count <= 4 ? 2 : count <= 7 ? 3 : 4
+          return <span key={date} title={date} className="aspect-square rounded-[9px]" style={{ background: palette.heat[level] }} />
+        })}
+      </div>
+      <div className="mt-7 flex items-center justify-between text-[18px]" style={{ color: palette.muted }}>
+        <span>{formatPeriodDate(summary.startKey)}</span>
+        <span>{formatPeriodDate(summary.endKey)}</span>
+      </div>
+    </div>
+  )
+}
+
+function GrowthBars({ skills, palette }) {
+  const maxXp = Math.max(1, ...skills.map((skill) => skill.xp))
+  if (!skills.length) {
+    return <p className="mt-12 text-[28px]" style={{ color: palette.muted }}>Your next commit will start building this story.</p>
+  }
+  return (
+    <div className="mt-14 space-y-7">
+      {skills.slice(0, 3).map((skill, index) => (
+        <div key={skill.id || skill.name}>
+          <div className="mb-3 flex items-baseline justify-between gap-4">
+            <span className="text-[28px] font-semibold">{skill.name}</span>
+            <span className="text-[22px] tabular-nums" style={{ color: palette.muted }}>{skill.xp} XP</span>
+          </div>
+          <div className="h-[18px] overflow-hidden rounded-full" style={{ background: palette.border }}>
+            <div className="h-full rounded-full" style={{ width: `${Math.max(5, (skill.xp / maxXp) * 100)}%`, background: [palette.accent, palette.moss, palette.indigo][index] }} />
+          </div>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+const WrappedPoster = forwardRef(function WrappedPoster({ username, displayName, summary, storyIndex = 0 }, ref) {
+  const index = Math.min(3, Math.max(0, storyIndex))
+  const story = STORIES[index]
+  const name = displayName || `@${username}`
+  const periodLabel = summary.periodLabel || 'Period'
+  const xpValue = summary.xpLabel || '0'
+  const topSkills = summary.topSkills || []
+  const palette = BRAND[story.theme]
+
+  return (
+    <div ref={ref} className="h-full w-full">
+      <StoryShell story={story} index={index} periodLabel={periodLabel} username={username}>
+        {(colors) => {
+          if (index === 0) return (
+            <section className="relative mt-24 flex flex-1 flex-col">
+              <p className="text-[24px] font-semibold uppercase tracking-[0.2em]" style={{ color: colors.accent }}>{periodLabel} recap</p>
+              <h1 className="mt-9 max-w-[820px] text-[112px] font-semibold leading-[0.91] tracking-[-0.065em]">
+                Your<br />progress<span style={{ color: colors.accent }}>.</span>
+              </h1>
+              <p className="mt-9 max-w-[720px] text-[34px] leading-[1.3]" style={{ color: colors.muted }}>
+                {name} kept turning ideas into real work.
+              </p>
+              <div className="mt-16 grid grid-cols-2 gap-5">
+                <div className="rounded-[30px] p-8" style={{ background: '#141413', color: '#F6F5F1' }}>
+                  <p className="text-[20px] uppercase tracking-[0.16em] text-white/60">Commits</p>
+                  <p className="mt-5 text-[88px] font-semibold leading-none tracking-[-0.06em] tabular-nums">{summary.commitCount}</p>
+                  <p className="mt-4 text-[22px] text-white/65">work sessions logged</p>
+                </div>
+                <div className="rounded-[30px] border p-8" style={{ borderColor: colors.border, background: colors.surface }}>
+                  <p className="text-[20px] uppercase tracking-[0.16em]" style={{ color: colors.muted }}>XP earned</p>
+                  <p className="mt-5 text-[78px] font-semibold leading-none tracking-[-0.06em] tabular-nums" style={{ color: colors.accent }}>{xpValue}</p>
+                  <p className="mt-4 text-[22px]" style={{ color: colors.muted }}>from this {periodLabel.toLowerCase()}</p>
+                </div>
+              </div>
+              <div className="absolute bottom-[220px] right-[8px] flex h-[360px] w-[280px] items-end justify-center">
+                <div className="absolute bottom-0 right-0 h-[250px] w-[210px] rounded-[34px] shadow-xl" style={{ background: 'linear-gradient(145deg,#D75A36,#8F2B14)', transform: 'rotate(-12deg)' }} />
+                <div className="absolute bottom-[88px] right-[105px] h-[280px] w-[150px] rounded-[30px]" style={{ background: 'linear-gradient(145deg,#F18A67,#B93A18)', transform: 'rotate(8deg)' }} />
+                <div className="absolute bottom-[12px] right-[155px] h-[160px] w-[150px] rounded-[28px]" style={{ background: 'linear-gradient(145deg,#FFF8F2,#E9D8CD)', transform: 'rotate(-8deg)' }} />
+              </div>
+              <div className="mt-auto pb-8">
+                <p className="text-[25px] font-medium" style={{ color: colors.muted }}>A little progress, repeated, becomes momentum.</p>
+              </div>
+            </section>
+          )
+
+          if (index === 1) return (
+            <section className="mt-24 flex flex-1 flex-col">
+              <p className="text-[24px] font-semibold uppercase tracking-[0.2em]" style={{ color: colors.accent }}>Consistency</p>
+              <h1 className="mt-9 max-w-[820px] text-[112px] font-semibold leading-[0.91] tracking-[-0.065em]">
+                You showed<br />up<span style={{ color: colors.accent }}>.</span>
+              </h1>
+              <p className="mt-10 text-[38px] leading-[1.2]" style={{ color: colors.muted }}>
+                Active on <strong className="text-[72px] font-semibold" style={{ color: colors.accent }}>{summary.activeDays}</strong> days this {periodLabel.toLowerCase()}.
+              </p>
+              <ActivityHeatmap summary={summary} palette={colors} />
+              <div className="mt-10 grid grid-cols-2 gap-5">
+                <div className="rounded-[28px] border p-7" style={{ borderColor: colors.border, background: colors.surface }}>
+                  <p className="text-[19px] uppercase tracking-[0.13em]" style={{ color: colors.muted }}>Current streak</p>
+                  <p className="mt-4 text-[58px] font-semibold tabular-nums">{summary.momentum?.currentRunDays ?? 0} days</p>
+                </div>
+                <div className="rounded-[28px] border p-7" style={{ borderColor: colors.border, background: colors.surface }}>
+                  <p className="text-[19px] uppercase tracking-[0.13em]" style={{ color: colors.muted }}>GitHub contributions</p>
+                  <p className="mt-4 text-[58px] font-semibold tabular-nums">{summary.githubCount ?? 0}</p>
+                </div>
+              </div>
+              <p className="mt-auto pt-10 text-[28px]" style={{ color: colors.muted }}>Every mark is a day you made time to build.</p>
+            </section>
+          )
+
+          if (index === 2) return (
+            <section className="mt-24 flex flex-1 flex-col">
+              <p className="text-[24px] font-semibold uppercase tracking-[0.2em]" style={{ color: colors.accent }}>Learning and growth</p>
+              <h1 className="mt-9 text-[112px] font-semibold leading-[0.91] tracking-[-0.065em]">
+                You grew<span style={{ color: colors.accent }}>.</span>
+              </h1>
+              <p className="mt-12 text-[28px]" style={{ color: colors.muted }}>You earned</p>
+              <p className="mt-2 text-[104px] font-semibold leading-none tracking-[-0.065em] tabular-nums" style={{ color: colors.ink }}>{xpValue}<span className="ml-3 text-[46px]" style={{ color: colors.accent }}>XP</span></p>
+              <p className="mt-5 text-[26px]" style={{ color: colors.muted }}>by recording work and learning along the way.</p>
+              <div className="mt-14 rounded-[34px] border p-8" style={{ borderColor: colors.border, background: colors.surface }}>
+                <p className="text-[20px] font-semibold uppercase tracking-[0.16em]" style={{ color: colors.muted }}>Skills in this period</p>
+                <GrowthBars skills={topSkills} palette={colors} />
+              </div>
+              <div className="mt-auto pt-10">
+                <p className="text-[30px] font-semibold">Small steps compound.</p>
+                <p className="mt-2 text-[23px]" style={{ color: colors.muted }}>Keep investing in your craft.</p>
+              </div>
+            </section>
+          )
+
+          return (
+            <section className="mt-24 flex flex-1 flex-col">
+              <p className="text-[24px] font-semibold uppercase tracking-[0.2em]" style={{ color: colors.accent }}>Your momentum</p>
+              <h1 className="mt-9 max-w-[850px] text-[112px] font-semibold leading-[0.91] tracking-[-0.065em]">
+                Keep<br />building<span style={{ color: colors.accent }}>.</span>
+              </h1>
+              <p className="mt-12 text-[28px]" style={{ color: colors.muted }}>{summary.timeLabel || 'Time logged'}</p>
+              <p className="mt-2 text-[112px] font-semibold leading-none tracking-[-0.065em] tabular-nums">{summary.focusLabel || '0 min'}</p>
+              <p className="mt-4 text-[27px]" style={{ color: colors.muted }}>captured during this {periodLabel.toLowerCase()}.</p>
+              <div className="mt-16 rounded-[34px] p-8" style={{ background: colors.accentSoft, color: colors.ink }}>
+                <p className="text-[20px] font-semibold uppercase tracking-[0.14em]" style={{ color: colors.accent }}>The work adds up</p>
+                <div className="mt-6 flex items-end justify-between gap-5">
+                  <div>
+                    <p className="text-[54px] font-semibold leading-none tabular-nums">{summary.commitCount}</p>
+                    <p className="mt-2 text-[20px]" style={{ color: colors.muted }}>commits</p>
+                  </div>
+                  <div className="text-right">
+                    <p className="text-[54px] font-semibold leading-none tabular-nums">{summary.activeDays}</p>
+                    <p className="mt-2 text-[20px]" style={{ color: colors.muted }}>active days</p>
+                  </div>
+                </div>
+              </div>
+              <div className="mt-auto pt-12">
+                <p className="text-[35px] font-semibold">On to the next level.</p>
+                <p className="mt-3 text-[24px]" style={{ color: colors.muted }}>Your next commit is another step forward.</p>
+              </div>
+            </section>
+          )
+        }}
+      </StoryShell>
+    </div>
   )
 })
 

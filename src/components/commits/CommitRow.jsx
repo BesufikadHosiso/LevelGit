@@ -7,7 +7,7 @@ function prettyUrl(value) {
   return String(value || '').replace(/^https?:\/\//, '').replace(/\/$/, '')
 }
 
-const CommitRow = ({ commit, timeZone = 'UTC', onEdit, onDelete }) => {
+const CommitRow = ({ commit, timeZone = 'UTC', onEdit, onDelete, isHighlighted = false }) => {
   const [expanded, setExpanded] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const menuRef = useRef(null)
@@ -54,7 +54,7 @@ const CommitRow = ({ commit, timeZone = 'UTC', onEdit, onDelete }) => {
   }, [menuOpen])
 
   return (
-    <article className={cn('group relative border-b border-border px-2 py-3 transition-colors hover:bg-surface-2/55 focus-within:bg-surface-2/55', commit._optimistic && 'opacity-60')}>
+    <article id={`commit-${commit.id}`} className={cn('group relative scroll-mt-24 border-b border-border px-2 py-3 transition-colors hover:bg-surface-2/55 focus-within:bg-surface-2/55', isHighlighted && 'bg-accent/10 ring-1 ring-inset ring-accent/40', commit._optimistic && 'opacity-60')}>
       <div className="flex min-w-0 items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
           <button

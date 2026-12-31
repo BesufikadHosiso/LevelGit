@@ -3,7 +3,6 @@ import {
   GitCommitHorizontal,
   MoreHorizontal,
   Pencil,
-  Timer,
   Trash2,
 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
@@ -114,15 +113,17 @@ const SkillCard = ({
             Includes starting-level XP. Tag a commit to build on it.
           </p>
         )}
-        {lastCommitted && (
-          <p className="mt-2 flex items-center gap-1.5 text-xs text-muted">
-            <CalendarDays className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span>Last active</span>
+        <p className="mt-2 flex items-center gap-1.5 text-xs text-muted">
+          <CalendarDays className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <span>Last active</span>
+          {lastCommitted ? (
             <time dateTime={level.last_committed_at} className="font-medium text-ink">
               {lastCommitted.dateLabel}
             </time>
-          </p>
-        )}
+          ) : (
+            <span className="font-medium text-ink">—</span>
+          )}
+        </p>
       </div>
 
       <div className="min-w-0 md:col-span-2 xl:col-span-1">

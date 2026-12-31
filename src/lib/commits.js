@@ -78,7 +78,7 @@ export function emptyCommitValues(todayKey, prefill = {}) {
         : '',
     energy: ['low', 'medium', 'high'].includes(prefill.energy) ? prefill.energy : '',
     committed_date: todayKey,
-    skill_ids: [],
+    skill_ids: Array.isArray(prefill.skill_ids) ? prefill.skill_ids : [],
   }
 }
 

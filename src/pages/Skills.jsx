@@ -45,11 +45,13 @@ const SkillSummary = ({ skills, levels }) => {
 
   return (
     <section aria-label="Skills summary" className="border-y border-border py-4">
-      <dl className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3 lg:grid-cols-5">
+      <dl className="grid grid-cols-2 gap-x-5 gap-y-4 sm:grid-cols-3 lg:grid-cols-5">
         {items.map((item) => (
           <div key={item.label} className="min-w-0">
-            <dt className="text-[13px] text-muted">{item.label}</dt>
-            <dd className="mt-1 text-[20px] font-semibold tracking-tight text-ink tabular-nums break-words">{item.value}</dd>
+            <dt className="text-xs text-muted sm:text-[13px]">{item.label}</dt>
+            <dd className="mt-1 break-words text-lg font-semibold tracking-tight text-ink tabular-nums sm:text-xl">
+              {item.value}
+            </dd>
           </div>
         ))}
       </dl>
@@ -125,20 +127,14 @@ const Skills = () => {
     }
   }
 
-  const openCreate = () => {
-    setForm({ mode: 'create' })
-  }
-
-  const openRename = (skill) => {
-    setForm({ mode: 'rename', skill })
-  }
-
+  const openCreate = () => setForm({ mode: 'create' })
+  const openRename = (skill) => setForm({ mode: 'rename', skill })
   const closeForm = () => setForm(null)
 
   const submitSkill = async ({ name, startLevel }) => {
     if (!form) return { ok: false }
     if (form.mode === 'create') {
-      const result = await perform(createSkill, { name, startLevel }, 'Skill created.', 'success')
+      const result = await perform(createSkill, { name, startLevel }, 'Skill created.')
       if (result.ok) closeForm()
       return result
     }
@@ -160,30 +156,30 @@ const Skills = () => {
   }
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6 sm:space-y-8">
       <div className="lg:hidden">
         <ProgressSwitch />
       </div>
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div className="max-w-2xl">
+
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="min-w-0 max-w-2xl">
           <h1 className="text-headline font-semibold text-ink">Skills</h1>
-          <p className="mt-3 text-base leading-relaxed text-muted">
-            Add the skills you want to track. Levels grow from commits you log.
+          <p className="mt-2 text-sm leading-relaxed text-muted sm:text-base">
+            Build a record of what you are learning, one commit at a time.
           </p>
-          <p className="mt-2 text-sm leading-relaxed text-muted">
-            Commit time is time tagged to this skill in commits. Focus session time is tracked on Stats.
+          <p className="mt-2 text-xs leading-relaxed text-muted sm:text-sm">
+            Skill time comes from commits tagged with each skill. Focus session time is tracked on Stats.
           </p>
         </div>
-        <Button onClick={openCreate}>
+        <Button onClick={openCreate} className="w-full shrink-0 sm:w-auto">
           <Plus className="h-4 w-4" aria-hidden="true" />
           Create skill
         </Button>
       </header>
 
-
       {isError && (
-        <Card>
-          <h2 className="text-lg font-semibold text-ink">Skills could not load</h2>
+        <Card className="border-danger/30">
+          <h2 className="text-base font-semibold text-ink">Skills could not load</h2>
           <p className="mt-2 text-sm leading-relaxed text-muted">
             Check your connection and reload the page. Your commits are safe.
           </p>
@@ -193,55 +189,74 @@ const Skills = () => {
       {isLoading ? (
         <div className="space-y-5" role="status" aria-label="Loading skills">
           <Skeleton className="h-24 w-full rounded-card" />
-          <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-            <Skeleton className="h-80 w-full rounded-card" />
-            <Skeleton className="h-80 w-full rounded-card" />
-            <Skeleton className="h-80 w-full rounded-card" />
+          <div className="space-y-4 border-y border-border py-4">
+            {Array.from({ length: 4 }, (_, index) => (
+              <div key={index} className="grid gap-4 border-b border-border pb-4 last:border-0 sm:grid-cols-2 lg:grid-cols-3">
+                <Skeleton className="h-16 w-full rounded-input" />
+                <Skeleton className="h-16 w-full rounded-input" />
+                <Skeleton className="h-16 w-full rounded-input lg:col-span-1" />
+              </div>
+            ))}
           </div>
         </div>
       ) : !isError ? (
         <>
           {skills.length > 0 && <SkillSummary skills={skills} levels={levels} />}
 
-          <section aria-labelledby="skill-cards-heading" className="space-y-5">
-            <div className="flex flex-wrap items-end justify-between gap-3">
-              <div>
-                <h2 id="skill-cards-heading" className="text-xl font-semibold tracking-tight text-ink">
+          <section aria-labelledby="skill-list-heading" className="space-y-4 sm:space-y-5">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+              <div className="min-w-0">
+                <h2 id="skill-list-heading" className="text-xl font-semibold tracking-tight text-ink">
                   Your skills
                 </h2>
                 <p className="mt-1 text-sm text-muted">
-                  XP is earned when a commit is tagged with a skill.
+                  Progress is earned through commits tagged with a skill.
                 </p>
               </div>
-              <Badge color="neutral">{visibleSkills.length} shown</Badge>
+              <Badge color="neutral" className="self-start sm:self-auto">
+                {visibleSkills.length} of {skills.length} shown
+              </Badge>
             </div>
 
-            {skills.length > 3 && (
-              <search>
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+              <div className="w-full sm:max-w-sm">
                 <Input
                   type="search"
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
                   label="Find a skill"
                   placeholder="Search your skills"
-                  className="max-w-sm"
                 />
-              </search>
-            )}
+              </div>
+              <p className="text-xs text-muted">
+                Sorted by XP · Highest progress first
+              </p>
+            </div>
 
             {visibleSkills.length > 0 ? (
-              <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-                {visibleSkills.map(({ skill, level }) => (
-                  <SkillCard
-                    key={skill.id}
-                    skill={skill}
-                    level={level}
-                    recentCommits={recentBySkill.get(skill.id) ?? []}
-                    timeZone={timeZone}
-                    onRename={openRename}
-                    onDelete={setDeleteTarget}
-                  />
-                ))}
+              <div className="overflow-visible border-y border-border">
+                <div
+                  aria-hidden="true"
+                  className="hidden grid-cols-[minmax(0,1.1fr)_minmax(11rem,.85fr)_minmax(0,1.15fr)_2.75rem] gap-5 border-b border-border py-3 text-[11px] font-medium uppercase tracking-[0.08em] text-faint xl:grid"
+                >
+                  <span>Skill</span>
+                  <span>Progress</span>
+                  <span>Recent work</span>
+                  <span />
+                </div>
+                <div className="divide-y divide-border">
+                  {visibleSkills.map(({ skill, level }) => (
+                    <SkillCard
+                      key={skill.id}
+                      skill={skill}
+                      level={level}
+                      recentCommits={recentBySkill.get(skill.id) ?? []}
+                      timeZone={timeZone}
+                      onRename={openRename}
+                      onDelete={setDeleteTarget}
+                    />
+                  ))}
+                </div>
               </div>
             ) : (
               <EmptyState

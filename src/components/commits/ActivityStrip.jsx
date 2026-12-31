@@ -69,7 +69,7 @@ const ActivityStrip = ({
           <p className="truncate text-xs text-muted">
             {loading
               ? 'Loading…'
-              : `${totalCommits} ${totalCommits === 1 ? "commit" : "commits}'} on ${activeDays} ${activeDays === 1 ? "day" : "days}'} · last ${weekCount} weeks`}
+              : `${totalCommits} ${totalCommits === 1 ? 'commit' : 'commits'} on ${activeDays} ${activeDays === 1 ? 'day' : 'days'} · last ${weekCount} weeks`}
           </p>
         </div>
         <div className="flex items-center gap-1.5 text-[11px] text-faint" aria-hidden="true">

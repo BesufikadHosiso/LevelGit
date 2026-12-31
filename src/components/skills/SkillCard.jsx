@@ -48,8 +48,8 @@ const SkillCard = ({
     : `${progress.xpForNext} XP to level ${progress.level + 1}`
 
   return (
-    <article className="grid min-w-0 gap-4 py-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:gap-x-6 md:gap-y-4 xl:grid-cols-[minmax(0,1fr)_minmax(13rem,.9fr)_minmax(0,1.15fr)_2.5rem] xl:items-center xl:gap-6">
-      <div className="flex min-w-0 items-start justify-between gap-3">
+    <article className="relative grid min-w-0 gap-4 py-5 pr-10 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:gap-x-6 md:gap-y-4 xl:grid-cols-[minmax(0,1fr)_minmax(13rem,.9fr)_minmax(0,1.15fr)] xl:items-center xl:gap-6">
+      <div className="flex min-w-0 items-start">
         <div className="min-w-0">
           <h3 className="break-words text-base font-semibold tracking-tight text-ink sm:text-lg">
             {skill.name}
@@ -63,7 +63,7 @@ const SkillCard = ({
             </p>
           )}
         </div>
-        <div className="relative shrink-0" ref={menuRef}>
+        <div className="absolute right-0 top-3 z-10" ref={menuRef}>
           <button
             type="button"
             data-compact
@@ -85,7 +85,6 @@ const SkillCard = ({
             />
           )}
         </div>
-      </div>
 
       <div className="min-w-0">
         <div className="flex items-baseline justify-between gap-3">

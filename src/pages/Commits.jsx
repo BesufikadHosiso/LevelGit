@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { GitCommitHorizontal, Plus, RotateCcw, Search } from 'lucide-react'
 import Button from '../components/ui/Button'
 import Modal from '../components/ui/Modal'
@@ -23,6 +23,8 @@ const Commits = () => {
   usePageTitle('Commits · LevelGit')
   const { user, profile } = useAuth()
   const [searchParams] = useSearchParams()
+  const location = useLocation()
+  const navigate = useNavigate()
   const targetCommitId = searchParams.get('commit')
   const timeZone = getProfileTimeZone(profile)
   const todayKey = todayKeyInTimeZone(timeZone)
@@ -50,9 +52,24 @@ const Commits = () => {
   }, [commitsQuery.data, targetCommitQuery.data])
   const groups = useMemo(() => groupCommitsByDay(commits, timeZone, todayKey), [commits, timeZone, todayKey])
   useEffect(() => {
-    if (!targetCommitId || !targetCommitQuery.data) return
+    if (!targetCommitId || !targetCommitQuery.data) return undefined
+
     document.getElementById(`commit-${targetCommitId}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-  }, [targetCommitId, targetCommitQuery.data, commits])
+
+    // Keep the deep-link highlight brief, then clean the URL so it does not
+    // remain selected after the user has moved on.
+    const timeoutId = window.setTimeout(() => {
+      const nextParams = new URLSearchParams(searchParams)
+      nextParams.delete('commit')
+      navigate({
+        pathname: location.pathname,
+        search: nextParams.toString() ? `?${nextParams.toString()}` : '',
+        hash: '',
+      }, { replace: true })
+    }, 4000)
+
+    return () => window.clearTimeout(timeoutId)
+  }, [targetCommitId, targetCommitQuery.data, commits, searchParams, navigate, location.pathname])
   const activityCommits = activityQuery.data ?? []
   const hasFilters = Boolean(search.trim() || skillId || dateRange !== 'all' || dayKey)
   const isLoading = commitsQuery.isLoading

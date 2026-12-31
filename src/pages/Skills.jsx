@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { Plus, Sparkles } from 'lucide-react'
 import { useToast } from '../components/ui/useToast'
 import Button from '../components/ui/Button'
@@ -10,6 +11,7 @@ import Skeleton from '../components/ui/Skeleton'
 import SkillCard from '../components/skills/SkillCard'
 import SkillFormDialog from '../components/skills/SkillFormDialog'
 import CommitComposer from '../components/commits/CommitComposer'
+import CommitDetailDialog from '../components/commits/CommitDetailDialog'
 import ProgressSwitch from '../components/layout/ProgressSwitch'
 import { useAuth } from '../app/useAuth'
 import { usePageTitle } from '../lib/usePageTitle'
@@ -56,6 +58,7 @@ const Skills = () => {
   usePageTitle('Skills · LevelGit')
   const { user, profile } = useAuth()
   const userId = user?.id
+  const navigate = useNavigate()
   const timeZone = getProfileTimeZone(profile)
 
   const skillsQuery = useSkills(userId)
@@ -70,6 +73,7 @@ const Skills = () => {
   const [form, setForm] = useState(null)
   const [sortBy, setSortBy] = useState('recent')
   const [deleteTarget, setDeleteTarget] = useState(null)
+  const [selectedCommit, setSelectedCommit] = useState(null)
   const toast = useToast()
 
   const skills = useMemo(() => skillsQuery.data ?? [], [skillsQuery.data])
@@ -125,6 +129,17 @@ const Skills = () => {
 
   const openCreate = () => setForm({ mode: 'create' })
   const openRename = (skill) => setForm({ mode: 'rename', skill })
+  const openCommitEdit = () => {
+    if (!selectedCommit) return
+    setForm({ mode: 'edit-commit', commit: selectedCommit })
+    setSelectedCommit(null)
+  }
+  const viewCommitInTimeline = () => {
+    if (!selectedCommit) return
+    const commitId = selectedCommit.id
+    setSelectedCommit(null)
+    navigate(`/commits?commit=${encodeURIComponent(commitId)}#commit-${encodeURIComponent(commitId)}`)
+  }
   const closeForm = () => setForm(null)
 
   const submitSkill = async ({ name, startLevel }) => {
@@ -237,7 +252,6 @@ const Skills = () => {
                   <span>Skill</span>
                   <span>Progress</span>
                   <span>Recent work</span>
-                  <span />
                 </div>
                 <div className="divide-y divide-border">
                   {visibleSkills.map(({ skill, level }) => (
@@ -250,7 +264,7 @@ const Skills = () => {
                       onRename={openRename}
                       onDelete={setDeleteTarget}
                       onAddCommit={(skill) => setForm({ mode: 'commit', prefill: { skill_ids: [skill.id] } })}
-                      onOpenCommit={(commit) => setForm({ mode: 'edit-commit', commit })}
+                      onOpenCommit={setSelectedCommit}
                     />
                   ))}
                 </div>
@@ -300,6 +314,13 @@ const Skills = () => {
       >
         {`Deleting ${deleteTarget?.name ?? 'this skill'} removes its tag from past commits. Your commits and their XP stay in your timeline.`}
       </Modal>
+      <CommitDetailDialog
+        commit={selectedCommit}
+        timeZone={timeZone}
+        onClose={() => setSelectedCommit(null)}
+        onEdit={openCommitEdit}
+        onViewTimeline={viewCommitInTimeline}
+      />
       {(form?.mode === 'commit' || form?.mode === 'edit-commit') && (
         <CommitComposer
           open

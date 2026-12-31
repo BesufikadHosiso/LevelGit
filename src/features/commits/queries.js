@@ -255,6 +255,24 @@ export function useCreateCommit(userId, { invalidateSkillLevels = true } = {}) {
   })
 }
 
+export function useCommitById(userId, commitId, { enabled = true } = {}) {
+  return useQuery({
+    queryKey: ['commits', userId, 'detail', commitId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('commits')
+        .select(COMMIT_FIELDS)
+        .eq('user_id', userId)
+        .eq('id', commitId)
+        .maybeSingle()
+      if (error) throw error
+      return data ? normalizeCommit(data) : null
+    },
+    enabled: Boolean(userId && commitId) && enabled,
+    staleTime: 30 * 1000,
+  })
+}
+
 export function useRecentCommits(userId, { limit = 50, enabled = true } = {}) {
   return useQuery({
     queryKey: ['commits', userId, 'recent', limit],

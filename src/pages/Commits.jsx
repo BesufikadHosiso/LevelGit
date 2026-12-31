@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { GitCommitHorizontal, Plus, RotateCcw, Search } from 'lucide-react'
 import Button from '../components/ui/Button'
 import Modal from '../components/ui/Modal'
@@ -12,7 +13,7 @@ import { useAuth } from '../app/useAuth'
 import { usePageTitle } from '../lib/usePageTitle'
 import { getProfileTimeZone, todayKeyInTimeZone, formatDuration } from '../lib/dates'
 import { useDebouncedValue } from '../hooks/useDebouncedValue'
-import { useCommits, useDeleteCommit } from '../features/commits/queries'
+import { useCommitById, useCommits, useDeleteCommit } from '../features/commits/queries'
 import { useSkills } from '../features/skills/queries'
 import { useActivityCommits } from '../features/dashboard/queries'
 import { groupCommitsByDay } from '../lib/commitGroups'
@@ -21,6 +22,8 @@ import { formatDateKey, dateKeyInTimeZone } from '../lib/dates'
 const Commits = () => {
   usePageTitle('Commits · LevelGit')
   const { user, profile } = useAuth()
+  const [searchParams] = useSearchParams()
+  const targetCommitId = searchParams.get('commit')
   const timeZone = getProfileTimeZone(profile)
   const todayKey = todayKeyInTimeZone(timeZone)
   const [search, setSearch] = useState('')
@@ -37,9 +40,19 @@ const Commits = () => {
   const skills = skillsQuery.data ?? []
   const activityQuery = useActivityCommits({ userId: user?.id, timeZone, todayKey })
   const commitsQuery = useCommits({ userId: user?.id, search: debouncedSearch, skillId, dateRange, dayKey, timeZone, todayKey })
+  const targetCommitQuery = useCommitById(user?.id, targetCommitId)
   const deleteCommit = useDeleteCommit(user?.id)
-  const commits = useMemo(() => commitsQuery.data?.pages.flat() ?? [], [commitsQuery.data])
+  const commits = useMemo(() => {
+    const rows = commitsQuery.data?.pages.flat() ?? []
+    const target = targetCommitQuery.data
+    if (target && !rows.some((commit) => commit.id === target.id)) rows.push(target)
+    return [...rows].sort((a, b) => new Date(b.committed_at).getTime() - new Date(a.committed_at).getTime())
+  }, [commitsQuery.data, targetCommitQuery.data])
   const groups = useMemo(() => groupCommitsByDay(commits, timeZone, todayKey), [commits, timeZone, todayKey])
+  useEffect(() => {
+    if (!targetCommitId || !targetCommitQuery.data) return
+    document.getElementById(`commit-${targetCommitId}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  }, [targetCommitId, targetCommitQuery.data, commits])
   const activityCommits = activityQuery.data ?? []
   const hasFilters = Boolean(search.trim() || skillId || dateRange !== 'all' || dayKey)
   const isLoading = commitsQuery.isLoading
@@ -123,7 +136,7 @@ const Commits = () => {
         <div className="border-y border-border">
           {groups.map((group) => <section key={group.key} aria-label={group.label}>
             <DateGroupHeader label={group.label} countLabel={group.countLabel} durationLabel={group.durationLabel}/>
-            {group.commits.map((commit) => <CommitRow key={commit.id} commit={commit} timeZone={timeZone} onEdit={() => openEdit(commit)} onDelete={() => setDeleteTarget(commit)}/>)}
+            {group.commits.map((commit) => <CommitRow key={commit.id} commit={commit} timeZone={timeZone} isHighlighted={commit.id === targetCommitId} onEdit={() => openEdit(commit)} onDelete={() => setDeleteTarget(commit)}/>)}
           </section>)}
           <div className="flex flex-col items-center gap-2 py-5">
             {commitsQuery.hasNextPage ? <Button variant="secondary" onClick={() => commitsQuery.fetchNextPage()} loading={commitsQuery.isFetchingNextPage} disabled={commitsQuery.isFetchingNextPage} className="h-9 px-4 text-xs">{commitsQuery.isFetchingNextPage ? 'Loading…' : 'Load older commits'}</Button> : commits.length > 0 ? <p className="text-xs text-faint">You’re up to date.</p> : null}

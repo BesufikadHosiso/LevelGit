@@ -41,7 +41,7 @@ function formatPeriodDate(dateKey) {
   return new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' }).format(date)
 }
 
-function BrandHeader({ theme, index, periodLabel }) {
+function BrandHeader({ theme, index }) {
   const palette = BRAND[theme]
   const logo = theme === 'dark' ? '/brand/logo-dark.svg' : '/brand/logo-light.svg'
   return (
@@ -81,7 +81,7 @@ function StoryShell({ story, index, periodLabel, username, children }) {
       <div className="pointer-events-none absolute -right-[240px] top-[340px] h-[720px] w-[720px] rounded-full" style={{ border: `2px solid ${palette.accent}22` }} />
       <div className="pointer-events-none absolute -bottom-[360px] -left-[280px] h-[760px] w-[760px] rounded-full" style={{ border: `2px solid ${palette.accent}18` }} />
       <div className="relative z-10 flex h-full flex-col">
-        <BrandHeader theme={story.theme} index={index} periodLabel={periodLabel} />
+        <BrandHeader theme={story.theme} index={index} />
         {children(palette)}
         <footer className="mt-auto flex items-end justify-between border-t pt-7" style={{ borderColor: palette.border }}>
           <div>
@@ -146,8 +146,6 @@ const WrappedPoster = forwardRef(function WrappedPoster({ username, displayName,
   const periodLabel = summary.periodLabel || 'Period'
   const xpValue = summary.xpLabel || '0'
   const topSkills = summary.topSkills || []
-  const palette = BRAND[story.theme]
-
   return (
     <div ref={ref} className="h-full w-full">
       <StoryShell story={story} index={index} periodLabel={periodLabel} username={username}>

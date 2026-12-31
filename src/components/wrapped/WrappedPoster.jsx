@@ -163,7 +163,7 @@ const WrappedPoster = forwardRef(function WrappedPoster({ username, displayName,
                 <div className="rounded-[30px] p-8" style={{ background: '#141413', color: '#F6F5F1' }}>
                   <p className="text-[20px] uppercase tracking-[0.16em] text-white/60">Commits</p>
                   <p className="mt-5 text-[88px] font-semibold leading-none tracking-[-0.06em] tabular-nums">{summary.commitCount}</p>
-                  <p className="mt-4 text-[22px] text-white/65">work sessions logged</p>
+                  <p className="mt-4 text-[22px] text-white/65">commits recorded</p>
                 </div>
                 <div className="rounded-[30px] border p-8" style={{ borderColor: colors.border, background: colors.surface }}>
                   <p className="text-[20px] uppercase tracking-[0.16em]" style={{ color: colors.muted }}>XP earned</p>

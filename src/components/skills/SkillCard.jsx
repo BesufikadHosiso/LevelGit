@@ -85,6 +85,7 @@ const SkillCard = ({
             />
           )}
         </div>
+      </div>
 
       <div className="min-w-0">
         <div className="flex items-baseline justify-between gap-3">

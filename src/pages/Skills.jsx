@@ -25,10 +25,6 @@ import {
 
 const SkillSummary = ({ skills, levels }) => {
   const totalXp = levels.reduce((total, level) => total + (Number(level.xp) || 0), 0)
-  const totalCommits = levels.reduce(
-    (total, level) => total + (Number(level.commit_count) || 0),
-    0,
-  )
   const totalMinutes = levels.reduce(
     (total, level) => total + (Number(level.total_minutes) || 0),
     0,
@@ -236,7 +232,7 @@ const Skills = () => {
               <div className="overflow-visible border-y border-border">
                 <div
                   aria-hidden="true"
-                  className="hidden grid-cols-[minmax(0,1.1fr)_minmax(11rem,.85fr)_minmax(0,1.15fr)_2.75rem] gap-5 border-b border-border py-3 text-[11px] font-medium uppercase tracking-[0.08em] text-faint xl:grid"
+                  className="hidden grid-cols-[minmax(0,1.1fr)_minmax(11rem,.85fr)_minmax(0,1.15fr)_2.75rem] gap-5 border-b border-border py-3 text-xs font-medium uppercase tracking-[0.08em] text-faint xl:grid"
                 >
                   <span>Skill</span>
                   <span>Progress</span>

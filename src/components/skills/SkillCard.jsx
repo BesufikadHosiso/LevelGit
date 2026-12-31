@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
 import { GitCommitHorizontal, MoreHorizontal, Pencil, Plus, Trash2 } from 'lucide-react'
-import { useNavigate } from 'react-router-dom'
 import {
   formatCommitTimestamp,
   formatCount,
@@ -18,7 +17,6 @@ const SkillCard = ({
   onAddCommit,
   onOpenCommit,
 }) => {
-  const navigate = useNavigate()
   const progress = levelProgress(level?.xp ?? 0)
   const commitCount = Number(level?.commit_count) || 0
   const commitTime = formatDuration(level?.total_minutes) || '0 min'

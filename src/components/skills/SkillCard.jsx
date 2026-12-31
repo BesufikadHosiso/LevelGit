@@ -21,9 +21,6 @@ const SkillCard = ({
   const commitCount = Number(level?.commit_count) || 0
   const commitTime = formatDuration(level?.total_minutes) || '0 min'
   const baselineXp = Math.max(0, Number(skill.baseline_xp) || 0)
-  const lastCommitted = level?.last_committed_at
-    ? formatCommitTimestamp(level.last_committed_at, timeZone)
-    : null
   const [menuOpen, setMenuOpen] = useState(false)
   const menuRef = useRef(null)
 
@@ -48,7 +45,7 @@ const SkillCard = ({
     : `${progress.xpForNext} XP to level ${progress.level + 1}`
 
   return (
-    <article className="relative grid min-w-0 gap-4 py-5 pr-10 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:gap-x-6 md:gap-y-4 xl:grid-cols-[minmax(0,1fr)_minmax(13rem,.9fr)_minmax(0,1.15fr)] xl:items-center xl:gap-6">
+    <article className="group relative grid min-w-0 gap-5 border-b border-transparent py-5 pr-10 transition-colors hover:bg-surface-2/30 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:gap-x-6 md:gap-y-5 xl:grid-cols-[minmax(0,1fr)_minmax(13rem,.9fr)_minmax(0,1.15fr)] xl:items-center xl:gap-6">
       <div className="flex min-w-0 items-start justify-between gap-3">
         <div className="min-w-0">
           <h3 className="break-words text-base font-semibold tracking-tight text-ink sm:text-lg">
@@ -57,11 +54,6 @@ const SkillCard = ({
           <p className="mt-1 text-xs text-muted tabular-nums">
             {commitCount} {commitCount === 1 ? 'commit' : 'commits'} · {commitTime}
           </p>
-          {lastCommitted && (
-            <p className="mt-1 text-xs text-muted">
-              Last active <time dateTime={level.last_committed_at}>{lastCommitted.dateLabel}</time>
-            </p>
-          )}
         </div>
         <div className="absolute right-0 top-3 z-10" ref={menuRef}>
           <button
@@ -110,7 +102,6 @@ const SkillCard = ({
       </div>
 
       <div className="min-w-0 md:col-span-2 xl:col-span-1">
-        <h4 className="text-xs font-medium text-muted">Recent work</h4>
         {recentCommit ? (
           <button
             type="button"

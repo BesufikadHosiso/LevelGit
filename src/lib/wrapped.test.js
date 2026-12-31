@@ -22,10 +22,6 @@ test('summarizeWrapped aggregates commits, time, and top skill', () => {
       { started_at: '2026-12-21T09:00:00Z', ended_at: '2026-12-21T09:25:00Z', duration_minutes: 25 },
     ],
     githubActivity: [{ date: '2026-12-19', contribution_count: 3 }],
-    skillLevels: [
-      { name: 'TypeScript', xp: 120, level: 3, commit_count: 2 },
-      { name: 'React', xp: 400, level: 5, commit_count: 6 },
-    ],
     period: 'week',
     todayKey: '2026-12-21',
     timeZone: 'UTC',

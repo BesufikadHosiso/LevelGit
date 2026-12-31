@@ -257,7 +257,7 @@ export function useCreateCommit(userId, { invalidateSkillLevels = true } = {}) {
 
 export function useCommitById(userId, commitId, { enabled = true } = {}) {
   return useQuery({
-    queryKey: ['commits', userId, 'by-id', commitId],
+    queryKey: ['commits', userId, 'detail', commitId],
     queryFn: async () => {
       const { data, error } = await supabase
         .from('commits')

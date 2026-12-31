@@ -45,7 +45,7 @@ const SkillCard = ({
     : `${progress.xpForNext} XP to level ${progress.level + 1}`
 
   return (
-    <article className="group relative grid min-w-0 gap-5 border-b border-transparent py-5 pr-10 transition-colors hover:bg-surface-2/30 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:gap-x-6 md:gap-y-5 xl:grid-cols-[minmax(0,1fr)_minmax(13rem,.9fr)_minmax(0,1.15fr)] xl:items-center xl:gap-6">
+    <article className="group relative grid min-w-0 gap-5 border-b border-transparent py-5 pl-3 pr-10 transition-colors hover:bg-surface-2/30 sm:pl-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:gap-x-6 md:gap-y-5 xl:grid-cols-[minmax(0,1fr)_minmax(13rem,.9fr)_minmax(0,1.15fr)] xl:items-center xl:gap-6">
       <div className="flex min-w-0 items-start justify-between gap-3">
         <div className="min-w-0">
           <h3 className="break-words text-base font-semibold tracking-tight text-ink sm:text-lg">

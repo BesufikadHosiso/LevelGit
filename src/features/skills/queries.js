@@ -8,7 +8,7 @@ import { normalizeCommit } from '../../lib/commits'
 export const skillsKey = (userId) => ['skills', userId]
 export const skillLevelsKey = (userId) => ['skill-levels', userId]
 
-const SKILL_FIELDS = 'id, user_id, name, slug, color_key, created_at'
+const SKILL_FIELDS = 'id, user_id, name, slug, color_key, baseline_xp, created_at'
 
 function invalidateSkillData(queryClient, userId, { commits = false } = {}) {
   queryClient.invalidateQueries({ queryKey: skillsKey(userId) })

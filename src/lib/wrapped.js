@@ -20,7 +20,6 @@ export function summarizeWrapped({
   commits = [],
   focusSessions = [],
   githubActivity = [],
-  skillLevels = [],
   profile = null,
   period = 'month',
   todayKey,

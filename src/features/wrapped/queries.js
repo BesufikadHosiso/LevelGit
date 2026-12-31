@@ -1,6 +1,5 @@
 import { useMemo } from 'react'
 import { useActivityCommits, useFocusSessions, useGithubActivity } from '../dashboard/queries'
-import { useSkillLevels } from '../skills/queries'
 import { summarizeWrapped } from '../../lib/wrapped'
 
 /** Wrapped uses the same RLS-protected queries as the rest of the app. */
@@ -21,7 +20,6 @@ export function useWrappedData({
     enabled: enabled && includeFocus,
   })
   const githubQuery = useGithubActivity({ userId, todayKey, enabled })
-  const skillLevelsQuery = useSkillLevels(userId, { enabled })
 
   const summary = useMemo(
     () =>
@@ -29,7 +27,6 @@ export function useWrappedData({
         commits: commitsQuery.data ?? [],
         focusSessions: focusQuery.data ?? [],
         githubActivity: githubQuery.data ?? [],
-        skillLevels: skillLevelsQuery.data ?? [],
         profile,
         period,
         todayKey,
@@ -40,7 +37,6 @@ export function useWrappedData({
       commitsQuery.data,
       focusQuery.data,
       githubQuery.data,
-      skillLevelsQuery.data,
       profile,
       period,
       todayKey,
@@ -60,12 +56,10 @@ export function useWrappedData({
       commitsQuery.error ||
       (includeFocus ? focusQuery.error : null) ||
       githubQuery.error ||
-      skillLevelsQuery.error,
     refetch: () => {
       commitsQuery.refetch()
       if (includeFocus) focusQuery.refetch()
       githubQuery.refetch()
-      skillLevelsQuery.refetch()
     },
   }
 }

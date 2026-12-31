@@ -247,7 +247,7 @@ const Skills = () => {
               <div className="overflow-visible border-y border-border">
                 <div
                   aria-hidden="true"
-                  className="hidden grid-cols-[minmax(0,1fr)_minmax(13rem,.9fr)_minmax(0,1.15fr)] gap-6 border-b border-border py-3 pr-10 text-xs font-medium uppercase tracking-[0.08em] text-faint xl:grid"
+                  className="hidden grid-cols-[minmax(0,1fr)_minmax(13rem,.9fr)_minmax(0,1.15fr)] gap-6 border-b border-border py-3 pl-3 pr-10 text-xs font-medium uppercase tracking-[0.08em] text-faint sm:pl-4 xl:grid"
                 >
                   <span>Skill</span>
                   <span>Progress</span>

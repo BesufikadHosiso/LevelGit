@@ -14,8 +14,8 @@ test('summarizeWrapped aggregates commits, time, and top skill', () => {
   const summary = summarizeWrapped({
     profile: { timezone: 'UTC', momentum_started_on: '2026-12-01' },
     commits: [
-      { committed_at: '2026-12-21T10:00:00Z', duration_minutes: 30, evidence_url: null, title: 'A' },
-      { committed_at: '2026-12-20T10:00:00Z', duration_minutes: 20, evidence_url: 'https://x.dev', title: 'B' },
+      { committed_at: '2026-12-21T10:00:00Z', duration_minutes: 30, evidence_url: null, title: 'A', skills: [{ id: 'ts', name: 'TypeScript' }] },
+      { committed_at: '2026-12-20T10:00:00Z', duration_minutes: 20, evidence_url: 'https://x.dev', title: 'B', skills: [{ id: 'react', name: 'React' }, { id: 'ts', name: 'TypeScript' }] },
       { committed_at: '2026-10-01T10:00:00Z', duration_minutes: 99, evidence_url: null, title: 'old' },
     ],
     focusSessions: [
@@ -35,7 +35,7 @@ test('summarizeWrapped aggregates commits, time, and top skill', () => {
   assert.equal(summary.commitCount, 2)
   assert.equal(summary.focusMinutes, 25)
   assert.equal(summary.timeLabel, 'Focus time')
-  assert.equal(summary.topSkills[0].name, 'React')
+  assert.equal(summary.topSkills[0].name, 'TypeScript')\n  assert.equal(summary.topSkills[0].commitCount, 2)\n  assert.equal(summary.topSkills[1].name, 'React')
   assert.equal(summary.activeDays >= 2, true)
   assert.equal(summary.startKey, '2026-12-15')
 })

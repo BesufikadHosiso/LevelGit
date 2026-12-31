@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Plus, Search, Sparkles } from 'lucide-react'
+import { Plus, Sparkles } from 'lucide-react'
 import { useToast } from '../components/ui/useToast'
 import Badge from '../components/ui/Badge'
 import Button from '../components/ui/Button'

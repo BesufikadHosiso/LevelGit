@@ -95,9 +95,9 @@ export function useCreateSkill(userId) {
         const retry = await supabase
           .from('skills')
           .insert({ user_id: userId, name: trimmedName, slug: slugifySkill(trimmedName) })
-          .select(SKILL_FIELDS)
+          .select('id, user_id, name, slug, color_key, created_at')
           .single()
-        data = retry.data
+        data = retry.data ? { ...retry.data, baseline_xp: 0 } : retry.data
         error = retry.error
       }
 

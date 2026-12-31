@@ -50,12 +50,11 @@ export function useWrappedData({
     isLoading:
       commitsQuery.isLoading ||
       (includeFocus && focusQuery.isLoading) ||
-      githubQuery.isLoading ||
-      skillLevelsQuery.isLoading,
+      githubQuery.isLoading,
     error:
       commitsQuery.error ||
       (includeFocus ? focusQuery.error : null) ||
-      githubQuery.error ||
+      githubQuery.error,
     refetch: () => {
       commitsQuery.refetch()
       if (includeFocus) focusQuery.refetch()

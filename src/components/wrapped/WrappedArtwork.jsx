@@ -1,5 +1,5 @@
 import { forwardRef } from 'react'
-import { addDaysToKey, formatDateKey, formatDuration } from '../../lib/dates'
+import { addDaysToKey, formatDateKey } from '../../lib/dates'
 import { WRAPPED_PALETTE } from './wrappedPalette'
 import { POSTER_H, POSTER_W, storyLabel } from './wrappedStories'
 import { DayChart, Signature, SkillBars, Stairs } from './wrappedParts'
@@ -16,7 +16,10 @@ function formatCompactNumber(value) {
 function formatMinutesLabel(minutes) {
   const value = Math.max(0, Math.round(Number(minutes) || 0))
   if (value === 0) return '0 min'
-  return formatDuration(value) || `${value} min`
+  if (value < 60) return `${value}m`
+  const hours = Math.floor(value / 60)
+  const rem = value % 60
+  return rem ? `${hours}h ${rem}m` : `${hours}h`
 }
 
 function fitFontSize(text, { max = 320, min = 120, charsAtMax = 2 }) {
@@ -98,7 +101,7 @@ function StoryOpening({ summary }) {
   return (
     <div className="absolute inset-0" style={{ backgroundColor: p.bg, color: p.fg }}>
       <div className="absolute inset-0" style={{ backgroundImage: grainDataUrl(0.06), mixBlendMode: 'soft-light' }} />
-      <Stairs steps={4} tone="orange" style={{ left: 60, top: 820, width: 1100 }} />
+      <Stairs steps={4} tone="orange" style={{ left: 60, top: 760, width: 980 }} />
 
       <div style={{ position: 'absolute', left: 84, top: 100, fontFamily: NUMBER_FONT, fontSize: 34, fontWeight: 600, letterSpacing: '0.08em', color: p.fg, fontVariantNumeric: 'tabular-nums' }}>
         {range}
@@ -140,8 +143,11 @@ function StoryEffort({ summary }) {
       ? `You made space to build this ${periodWord(summary)}.`
       : 'You kept showing up and building, one commit at a time.'
 
+  const focusStatValue = hasFocusOnly
+    ? formatCompactNumber(count)
+    : (focusMinutes > 0 ? formatMinutesLabel(focusMinutes) : formatMinutesLabel(summary?.commitMinutes || 0))
   const stats = [
-    { label: hasFocusOnly ? 'Commits' : 'Focus time', value: hasFocusOnly ? String(count) : (summary?.focusLabel || '0 min') },
+    { label: hasFocusOnly ? 'Commits' : 'Focus time', value: focusStatValue },
     { label: 'XP earned', value: summary?.xpLabel || '0' },
     { label: 'Active days', value: String(summary?.activeDays || 0) },
   ]
@@ -152,27 +158,12 @@ function StoryEffort({ summary }) {
       ? fitFontSize(mainValue, { max: 240, min: 84, charsAtMax: 4 })
       : fitFontSize(String(count), { max: 400, min: 160, charsAtMax: 1 })
 
-  const statValueSize = (value) => {
-    const text = String(value ?? '')
-    const len = text.length
-    const isTime = /hr|min/.test(text)
-    if (isTime) {
-      if (len <= 5) return 60
-      if (len <= 8) return 48
-      if (len <= 11) return 40
-      return 34
-    }
-    if (len <= 3) return 64
-    if (len <= 5) return 56
-    if (len <= 8) return 46
-    if (len <= 12) return 38
-    return 32
-  }
+  const statValueSize = () => 56
 
   return (
     <div className="absolute inset-0" style={{ backgroundColor: p.bg, color: p.fg }}>
       <div className="absolute inset-0" style={{ backgroundImage: grainDataUrl(0.04) }} />
-      <Stairs steps={2} tone="cream" style={{ left: 380, top: 780, width: 980 }} />
+      <Stairs steps={2} tone="cream" style={{ left: 260, top: 700, width: 1200 }} />
 
       <div style={{ position: 'absolute', left: 84, top: 100, fontFamily: NUMBER_FONT, fontSize: 34, fontWeight: 600, letterSpacing: '0.08em', color: p.fg, fontVariantNumeric: 'tabular-nums' }}>
         {formatPeriodRange(summary)}
@@ -196,7 +187,7 @@ function StoryEffort({ summary }) {
             <div
               style={{
                 fontFamily: NUMBER_FONT,
-                fontSize: statValueSize(stat.value),
+                fontSize: statValueSize(),
                 lineHeight: 1,
                 letterSpacing: '-0.04em',
                 color: p.fg,
@@ -297,10 +288,12 @@ function StoryBestDay({ summary }) {
   const activeDays = Math.max(0, Number(summary?.activeDays) || 0)
   const currentRunDays = Math.max(0, Number(momentum?.currentRunDays) || 0)
   const momentumLine = !hasActivity
-    ? 'Start with one small commit.'
+    ? ''
     : currentRunDays > 0
       ? `${currentRunDays} ${currentRunDays === 1 ? 'day' : 'days'} of momentum`
-      : `${activeDays} ${activeDays === 1 ? 'active day' : 'active days'}`
+      : activeDays > 0
+        ? `${activeDays} ${activeDays === 1 ? 'active day' : 'active days'}`
+        : ''
 
   const bestLabel = best?.dateKey
     ? formatDateKey(best.dateKey, { includeYear: false })
@@ -326,12 +319,14 @@ function StoryBestDay({ summary }) {
 
       <DayChart days={chartDays} bestKey={best?.dateKey} bestLabel={hasActivity ? bestLabel : ''} />
 
-      <div style={{ position: 'absolute', left: 84, right: 84, top: 1600 }}>
-        <div style={{ fontFamily: TEXT_FONT, fontSize: 34, color: p.fg, fontWeight: 600 }}>Momentum</div>
-        <div style={{ marginTop: 16, fontFamily: TEXT_FONT, fontSize: 58, lineHeight: 1.05, letterSpacing: '-0.03em', fontWeight: 600, color: p.fg, maxWidth: 860 }}>
-          {momentumLine}
+      {momentumLine ? (
+        <div style={{ position: 'absolute', left: 84, right: 84, top: 1600 }}>
+          <div style={{ fontFamily: TEXT_FONT, fontSize: 34, color: p.fg, fontWeight: 600 }}>Momentum</div>
+          <div style={{ marginTop: 16, fontFamily: TEXT_FONT, fontSize: 58, lineHeight: 1.05, letterSpacing: '-0.03em', fontWeight: 600, color: p.fg, maxWidth: 860 }}>
+            {momentumLine}
+          </div>
         </div>
-      </div>
+      ) : null}
 
       <Signature color={p.fg} />
     </div>

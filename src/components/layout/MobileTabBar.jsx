@@ -4,6 +4,7 @@ import { BOTTOM_NAV_ITEMS, PROGRESS_ITEMS } from './navItems'
 const MobileTabBar = () => {
   const { pathname } = useLocation()
   const progressPath = PROGRESS_ITEMS[0].path
+  const activeProgressPath = PROGRESS_ITEMS.find((item) => pathname === item.path || pathname.startsWith(`${item.path}/`))?.path
 
   return (
     <nav
@@ -13,8 +14,10 @@ const MobileTabBar = () => {
     >
       <ul className="mx-auto flex h-[64px] max-w-lg items-center justify-around px-2">
         {BOTTOM_NAV_ITEMS.map(({ name, path, icon: Icon }) => {
-          const isActive = pathname === path || (name === 'Skills' && pathname.startsWith('/skills'))
-          const targetPath = name === 'Skills' ? progressPath : path
+          const isActive = name === 'Skills'
+            ? Boolean(activeProgressPath)
+            : pathname === path || pathname.startsWith(`${path}/`)
+          const targetPath = name === 'Skills' ? (activeProgressPath || progressPath) : path
 
           return (
             <li key={path} className="flex min-w-0 flex-1 justify-center">

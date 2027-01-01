@@ -340,17 +340,11 @@ const WrappedView = ({
 
         {/* Story context / actions (outside artwork) */}
         <div className="min-w-0 lg:pt-8">
-          <p className="text-[0.8125rem] font-medium tracking-[0.14em] text-muted uppercase">
-            Story {index + 1} of {total}
-          </p>
-          <h2 className="mt-3 font-display text-[2rem] leading-[1.05] font-semibold tracking-tight text-ink sm:text-[2.5rem]">
-            {storyNames[index]}
-          </h2>
-          <p className="mt-4 max-w-md text-base leading-relaxed text-muted">
+          <p className="sr-only">
             {storyLabel(story, activeSummary)}
           </p>
 
-          <div className="mt-8 space-y-3 border-t border-border pt-6">
+          <div className="space-y-3 border-t border-border pt-6">
             <Button
               onClick={() => downloadStory(story)}
               loading={exporting === story}
@@ -379,9 +373,7 @@ const WrappedView = ({
             ) : null}
           </div>
 
-          <p className="mt-4 text-sm leading-relaxed text-muted">
-            PNG, 1080×1920. The artwork only.
-          </p>
+
           {exportError ? (
             <p role="alert" className="mt-2 text-sm text-danger">
               {exportError}
@@ -395,27 +387,7 @@ const WrappedView = ({
             </p>
           )}
 
-          <div className="mt-8 hidden sm:block">
-            <div className="grid grid-cols-4 gap-2">
-              {STORY_IDS.map((id, i) => (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => goTo(i)}
-                  aria-label={`Go to story ${i + 1}: ${storyNames[i]}`}
-                  aria-current={i === index ? 'true' : undefined}
-                  className={`min-h-11 rounded-input border px-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
-                    i === index
-                      ? 'border-ink bg-ink text-[var(--bg)]'
-                      : 'border-border bg-transparent text-muted hover:border-border-strong hover:text-ink'
-                  }`}
-                >
-                  {i + 1}
-                </button>
-              ))}
-            </div>
-            <p className="mt-3 text-xs text-muted">Jump to a story.</p>
-          </div>
+
         </div>
 
         {/* Offscreen full-size artworks for export (not the scaled preview). */}

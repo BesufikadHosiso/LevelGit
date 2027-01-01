@@ -1,5 +1,5 @@
 import { addDaysToKey, dateKeyInTimeZone, formatCount, formatDuration, formatLongDateKey } from './dates.js'
-import { sumCommitXp } from './levels.js'
+import { commitXp, sumCommitXp } from './levels.js'
 import { buildDailyActivity, computeMomentum, getActiveDates } from './momentum.js'
 
 export const WRAPPED_PERIODS = {
@@ -135,7 +135,29 @@ export function summarizeWrapped({
     today: todayKey,
   })
 
-  const topSkills = [...skillLevels]
+  // Rank skills only from commits inside the selected Wrapped period.
+  // Lifetime skill XP would misrepresent a period-specific recap.
+  const periodSkillTotals = new Map()
+  for (const commit of periodCommits) {
+    const xpForCommit = commitXp(commit)
+    for (const skill of commit.skills || []) {
+      const current = periodSkillTotals.get(skill.id) || {
+        id: skill.id,
+        name: skill.name,
+        xp: 0,
+        commitCount: 0,
+      }
+      current.xp += xpForCommit
+      current.commitCount += 1
+      periodSkillTotals.set(skill.id, current)
+    }
+  }
+  const topSkills = [...periodSkillTotals.values()]
+    .sort((a, b) => b.xp - a.xp)
+    .slice(0, 3)
+
+  // Fallback for contexts where commit->skill rows are unavailable.
+  const fallbackTopSkills = [...skillLevels]
     .sort((a, b) => (Number(b.xp) || 0) - (Number(a.xp) || 0))
     .slice(0, 3)
     .map((skill) => ({
@@ -179,9 +201,8 @@ export function summarizeWrapped({
         .filter(inRange),
     ).size,
     momentum,
-    topSkills,
+    topSkills: topSkills.length > 0 ? topSkills : fallbackTopSkills,
     bestDay: bestDaySummary,
     byDate,
   }
 }
-

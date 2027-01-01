@@ -310,32 +310,32 @@ const WrappedView = ({
 
           {/* Controls (outside artwork) */}
           <div className="mt-4 grid w-full grid-cols-[1fr_auto_1fr] items-center gap-2 sm:gap-3">
-            <Button
-              variant="secondary"
-              onClick={goPrev}
-              disabled={index === 0}
-              aria-label="Previous story"
-              className="w-full min-w-0 justify-center px-3 sm:min-w-[112px] sm:px-4"
-            >
-              <ChevronLeft className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-              <span>Previous</span>
-            </Button>
+          <Button
+            variant="secondary"
+            onClick={goPrev}
+            disabled={index === 0}
+            aria-label="Previous story"
+            className="w-full min-w-0 justify-center px-3 sm:min-w-[112px] sm:px-4"
+          >
+            <ChevronLeft className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            <span>Previous</span>
+          </Button>
 
-            <span className="px-1 text-center text-sm tabular-nums text-muted" aria-hidden="true">
-              {index + 1} / {total}
-            </span>
+          <span className="px-1 text-center text-sm tabular-nums text-muted" aria-hidden="true">
+            {index + 1} / {total}
+          </span>
 
-            <Button
-              variant="secondary"
-              onClick={goNext}
-              disabled={index === total - 1}
-              aria-label="Next story"
-              className="w-full min-w-0 justify-center px-3 sm:min-w-[112px] sm:px-4"
-            >
-              <span>Next</span>
-              <ChevronRight className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-            </Button>
-          </div>
+          <Button
+            variant="secondary"
+            onClick={goNext}
+            disabled={index === total - 1}
+            aria-label="Next story"
+            className="w-full min-w-0 justify-center px-3 sm:min-w-[112px] sm:px-4"
+          >
+            <span>Next</span>
+            <ChevronRight className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+          </Button>
+        </div>
         </div>
 
         {/* Story context / actions (outside artwork) */}

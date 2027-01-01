@@ -77,7 +77,12 @@ test('normalizeCommit and date range filtering work', () => {
   assert.equal(commitMatchesDateRange('2026-12-21T12:00:00Z', 'today', 'UTC', '2026-12-21'), true)
   assert.equal(commitMatchesDateRange('2026-12-10T12:00:00Z', '7d', 'UTC', '2026-12-21'), false)
 
-  const empty = emptyCommitValues('2026-12-21', { duration_minutes: 45, energy: 'high' })
+  const empty = emptyCommitValues('2026-12-21', {
+    duration_minutes: 45,
+    energy: 'high',
+    skill_ids: ['11111111-1111-4111-8111-111111111111'],
+  })
   assert.equal(empty.duration_minutes, '45')
   assert.equal(empty.energy, 'high')
+  assert.deepEqual(empty.skill_ids, ['11111111-1111-4111-8111-111111111111'])
 })

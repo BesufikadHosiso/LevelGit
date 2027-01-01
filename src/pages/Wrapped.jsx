@@ -38,6 +38,7 @@ const Wrapped = () => {
       error={wrapped.error}
       onRetry={wrapped.refetch}
       backHref="/today"
+      isOwner
     />
   )
 }

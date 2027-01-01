@@ -1,4 +1,4 @@
-import { addDaysToKey, dateKeyInTimeZone, formatCount, formatDuration } from './dates.js'
+import { addDaysToKey, dateKeyInTimeZone, formatCount, formatDuration, formatLongDateKey } from './dates.js'
 import { sumCommitXp } from './levels.js'
 import { buildDailyActivity, computeMomentum, getActiveDates } from './momentum.js'
 
@@ -14,6 +14,79 @@ export function isWrappedPeriod(value) {
 export function wrappedStartKey(todayKey, period) {
   const days = WRAPPED_PERIODS[period]?.days ?? WRAPPED_PERIODS.month.days
   return addDaysToKey(todayKey, -(days - 1))
+}
+
+function dayTotalMinutes({ commitMinutes = 0, focusMinutes = 0, linkedFocusMinutes = 0 }) {
+  // Count focus-session minutes once: count all commit minutes, plus focus
+  // minutes from sessions not already represented by a linked commit.
+  const unlinkedFocusMinutes = Math.max(0, focusMinutes - linkedFocusMinutes)
+  return commitMinutes + unlinkedFocusMinutes
+}
+
+/**
+ * Pick the strongest day in a range.
+ * Ranking: total commit+focus minutes (no double-counting linked sessions),
+ * then commit count, then latest date.
+ */
+export function pickBestDay({
+  commits = [],
+  focusSessions = [],
+  startKey,
+  endKey,
+  timeZone = 'UTC',
+} = {}) {
+  if (!startKey || !endKey) return null
+  const inRange = (key) => Boolean(key) && key >= startKey && key <= endKey
+  const days = new Map()
+
+  const ensure = (key) => {
+    if (!days.has(key)) {
+      days.set(key, { dateKey: key, commitCount: 0, commitMinutes: 0, focusMinutes: 0, linkedFocusMinutes: 0 })
+    }
+    return days.get(key)
+  }
+
+  const linkedSessionIds = new Set()
+  for (const commit of commits) {
+    const key = dateKeyInTimeZone(commit.committed_at, timeZone)
+    if (!inRange(key)) continue
+    const day = ensure(key)
+    day.commitCount += 1
+    day.commitMinutes += Math.max(0, Number(commit.duration_minutes) || 0)
+    if (commit.focus_session_id) linkedSessionIds.add(commit.focus_session_id)
+  }
+  // Also treat sessions that point at a commit as linked (focus_sessions.commit_id).
+  for (const session of focusSessions) {
+    if (session?.commit_id) linkedSessionIds.add(session.id)
+  }
+
+  for (const session of focusSessions) {
+    const key = dateKeyInTimeZone(session.ended_at || session.started_at, timeZone)
+    if (!inRange(key)) continue
+    const minutes = Math.max(0, Number(session.duration_minutes) || 0)
+    const day = ensure(key)
+    day.focusMinutes += minutes
+    if (session.id && linkedSessionIds.has(session.id)) {
+      day.linkedFocusMinutes += minutes
+    }
+  }
+
+  let best = null
+  for (const day of days.values()) {
+    const totalMinutes = dayTotalMinutes(day)
+    const candidate = { ...day, totalMinutes }
+    // Ignore days with no actual signal.
+    if (candidate.commitCount === 0 && candidate.totalMinutes === 0) continue
+    if (
+      !best ||
+      candidate.totalMinutes > best.totalMinutes ||
+      (candidate.totalMinutes === best.totalMinutes && candidate.commitCount > best.commitCount) ||
+      (candidate.totalMinutes === best.totalMinutes && candidate.commitCount === best.commitCount && candidate.dateKey > best.dateKey)
+    ) {
+      best = candidate
+    }
+  }
+  return best
 }
 
 export function summarizeWrapped({
@@ -71,6 +144,22 @@ export function summarizeWrapped({
       commitCount: Number(skill.commit_count) || 0,
     }))
 
+  const bestDay = pickBestDay({
+    commits,
+    focusSessions,
+    startKey,
+    endKey: todayKey,
+    timeZone,
+  })
+  const bestDaySummary = bestDay
+    ? {
+        ...bestDay,
+        label: formatLongDateKey(bestDay.dateKey),
+        shortLabel: bestDay.dateKey,
+        minutesLabel: formatDuration(bestDay.totalMinutes) || '0 min',
+      }
+    : null
+
   return {
     period,
     periodLabel: WRAPPED_PERIODS[period]?.label ?? WRAPPED_PERIODS.month.label,
@@ -91,6 +180,8 @@ export function summarizeWrapped({
     ).size,
     momentum,
     topSkills,
+    bestDay: bestDaySummary,
     byDate,
   }
 }
+

@@ -1,18 +1,13 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { ArrowLeft, ChevronLeft, ChevronRight, Download, RefreshCw } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Download, X } from 'lucide-react'
 import Button from '../ui/Button'
 import Card from '../ui/Card'
-import CopyButton from '../ui/CopyButton'
 import Skeleton from '../ui/Skeleton'
-import WrappedPoster from './WrappedPoster'
 import ProgressSwitch from '../layout/ProgressSwitch'
+import WrappedArtwork from './WrappedArtwork'
+import { POSTER_H, POSTER_W, STORY_IDS, storyLabel } from './wrappedStories'
 import { WRAPPED_PERIODS } from '../../lib/wrapped'
-
-const POSTER_W = 1080
-const POSTER_H = 1920
-const STORY_COUNT = 4
-const STORY_NAMES = ['Your progress', 'You showed up', 'You grew', 'Keep building']
 
 function PeriodPicker({ period, onChange }) {
   return (
@@ -29,7 +24,7 @@ function PeriodPicker({ period, onChange }) {
               onChange={() => onChange(value)}
               className="peer sr-only"
             />
-            <span className="flex min-h-10 items-center rounded-input px-4 text-sm font-medium text-muted transition-colors peer-checked:bg-surface peer-checked:text-ink peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent">
+            <span className="flex min-h-11 items-center rounded-input px-4 text-sm font-medium text-muted transition-colors peer-checked:bg-surface peer-checked:text-ink peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent">
               This {config.label.toLowerCase()}
             </span>
           </label>
@@ -39,11 +34,19 @@ function PeriodPicker({ period, onChange }) {
   )
 }
 
-function saveDataUrl(dataUrl, filename) {
-  const link = document.createElement('a')
-  link.download = filename
-  link.href = dataUrl
-  link.click()
+function usePrefersReducedMotion() {
+  const [reduced, setReduced] = useState(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return false
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  })
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return undefined
+    const mql = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const onChange = (event) => setReduced(event.matches)
+    mql.addEventListener('change', onChange)
+    return () => mql.removeEventListener('change', onChange)
+  }, [])
+  return reduced
 }
 
 const WrappedView = ({
@@ -58,194 +61,378 @@ const WrappedView = ({
   onRetry,
   backHref,
   isSample = false,
+  isOwner = false,
 }) => {
-  const posterRefs = useRef([])
-  const previewFrameRef = useRef(null)
+  void displayName
+  void shareUrl
+
   const navigate = useNavigate()
-  const [exporting, setExporting] = useState(false)
+  const reducedMotion = usePrefersReducedMotion()
+  const [index, setIndex] = useState(0)
+
+  const frameRef = useRef(null)
+  const pointerRef = useRef(null)
+  const exportRefs = useRef({})
+  const [scale, setScale] = useState(0.35)
+  const [exporting, setExporting] = useState('')
   const [exportError, setExportError] = useState('')
-  const [previewScale, setPreviewScale] = useState(0.35)
-  const [storyIndex, setStoryIndex] = useState(0)
+
+  const story = STORY_IDS[index]
+  const total = STORY_IDS.length
+  const activeSummary = useMemo(() => ({ ...summary, username }), [summary, username])
 
   useEffect(() => {
-    const frame = previewFrameRef.current
+    const frame = frameRef.current
     if (!frame) return
     const update = () => {
-      const width = frame.clientWidth
-      if (width > 0) setPreviewScale(width / POSTER_W)
+      const w = frame.clientWidth
+      if (w > 0) setScale(w / POSTER_W)
     }
     update()
-    const observer = new ResizeObserver(update)
-    observer.observe(frame)
-    return () => observer.disconnect()
-  }, [isLoading, error, summary])
+    const ro = new ResizeObserver(update)
+    ro.observe(frame)
+    return () => ro.disconnect()
+  }, [isLoading, error])
 
-  useEffect(() => {
-    setStoryIndex(0)
-  }, [period])
+  const goTo = useCallback((nextIndex) => {
+    setIndex(() => Math.max(0, Math.min(total - 1, nextIndex)))
+  }, [total])
 
-  const renderStoryPng = async (index) => {
-    const node = posterRefs.current[index]
-    if (!node) throw new Error('Story preview is not ready.')
+  const goPrev = useCallback(() => goTo(index - 1), [goTo, index])
+  const goNext = useCallback(() => goTo(index + 1), [goTo, index])
+
+  const renderStoryPng = useCallback(async (storyId) => {
+    const storyBackground = {
+      opening: '#D4551F',
+      effort: '#F6F5F1',
+      skills: '#1A1411',
+      'best-day': '#141413',
+    }
+    const node = exportRefs.current[storyId]
+    if (!node) throw new Error(`Missing artwork for ${storyId}`)
     if (document.fonts?.ready) await document.fonts.ready
     const { toPng } = await import('html-to-image')
     return toPng(node, {
       cacheBust: true,
-      pixelRatio: 2,
+      pixelRatio: 1,
       width: POSTER_W,
       height: POSTER_H,
-      canvasWidth: POSTER_W * 2,
-      canvasHeight: POSTER_H * 2,
-      backgroundColor: index === 1 || index === 2 ? '#0B0C0E' : '#F6F5F1',
+      canvasWidth: POSTER_W,
+      canvasHeight: POSTER_H,
+      backgroundColor: storyBackground[storyId] || '#141413',
       style: { transform: 'none', margin: '0' },
     })
-  }
+  }, [])
 
-  const downloadStory = async (index) => {
+  const downloadDataUrl = useCallback((dataUrl, filename) => {
+    const link = document.createElement('a')
+    link.download = filename
+    link.href = dataUrl
+    link.click()
+  }, [])
+
+  const downloadStory = useCallback(async (storyId = story) => {
     setExportError('')
-    setExporting(true)
+    setExporting(storyId)
     try {
-      const dataUrl = await renderStoryPng(index)
-      saveDataUrl(dataUrl, `levelgit-${username}-wrapped-${period}-${index + 1}.png`)
+      const dataUrl = await renderStoryPng(storyId)
+      downloadDataUrl(dataUrl, `levelgit-${username}-wrapped-${period}-${storyId}.png`)
     } catch (caught) {
-      console.error('Wrapped story export failed:', caught)
+      console.error('Wrapped export failed:', caught)
       setExportError('This story could not be exported. Try again.')
     } finally {
-      setExporting(false)
+      setExporting('')
+    }
+  }, [downloadDataUrl, period, renderStoryPng, story, username])
+
+  const downloadAll = useCallback(async () => {
+    setExportError('')
+    setExporting('all')
+    try {
+      for (const storyId of STORY_IDS) {
+        const dataUrl = await renderStoryPng(storyId)
+        downloadDataUrl(dataUrl, `levelgit-${username}-wrapped-${period}-${storyId}.png`)
+        // Small yield helps browsers handle sequential downloads.
+        await new Promise((resolve) => setTimeout(resolve, 150))
+      }
+    } catch (caught) {
+      console.error('Wrapped export-all failed:', caught)
+      setExportError('Some stories could not be exported. Try again.')
+    } finally {
+      setExporting('')
+    }
+  }, [downloadDataUrl, period, renderStoryPng, username])
+
+  useEffect(() => {
+    const onKeyDown = (event) => {
+      if (event.defaultPrevented) return
+      const target = event.target
+      const tag = target?.tagName?.toLowerCase()
+      if (tag === 'input' || tag === 'textarea' || tag === 'select' || target?.isContentEditable) return
+      if (event.key === 'ArrowLeft') {
+        event.preventDefault()
+        goPrev()
+      } else if (event.key === 'ArrowRight') {
+        event.preventDefault()
+        goNext()
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [goNext, goPrev])
+
+  const onPointerDown = (event) => {
+    if (event.pointerType === 'mouse' && event.button !== 0) return
+    pointerRef.current = { x: event.clientX, y: event.clientY, id: event.pointerId, moved: false }
+  }
+  const onPointerMove = (event) => {
+    const start = pointerRef.current
+    if (!start || start.id !== event.pointerId) return
+    const dx = event.clientX - start.x
+    const dy = event.clientY - start.y
+    if (Math.abs(dx) > 10 || Math.abs(dy) > 10) start.moved = true
+  }
+  const onPointerUp = (event) => {
+    const start = pointerRef.current
+    pointerRef.current = null
+    if (!start || start.id !== event.pointerId) return
+    const dx = event.clientX - start.x
+    const dy = event.clientY - start.y
+    if (Math.abs(dx) >= 44 && Math.abs(dx) > Math.abs(dy)) {
+      if (dx < 0) goNext()
+      else goPrev()
+      return
+    }
+    // Tap (not a swipe): left/right halves navigate.
+    if (!start.moved) {
+      const rect = frameRef.current?.getBoundingClientRect()
+      if (!rect) return
+      const x = event.clientX - rect.left
+      if (x < rect.width * 0.35) goPrev()
+      else goNext()
     }
   }
-
-  const downloadCollage = async () => {
-    setExportError('')
-    setExporting(true)
-    try {
-      const images = await Promise.all(Array.from({ length: STORY_COUNT }, (_, index) => renderStoryPng(index)))
-      const canvas = document.createElement('canvas')
-      canvas.width = POSTER_W * 2
-      canvas.height = POSTER_H * 2
-      const context = canvas.getContext('2d')
-      if (!context) throw new Error('Canvas is unavailable.')
-      const loadedImages = await Promise.all(images.map((src) => new Promise((resolve, reject) => {
-        const image = new Image()
-        image.onload = () => resolve(image)
-        image.onerror = reject
-        image.src = src
-      })))
-      loadedImages.forEach((image, index) => {
-        const x = (index % 2) * POSTER_W
-        const y = Math.floor(index / 2) * POSTER_H
-        context.drawImage(image, x, y, POSTER_W, POSTER_H)
-      })
-      saveDataUrl(canvas.toDataURL('image/png'), `levelgit-${username}-wrapped-${period}-all.png`)
-    } catch (caught) {
-      console.error('Wrapped collage export failed:', caught)
-      setExportError('The four-story collage could not be exported. Try again.')
-    } finally {
-      setExporting(false)
-    }
+  const onPointerCancel = () => {
+    pointerRef.current = null
   }
 
   let body
   if (isLoading) {
     body = (
-      <div className="space-y-5" role="status" aria-label="Loading wrapped">
-        <Skeleton className="mx-auto aspect-[9/16] w-full max-w-[420px] rounded-card" />
-        <Skeleton className="mx-auto h-12 w-64 rounded-input" />
+      <div className="mx-auto grid w-full max-w-5xl gap-8 lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)] lg:items-start" role="status" aria-label="Loading wrapped">
+        <div className="space-y-4">
+          <Skeleton className="h-2 w-full rounded-full" />
+          <Skeleton className="aspect-[9/16] w-full rounded-[2px]" />
+          <Skeleton className="h-11 w-full rounded-input" />
+        </div>
+        <div className="space-y-4 pt-2 lg:pt-10">
+          <Skeleton className="h-4 w-24 rounded" />
+          <Skeleton className="h-10 w-64 rounded" />
+          <Skeleton className="h-20 w-full max-w-sm rounded" />
+        </div>
       </div>
     )
   } else if (error) {
     body = (
       <Card className="max-w-lg p-6">
         <h2 className="text-lg font-semibold text-ink">Wrapped could not load</h2>
-        <p className="mt-2 text-sm leading-relaxed text-muted">Check your connection and try again. Your commits are safe.</p>
-        {onRetry && <Button className="mt-4" onClick={onRetry}><RefreshCw className="h-4 w-4" aria-hidden="true" />Reload wrapped</Button>}
+        <p className="mt-2 text-sm leading-relaxed text-muted">
+          Check your connection and try again. Your commits are safe.
+        </p>
+        {onRetry && (
+          <Button className="mt-4" onClick={onRetry}>
+            Reload wrapped
+          </Button>
+        )}
       </Card>
     )
   } else {
+    const storyNames = ['Opening', 'Effort', 'Skills', 'Best day']
     body = (
-      <div className="grid min-w-0 gap-6 pb-safe lg:grid-cols-[minmax(0,420px)_minmax(0,300px)] lg:items-start lg:justify-center">
-        <div className="mx-auto w-full min-w-0 max-w-[420px]">
-          <div className="mb-3 flex items-center justify-between gap-3">
-            <p className="text-sm font-medium text-ink">{STORY_NAMES[storyIndex]}</p>
-            <p className="text-xs tabular-nums text-muted">{storyIndex + 1} of {STORY_COUNT}</p>
-          </div>
-          <div
-            ref={previewFrameRef}
-            className="relative w-full max-w-full min-w-0 overflow-hidden rounded-[24px] border border-border shadow-popover"
-            style={{ height: Math.round(POSTER_H * previewScale) }}
-            aria-label={`Wrapped story preview: ${STORY_NAMES[storyIndex]}`}
-          >
-            <div className="absolute left-0 top-0" style={{ width: POSTER_W, height: POSTER_H, transform: `scale(${previewScale})`, transformOrigin: 'top left' }}>
-              <WrappedPoster
-                ref={(node) => { posterRefs.current[storyIndex] = node }}
-                username={username}
-                displayName={displayName}
-                summary={summary}
-                storyIndex={storyIndex}
-              />
-            </div>
-          </div>
-          <div className="mt-4 flex items-center justify-between gap-3">
-            <Button variant="secondary" onClick={() => setStoryIndex((value) => Math.max(0, value - 1))} disabled={storyIndex === 0}>
-              <ChevronLeft className="h-4 w-4" aria-hidden="true" />Previous
-            </Button>
-            <div className="flex items-center gap-2" aria-label="Choose story">
-              {STORY_NAMES.map((name, index) => (
+      <div className="mx-auto grid w-full max-w-5xl min-w-0 gap-8 lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)] lg:items-start">
+        <div className="mx-auto flex w-full max-w-[420px] min-w-0 flex-col">
+          {/* Progress (outside artwork) */}
+          <div className="mb-4 flex w-full items-center gap-2" aria-label={`Story ${index + 1} of ${total}`}>
+            {STORY_IDS.map((id, i) => {
+              const active = i === index
+              const done = i < index
+              return (
                 <button
-                  key={name}
+                  key={id}
                   type="button"
-                  onClick={() => setStoryIndex(index)}
-                  aria-label={`Show story ${index + 1}: ${name}`}
-                  aria-current={storyIndex === index ? 'step' : undefined}
-                  className={`h-2.5 rounded-full transition-all ${storyIndex === index ? 'w-7 bg-accent' : 'w-2.5 bg-border-strong hover:bg-muted'}`}
-                />
-              ))}
-            </div>
-            <Button variant="secondary" onClick={() => setStoryIndex((value) => Math.min(STORY_COUNT - 1, value + 1))} disabled={storyIndex === STORY_COUNT - 1}>
-              Next<ChevronRight className="h-4 w-4" aria-hidden="true" />
-            </Button>
+                  onClick={() => goTo(i)}
+                  aria-label={`Go to story ${i + 1}: ${storyNames[i]}`}
+                  aria-current={active ? 'step' : undefined}
+                  className="group relative h-11 min-w-0 flex-1 rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                >
+                  <span className="absolute inset-x-0 top-1/2 block h-1 -translate-y-1/2 overflow-hidden rounded-full bg-border-strong/60">
+                    <span
+                      className={`block h-full rounded-full bg-ink ${reducedMotion ? '' : 'transition-[width] duration-300 ease-out'}`}
+                      style={{ width: done || active ? '100%' : '0%' }}
+                    />
+                  </span>
+                  <span className="sr-only">{storyLabel(id, activeSummary)}</span>
+                </button>
+              )
+            })}
           </div>
-          <p className="mt-3 text-center text-xs text-muted">Each story exports as a full-resolution 1080 × 1920 PNG.</p>
+
+          {/* Artwork frame (artwork only; controls outside) */}
+          <div
+            ref={frameRef}
+            className="relative w-full min-w-0 overflow-hidden bg-surface-2 shadow-popover touch-pan-y select-none"
+            style={{ aspectRatio: `${POSTER_W} / ${POSTER_H}` }}
+            onPointerDown={onPointerDown}
+            onPointerMove={onPointerMove}
+            onPointerUp={onPointerUp}
+            onPointerCancel={onPointerCancel}
+          >
+            <div
+              className="absolute left-0 top-0 origin-top-left"
+              style={{
+                width: POSTER_W,
+                height: POSTER_H,
+                transform: `scale(${scale})`,
+              }}
+            >
+              <div
+                key={story}
+                style={reducedMotion ? undefined : { animation: 'wrapped-fade 220ms ease-out' }}
+              >
+                <WrappedArtwork story={story} summary={activeSummary} username={username} />
+              </div>
+            </div>
+          </div>
+
+          <p className="sr-only" aria-live="polite">
+            {storyLabel(story, activeSummary)}
+          </p>
+
+          {/* Controls (outside artwork) */}
+          <div className="mt-4 grid w-full grid-cols-[1fr_auto_1fr] items-center gap-2 sm:gap-3">
+          <Button
+            variant="secondary"
+            onClick={goPrev}
+            disabled={index === 0}
+            aria-label="Previous story"
+            className="w-full min-w-0 justify-center px-3 sm:min-w-[112px] sm:px-4"
+          >
+            <ChevronLeft className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            <span>Previous</span>
+          </Button>
+
+          <span className="px-1 text-center text-sm tabular-nums text-muted" aria-hidden="true">
+            {index + 1} / {total}
+          </span>
+
+          <Button
+            variant="secondary"
+            onClick={goNext}
+            disabled={index === total - 1}
+            aria-label="Next story"
+            className="w-full min-w-0 justify-center px-3 sm:min-w-[112px] sm:px-4"
+          >
+            <span>Next</span>
+            <ChevronRight className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+          </Button>
+        </div>
         </div>
 
-        <Card as="aside" padded={false} className="p-5">
-          <h2 className="text-base font-semibold text-ink">Share your Wrapped</h2>
-          <p className="mt-1.5 text-sm leading-relaxed text-muted">Download each story separately or save the complete four-story collage.</p>
-          <div className="mt-4 flex flex-col gap-2">
-            <Button onClick={downloadCollage} loading={exporting} fullWidth>
-              <Download className="h-4 w-4" aria-hidden="true" />Download all 4 as collage
-            </Button>
-            <Button variant="secondary" onClick={() => downloadStory(storyIndex)} disabled={exporting} fullWidth>
-              <Download className="h-4 w-4" aria-hidden="true" />Download current story
-            </Button>
-            <div className="my-2 border-t border-border" />
-            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">Individual stories</p>
-            {STORY_NAMES.map((name, index) => (
-              <div key={name} className="flex items-center justify-between gap-3">
-                <button type="button" onClick={() => setStoryIndex(index)} className="min-h-10 min-w-0 flex-1 truncate text-left text-sm font-medium text-ink hover:text-accent">
-                  {String(index + 1).padStart(2, '0')} · {name}
-                </button>
-                <button type="button" onClick={() => downloadStory(index)} disabled={exporting} aria-label={`Download ${name}`} className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-input text-muted hover:bg-surface-2 hover:text-ink disabled:opacity-50">
-                  <Download className="h-4 w-4" aria-hidden="true" />
-                </button>
-              </div>
-            ))}
-            <CopyButton value={shareUrl} label="Copy Wrapped link" className="mt-2 w-full justify-center" />
-            {isSample && <Link to="/today" className="mt-1 inline-flex min-h-11 items-center justify-center rounded-input px-4 text-sm font-medium text-indigo hover:underline">Create your own</Link>}
-          </div>
-          {exportError && <p role="alert" className="mt-3 text-sm text-danger">{exportError}</p>}
-        </Card>
+        {/* Story context / actions (outside artwork) */}
+        <div className="min-w-0 lg:pt-8">
+          <p className="text-[0.8125rem] font-medium tracking-[0.14em] text-muted uppercase">
+            Story {index + 1} of {total}
+          </p>
+          <h2 className="mt-3 font-display text-[2rem] leading-[1.05] font-semibold tracking-tight text-ink sm:text-[2.5rem]">
+            {storyNames[index]}
+          </h2>
+          <p className="mt-4 max-w-md text-base leading-relaxed text-muted">
+            {storyLabel(story, activeSummary)}
+          </p>
 
-        <div aria-hidden="true" className="pointer-events-none fixed left-[-12000px] top-0 flex flex-col" style={{ width: POSTER_W }}>
-          {STORY_NAMES.map((name, index) => (
-            <WrappedPoster
-              key={name}
-              ref={(node) => { posterRefs.current[index] = node }}
-              username={username}
-              displayName={displayName}
-              summary={summary}
-              storyIndex={index}
-            />
+          <div className="mt-8 space-y-3 border-t border-border pt-6">
+            <Button
+              onClick={() => downloadStory(story)}
+              loading={exporting === story}
+              disabled={Boolean(exporting) && exporting !== story}
+              fullWidth
+            >
+              <Download className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+              Download story
+            </Button>
+            <Button
+              variant="secondary"
+              onClick={downloadAll}
+              loading={exporting === 'all'}
+              disabled={Boolean(exporting) && exporting !== 'all'}
+              fullWidth
+            >
+              Download all
+            </Button>
+            {isOwner && !isSample ? (
+              <Link
+                to="/focus"
+                className="inline-flex min-h-11 w-full items-center justify-center rounded-input border border-border bg-transparent px-4 text-sm font-medium text-ink transition-colors hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              >
+                Start focus
+              </Link>
+            ) : null}
+          </div>
+
+          <p className="mt-4 text-sm leading-relaxed text-muted">
+            PNG, 1080×1920. The artwork only.
+          </p>
+          {exportError ? (
+            <p role="alert" className="mt-2 text-sm text-danger">
+              {exportError}
+            </p>
+          ) : null}
+
+          {isSample && (
+            <p className="mt-6 text-sm text-muted">
+              This is a sample recap.{' '}
+              <Link to="/today" className="text-indigo underline underline-offset-2">Create your own</Link>.
+            </p>
+          )}
+
+          <div className="mt-8 hidden sm:block">
+            <div className="grid grid-cols-4 gap-2">
+              {STORY_IDS.map((id, i) => (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => goTo(i)}
+                  aria-label={`Go to story ${i + 1}: ${storyNames[i]}`}
+                  aria-current={i === index ? 'true' : undefined}
+                  className={`min-h-11 rounded-input border px-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                    i === index
+                      ? 'border-ink bg-ink text-[var(--bg)]'
+                      : 'border-border bg-transparent text-muted hover:border-border-strong hover:text-ink'
+                  }`}
+                >
+                  {i + 1}
+                </button>
+              ))}
+            </div>
+            <p className="mt-3 text-xs text-muted">Jump to a story.</p>
+          </div>
+        </div>
+
+        {/* Offscreen full-size artworks for export (not the scaled preview). */}
+        <div
+          aria-hidden="true"
+          style={{ position: 'fixed', left: -20000, top: 0, width: POSTER_W, height: POSTER_H, overflow: 'hidden', pointerEvents: 'none', opacity: 0 }}
+        >
+          {STORY_IDS.map((storyId) => (
+            <div
+              key={storyId}
+              ref={(node) => {
+                if (node) exportRefs.current[storyId] = node
+              }}
+              style={{ width: POSTER_W, height: POSTER_H }}
+            >
+              <WrappedArtwork story={storyId} summary={activeSummary} username={username} />
+            </div>
           ))}
         </div>
       </div>
@@ -254,18 +441,29 @@ const WrappedView = ({
 
   return (
     <div className="mx-auto w-full max-w-5xl min-w-0 space-y-6 overflow-x-clip">
-      <div className="lg:hidden"><ProgressSwitch /></div>
-      <div className="flex flex-wrap items-end justify-between gap-4">
+      <div className="lg:hidden">
+        <ProgressSwitch />
+      </div>
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
-          {backHref && (
-            <button type="button" onClick={() => navigate(backHref)} className="-ml-2 inline-flex min-h-11 items-center gap-1.5 rounded-input px-2 text-sm text-muted transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
-              <ArrowLeft className="h-4 w-4" aria-hidden="true" />Back
+          {backHref ? (
+            <button
+              type="button"
+              onClick={() => navigate(backHref)}
+              className="-ml-2 inline-flex min-h-11 items-center gap-2 rounded-input px-2 text-sm font-medium text-muted transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+              Close
             </button>
-          )}
+          ) : null}
           <h1 className="mt-2 text-headline font-semibold text-ink">Wrapped</h1>
-          <p className="mt-2 max-w-xl text-base leading-relaxed text-muted">A shareable record of what you actually built.</p>
+          <p className="mt-2 max-w-xl text-base leading-relaxed text-muted">
+            A shareable record of what you actually built.
+          </p>
         </div>
-        <PeriodPicker period={period} onChange={onPeriodChange} />
+        <div className="flex flex-wrap items-center gap-3">
+          <PeriodPicker period={period} onChange={onPeriodChange} />
+        </div>
       </div>
       {body}
     </div>

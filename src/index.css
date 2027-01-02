@@ -1198,6 +1198,7 @@ progress.progress-track--indigo::-moz-progress-bar {
 }
 
 .login-stair {
+  display: none;
   position: absolute;
   z-index: 0;
   top: 5.5rem;
@@ -1280,13 +1281,9 @@ progress.progress-track--indigo::-moz-progress-bar {
   outline: none;
 }
 
-@media (max-width: 639px) {
+@media (min-width: 900px) {
   .login-stair {
-    top: 1rem;
-    right: -4.5rem;
-    width: 9rem;
-    height: 9rem;
-    opacity: 0.035;
+    display: block;
   }
 }
 

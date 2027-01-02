@@ -6,8 +6,7 @@ import Input from '../components/ui/Input'
 import EmailCodeInput from '../components/auth/EmailCodeInput'
 import { supabase, APP_URL } from '../lib/supabase'
 import { saveAuthReturnTo } from '../lib/authReturnTo'
-import { readAuthStorage } from '../lib/authFlow'
-import { clearSignupEmail, readSignupEmail, saveSignupEmail } from '../lib/authFlow'
+import { clearSignupEmail, readSignupEmail, saveSignupEmail, readAuthStorage } from '../lib/authFlow'
 import { usePageTitle } from '../lib/usePageTitle'
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -87,6 +86,10 @@ export default function Signup() {
       if (data.session) {
         await supabase.auth.signOut()
         throw new Error('Email confirmation is not enabled. Contact support before creating an account.')
+      }
+      if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+        const { error: resendError } = await supabase.auth.resend({ type: 'signup', email: cleanEmail })
+        if (resendError) throw resendError
       }
       const timestamp = Date.now()
       setEmail(cleanEmail); setSentAt(timestamp); setNow(timestamp); setStep('code')

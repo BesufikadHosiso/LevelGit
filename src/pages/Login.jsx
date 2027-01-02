@@ -24,7 +24,7 @@ export default function Login() {
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [busy, setBusy] = useState('')
-  const [error, setError] = useState('')
+  const [error, setError] = useState(location.state?.error || '')
   const [notice, setNotice] = useState(location.state?.notice || '')
 
   const oauth = async (provider) => {

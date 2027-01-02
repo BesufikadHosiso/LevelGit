@@ -43,10 +43,11 @@ function RouteFallback() {
 function RecoverySessionBoundary() {
   const location = useLocation()
   const navigate = useNavigate()
-  const { session, signOut } = useAuth()
+  const { session, loading, signOut } = useAuth()
   const handled = useRef(false)
 
   useEffect(() => {
+    if (loading) return
     if (!isRecoveryPending()) {
       handled.current = false
       return
@@ -61,7 +62,7 @@ function RecoverySessionBoundary() {
       clearRecoveryPending()
       navigate('/login', { replace: true, state: { notice: 'Password reset was not completed. Sign in again to continue.' } })
     })
-  }, [location.pathname, session, signOut, navigate])
+  }, [location.pathname, session, loading, signOut, navigate])
 
   return null
 }

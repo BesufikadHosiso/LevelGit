@@ -137,7 +137,7 @@ test.describe('authentication flows', () => {
     await page.getByLabel('Email').fill('someone@example.com')
     await page.getByRole('button', { name: 'Send code' }).click()
     await expect(page.getByRole('heading', { name: 'Check your email.' })).toBeVisible()
-    await expect(page.getByRole('status')).toContainText('If an account can be recovered with this email')
+    await expect(page.getByRole('status')).toContainText('If this email can be used')
     expect(calls.recover).toEqual([{ email: 'someone@example.com' }])
 
     await page.getByRole('textbox', { name: '6-digit email verification code' }).fill('123456')
@@ -253,7 +253,7 @@ test.describe('authentication flows', () => {
 
   test('network failure displays a connection message', async ({ page }) => {
     await mockAuth(page)
-    await page.route(`${SUPABASE_ORIGIN}/auth/v1/token`, (route) => route.abort('failed'))
+    await page.route(/\/auth\/v1\/token(?:\?.*)?$/, (route) => route.abort('failed'))
     await page.goto('/login')
     await page.getByLabel('Email').fill('known@example.com')
     await page.getByLabel('Password').fill('wrong-password')

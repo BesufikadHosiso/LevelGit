@@ -69,6 +69,7 @@ const Login = () => {
   const location = useLocation()
   const pending = useRef(readPendingCode())
   const verifyLock = useRef(false)
+  const lastAutoAttemptRef = useRef('')
   const codeInputRef = useRef(null)
   const verifyTimerRef = useRef(null)
   const [email, setEmail] = useState(pending.current?.email || '')
@@ -113,7 +114,6 @@ const Login = () => {
       })
       if (verifyError) {
         setError(friendlyAuthError(verifyError))
-        setCode('')
         window.requestAnimationFrame(() => {
           codeInputRef.current?.focus()
           codeInputRef.current?.select()
@@ -127,7 +127,6 @@ const Login = () => {
       setMessage('Code verified. Continuing…')
     } catch (caught) {
       setError(friendlyAuthError(caught))
-      setCode('')
       setStatus('idle')
       verifyLock.current = false
       window.requestAnimationFrame(() => codeInputRef.current?.focus())
@@ -135,8 +134,11 @@ const Login = () => {
   }, [code, email])
 
   useEffect(() => {
-    if (step !== 'code' || code.length !== 6 || status !== 'idle') return undefined
-    verifyTimerRef.current = window.setTimeout(() => verifyCode(code), 250)
+    if (step !== 'code' || code.length !== 6 || status !== 'idle' || lastAutoAttemptRef.current === code) return undefined
+    verifyTimerRef.current = window.setTimeout(() => {
+      lastAutoAttemptRef.current = code
+      verifyCode(code)
+    }, 250)
     return () => {
       if (verifyTimerRef.current) window.clearTimeout(verifyTimerRef.current)
     }
@@ -168,6 +170,7 @@ const Login = () => {
       setNow(timestamp)
       savePendingCode(trimmed, timestamp)
       setCode('')
+      lastAutoAttemptRef.current = ''
       setStep('code')
       setStatus('idle')
     } catch (caught) {
@@ -194,6 +197,8 @@ const Login = () => {
       const timestamp = Date.now()
       setSentAt(timestamp)
       setNow(timestamp)
+      setCode('')
+      lastAutoAttemptRef.current = ''
       savePendingCode(email, timestamp)
       setMessage('New code sent.')
       setStatus('idle')
@@ -210,6 +215,7 @@ const Login = () => {
     setStep('welcome')
     setStatus('idle')
     setCode('')
+    lastAutoAttemptRef.current = ''
     setSentAt(0)
     setError('')
     setMessage('')
@@ -295,6 +301,7 @@ const Login = () => {
                 onChange={(event) => {
                   const digits = event.target.value.replace(/\D/g, '').slice(0, 6)
                   setCode(digits)
+                  lastAutoAttemptRef.current = ''
                   setError('')
                   setMessage('')
                 }}
@@ -302,6 +309,7 @@ const Login = () => {
                   event.preventDefault()
                   const pasted = event.clipboardData.getData('text').replace(/\D/g, '').slice(0, 6)
                   setCode(pasted)
+                  lastAutoAttemptRef.current = ''
                   setError('')
                 }}
                 className="min-h-14 w-full rounded-input border border-border-strong bg-surface px-4 text-center font-mono text-2xl tracking-[0.5em] text-ink outline-none transition-colors focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/30 disabled:opacity-60"

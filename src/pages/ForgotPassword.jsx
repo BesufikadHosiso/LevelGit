@@ -166,8 +166,8 @@ export default function ForgotPassword() {
           <p className="auth-subtitle">
             {step === 'email' ? 'Enter your email address.' : step === 'code' ? 'Enter the 6-digit recovery code.' : 'Choose a new password for your account.'}
           </p>
-          {notice && <p role="status" className="mt-5 text-sm text-muted">{notice}</p>}
-          {error && <p role="alert" className="mt-5 text-sm text-danger">{error}</p>}
+          {notice && <p role="status" className="mt-4 text-sm text-muted">{notice}</p>}
+          {error && <p role="alert" className="mt-4 text-sm text-danger">{error}</p>}
           {step === 'email' && (
             <form onSubmit={send} className="mt-8 space-y-4">
               <Input label="Email" type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} />
@@ -175,7 +175,7 @@ export default function ForgotPassword() {
             </form>
           )}
           {step === 'code' && (
-            <div className="mt-8 space-y-5">
+            <div className="mt-8 space-y-4">
               <p className="text-sm font-medium text-ink">{email}</p>
               <EmailCodeInput value={code} onChange={setCode} disabled={Boolean(busy)} />
               <Button fullWidth size="lg" loading={busy === 'verify'} disabled={code.length !== 6 || Boolean(busy)} onClick={verify}>Verify code</Button>
@@ -195,7 +195,7 @@ export default function ForgotPassword() {
               <Button type="submit" fullWidth size="lg" loading={busy === 'save'} disabled={Boolean(busy)}>Save password</Button>
             </form>
           )}
-          <p className="mt-7 text-center text-sm text-muted"><Link className="font-semibold text-accent hover:underline" to="/login">Back to log in</Link></p>
+          <p className="mt-6 text-center text-sm text-muted"><Link className="font-semibold text-accent hover:underline" to="/login">Back to log in</Link></p>
         </section>
     </AuthLayout>
   )

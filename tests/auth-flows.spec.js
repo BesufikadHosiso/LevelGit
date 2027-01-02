@@ -30,6 +30,18 @@ async function mockAuth(page, overrides = {}) {
     }
     if (url.pathname.endsWith('/verify') && request.method() === 'POST') {
       calls.verify.push(body)
+      if (body.type === 'signup' && overrides.verifySignup) {
+        return route.fulfill({
+          status: 200, contentType: 'application/json',
+          body: JSON.stringify({
+            access_token: 'test-access-token',
+            token_type: 'bearer',
+            expires_in: 3600,
+            refresh_token: 'test-refresh-token',
+            user: { id: 'new-user', email: body.email, identities: [{ id: 'identity' }] },
+          }),
+        })
+      }
       return route.fulfill({
         status: 400, contentType: 'application/json',
         body: JSON.stringify({ error: 'invalid_grant', error_description: 'Invalid or expired OTP' }),
@@ -247,6 +259,19 @@ test.describe('authentication flows', () => {
     await page.getByLabel('Password').fill('wrong-password')
     await page.getByRole('button', { name: 'Log in' }).click()
     await expect(page.getByRole('alert')).toContainText('Connection problem')
+  })
+
+  test('confirmed signup enters onboarding and keeps its referral', async ({ page }) => {
+    const calls = await mockAuth(page, { verifySignup: true })
+    await page.goto('/signup?ref=mentor')
+    await page.getByLabel('Email').fill('new@example.com')
+    await page.getByLabel('Password').fill('secure-test-password')
+    await page.getByRole('button', { name: 'Create account' }).click()
+    await page.getByRole('textbox', { name: '6-digit email verification code' }).fill('123456')
+    await page.getByRole('button', { name: 'Verify code' }).click()
+    await expect(page).toHaveURL(/\/onboarding$/)
+    expect(calls.verify[0]).toMatchObject({ email: 'new@example.com', token: '123456', type: 'signup' })
+    await expect.poll(() => page.evaluate(() => localStorage.getItem('levelgit-referral'))).toBe('mentor')
   })
 
 })

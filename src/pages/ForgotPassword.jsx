@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import Brand from '../components/layout/Brand'
+import AuthLayout from '../components/auth/AuthLayout'
 import Button from '../components/ui/Button'
 import Input from '../components/ui/Input'
 import EmailCodeInput from '../components/auth/EmailCodeInput'
@@ -158,14 +158,12 @@ export default function ForgotPassword() {
   }
 
   return (
-    <main className="min-h-dvh bg-bg px-5 py-8 text-ink sm:px-8">
-      <div className="mx-auto flex w-full max-w-[400px] flex-col">
-        <Brand to="/" />
-        <section className="mt-12" aria-labelledby="recovery-title">
-          <h1 id="recovery-title" className="font-display text-4xl font-semibold tracking-tight">
+    <AuthLayout>
+      <section aria-labelledby="recovery-title">
+          <h1 id="recovery-title" className="auth-heading">
             {step === 'email' ? 'Reset your password.' : step === 'code' ? 'Check your email.' : 'Set a new password.'}
           </h1>
-          <p className="mt-3 text-base text-muted">
+          <p className="auth-subtitle">
             {step === 'email' ? 'Enter your email address.' : step === 'code' ? 'Enter the 6-digit recovery code.' : 'Choose a new password for your account.'}
           </p>
           {notice && <p role="status" className="mt-5 text-sm text-muted">{notice}</p>}
@@ -199,7 +197,6 @@ export default function ForgotPassword() {
           )}
           <p className="mt-7 text-center text-sm text-muted"><Link className="font-semibold text-accent hover:underline" to="/login">Back to log in</Link></p>
         </section>
-      </div>
-    </main>
+    </AuthLayout>
   )
 }

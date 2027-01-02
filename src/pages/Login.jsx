@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
-import PublicShell from '../components/layout/PublicShell'
-import Card from '../components/ui/Card'
+import Brand, { LogoMark } from '../components/layout/Brand'
+import SkipLink from '../components/ui/SkipLink'
 import Input from '../components/ui/Input'
+import EmailCodeInput from '../components/auth/EmailCodeInput'
 import Button from '../components/ui/Button'
 import { supabase, APP_URL } from '../lib/supabase'
 import { saveAuthReturnTo } from '../lib/authReturnTo'
@@ -242,101 +243,100 @@ const Login = () => {
   }
 
   return (
-    <PublicShell>
-      <div className="mx-auto w-full max-w-md">
-        <div className="text-center">
-          <h1 className="text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
-            {step === 'code' ? 'Check your email.' : 'Welcome to LevelGit.'}
-          </h1>
-          <p className="mt-3 text-base leading-relaxed text-muted">
-            {step === 'code' ? 'Enter the 6-digit code. It lasts 10 minutes.' : 'Sign in or create your account.'}
-          </p>
+    <div className="login-page relative flex min-h-dvh flex-col overflow-hidden bg-bg text-ink">
+      <SkipLink targetId="login-main" />
+      <div className="login-stair" aria-hidden="true">
+        <LogoMark className="h-full w-full" />
+      </div>
+
+      <main id="login-main" className="relative z-10 mx-auto flex w-full max-w-[440px] flex-1 flex-col px-5 pb-[max(2rem,env(safe-area-inset-bottom))] pt-8 sm:px-8 sm:pt-12 lg:justify-center lg:py-16">
+        <div className="login-enter login-enter-1 flex justify-center">
+          <Brand to="/login" className="gap-3" />
         </div>
 
-        <Card className="mt-8 p-5 sm:p-6">
-          {error && <div role="alert" className="mb-5 rounded-input border border-danger/30 bg-danger/10 px-4 py-3 text-sm leading-relaxed text-danger">{error}</div>}
-          {message && <p role="status" className="mb-5 text-sm text-moss">{message}</p>}
+        <section key={step} className="login-step mt-10 w-full sm:mt-12" aria-labelledby="login-heading">
+          <header className="login-enter login-enter-2 text-center">
+            <h1 id="login-heading" className="font-display text-[2rem] font-semibold leading-[1.08] tracking-[-0.045em] text-ink sm:text-[2.5rem]">
+              {step === 'code' ? 'Check your email.' : 'Welcome to LevelGit.'}
+            </h1>
+            <p className="mx-auto mt-3 max-w-sm text-base leading-relaxed text-muted">
+              {step === 'code' ? 'Enter the 6-digit code. It lasts 10 minutes.' : 'Sign in or create your account.'}
+            </p>
+          </header>
 
-          {step === 'welcome' ? (
-            <>
-              <Button fullWidth size="lg" loading={githubLoading} disabled={githubLoading || status === 'sending'} onClick={handleGithub}>
-                Use GitHub
-              </Button>
-              <div className="my-5 flex items-center gap-3">
-                <span className="h-px flex-1 bg-border" aria-hidden="true" />
-                <span className="text-xs font-medium text-muted">or</span>
-                <span className="h-px flex-1 bg-border" aria-hidden="true" />
+          <div className="login-enter login-enter-3 mt-8">
+            {error && (
+              <div role="alert" className="mb-5 rounded-input border border-danger/30 bg-danger/10 px-4 py-3 text-sm leading-relaxed text-danger">
+                {error}
               </div>
-              <form onSubmit={sendCode} className="space-y-4" noValidate>
-                <Input
-                  label="Email address"
-                  type="email"
-                  name="email"
-                  autoComplete="email"
-                  placeholder="you@example.com"
-                  value={email}
-                  onChange={(event) => setEmail(event.target.value)}
-                  disabled={status === 'sending'}
-                />
-                <Button type="submit" variant="secondary" fullWidth size="lg" loading={status === 'sending'} disabled={status === 'sending'}>
-                  Send code
+            )}
+            {message && <p role="status" className="mb-5 text-center text-sm text-moss">{message}</p>}
+
+            {step === 'welcome' ? (
+              <div className="space-y-5">
+                <Button fullWidth size="lg" loading={githubLoading} disabled={githubLoading || status === 'sending'} onClick={handleGithub}>
+                  Use GitHub
                 </Button>
-              </form>
-            </>
-          ) : (
-            <div className="space-y-5">
-              <p className="text-center text-sm font-medium text-ink break-all">{email}</p>
-              <label htmlFor="email-code" className="sr-only">6-digit email code</label>
-              <input
-                ref={codeInputRef}
-                id="email-code"
-                name="one-time-code"
-                type="text"
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                pattern="[0-9]{6}"
-                maxLength={12}
-                value={code}
-                disabled={busy || status === 'success'}
-                onChange={(event) => {
-                  const digits = event.target.value.replace(/\D/g, '').slice(0, 6)
-                  setCode(digits)
-                  lastAutoAttemptRef.current = ''
-                  setError('')
-                  setMessage('')
-                }}
-                onPaste={(event) => {
-                  event.preventDefault()
-                  const pasted = event.clipboardData.getData('text').replace(/\D/g, '').slice(0, 6)
-                  setCode(pasted)
-                  lastAutoAttemptRef.current = ''
-                  setError('')
-                }}
-                className="min-h-14 w-full rounded-input border border-border-strong bg-surface px-4 text-center font-mono text-2xl tracking-[0.5em] text-ink outline-none transition-colors focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/30 disabled:opacity-60"
-                aria-describedby="email-code-hint"
-                aria-invalid={Boolean(error)}
-              />
-              <p id="email-code-hint" className="text-center text-sm text-muted">Nothing yet? Check spam.</p>
-              <Button fullWidth size="lg" loading={status === 'verifying'} disabled={code.length !== 6 || busy || status === 'success'} onClick={() => verifyCode(code)}>
-                Verify code
-              </Button>
-              <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
-                <button type="button" onClick={resendCode} disabled={resendSeconds > 0 || busy} className="min-h-11 rounded-input font-medium text-muted underline-offset-4 hover:text-ink hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-60">
-                  {status === 'sending' ? 'Sending…' : resendSeconds > 0 ? `Resend code · 00:${String(resendSeconds).padStart(2, '0')}` : 'Resend code'}
-                </button>
-                <button type="button" onClick={changeEmail} disabled={busy} className="min-h-11 rounded-input font-medium text-muted underline-offset-4 hover:text-ink hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-60">
-                  Change email
-                </button>
-              </div>
-            </div>
-          )}
-        </Card>
 
-        <p className="mt-6 text-center text-sm leading-relaxed text-muted">
-          Your journal is private by default.
-        </p>
-      </div>
-    </PublicShell>
+                <div className="flex items-center gap-3" aria-hidden="true">
+                  <span className="h-px flex-1 bg-border" />
+                  <span className="text-xs font-medium text-muted">or</span>
+                  <span className="h-px flex-1 bg-border" />
+                </div>
+
+                <form onSubmit={sendCode} className="space-y-3" noValidate>
+                  <Input
+                    label="Email address"
+                    type="email"
+                    name="email"
+                    autoComplete="email"
+                    placeholder="you@example.com"
+                    value={email}
+                    onChange={(event) => setEmail(event.target.value)}
+                    disabled={status === 'sending'}
+                  />
+                  <Button type="submit" variant="secondary" fullWidth size="lg" loading={status === 'sending'} disabled={status === 'sending'}>
+                    Send code
+                  </Button>
+                </form>
+              </div>
+            ) : (
+              <div className="space-y-5">
+                <p className="break-all text-center text-sm font-medium text-ink">{email}</p>
+                <EmailCodeInput
+                  ref={codeInputRef}
+                  value={code}
+                  onChange={setCode}
+                  disabled={busy || status === 'success'}
+                  onClearError={() => {
+                    setError('')
+                    setMessage('')
+                  }}
+                />
+                <p className="text-center text-sm text-muted">Nothing yet? Check spam.</p>
+                <Button fullWidth size="lg" loading={status === 'verifying'} disabled={code.length !== 6 || busy || status === 'success'} onClick={() => verifyCode(code)}>
+                  Verify code
+                </Button>
+                <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+                  <button type="button" onClick={resendCode} disabled={resendSeconds > 0 || busy} className="inline-flex min-h-11 items-center rounded-input font-medium text-muted underline-offset-4 hover:text-ink hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-60">
+                    {status === 'sending' ? 'Sending…' : resendSeconds > 0 ? `Resend code · 00:${String(resendSeconds).padStart(2, '0')}` : 'Resend code'}
+                  </button>
+                  <button type="button" onClick={changeEmail} disabled={busy} className="inline-flex min-h-11 items-center rounded-input font-medium text-muted underline-offset-4 hover:text-ink hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-60">
+                    Change email
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        </section>
+
+        {step === 'welcome' && (
+          <p className="login-enter login-enter-4 mt-8 text-center text-sm leading-relaxed text-muted">
+            Your journal is private by default.
+          </p>
+        )}
+      </main>
+    </div>
   )
 }
 

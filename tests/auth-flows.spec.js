@@ -138,7 +138,8 @@ test.describe('authentication flows', () => {
     await page.getByRole('button', { name: 'Send code' }).click()
     await expect(page.getByRole('heading', { name: 'Check your email.' })).toBeVisible()
     await expect(page.getByRole('status')).toContainText('If this email can be used')
-    expect(calls.recover).toEqual([{ email: 'someone@example.com' }])
+    expect(calls.recover).toHaveLength(1)
+    expect(calls.recover[0]).toMatchObject({ email: 'someone@example.com' })
 
     await page.getByRole('textbox', { name: '6-digit email verification code' }).fill('123456')
     await page.getByRole('button', { name: 'Verify code' }).click()

@@ -21,8 +21,10 @@ export function removeAuthStorage(key) {
 export function saveSignupEmail(email, sentAt = Date.now()) {
   const target = storage()
   if (!target) return
-  target.setItem(SIGNUP_EMAIL_KEY, email)
-  target.setItem(SIGNUP_SENT_AT_KEY, String(sentAt))
+  try {
+    target.setItem(SIGNUP_EMAIL_KEY, email)
+    target.setItem(SIGNUP_SENT_AT_KEY, String(sentAt))
+  } catch { /* Storage is optional. */ }
 }
 
 export function readSignupEmail() {
@@ -32,12 +34,14 @@ export function readSignupEmail() {
 export function clearSignupEmail() {
   const target = storage()
   if (!target) return
-  target.removeItem(SIGNUP_EMAIL_KEY)
-  target.removeItem(SIGNUP_SENT_AT_KEY)
+  try {
+    target.removeItem(SIGNUP_EMAIL_KEY)
+    target.removeItem(SIGNUP_SENT_AT_KEY)
+  } catch { /* Storage is optional. */ }
 }
 
 export function markRecoveryPending() {
-  storage()?.setItem(RECOVERY_PENDING_KEY, '1')
+  try { storage()?.setItem(RECOVERY_PENDING_KEY, '1') } catch { /* Storage is optional. */ }
 }
 
 export function isRecoveryPending() {
@@ -45,5 +49,5 @@ export function isRecoveryPending() {
 }
 
 export function clearRecoveryPending() {
-  storage()?.removeItem(RECOVERY_PENDING_KEY)
+  try { storage()?.removeItem(RECOVERY_PENDING_KEY) } catch { /* Storage is optional. */ }
 }

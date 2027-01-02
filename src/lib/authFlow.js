@@ -6,6 +6,10 @@ function storage() {
   try { return typeof window !== 'undefined' ? window.sessionStorage : null } catch { return null }
 }
 
+function persistentStorage() {
+  try { return typeof window !== 'undefined' ? window.localStorage : null } catch { return null }
+}
+
 export function readAuthStorage(key) {
   try { return storage()?.getItem(key) ?? null } catch { return null }
 }
@@ -41,13 +45,13 @@ export function clearSignupEmail() {
 }
 
 export function markRecoveryPending() {
-  try { storage()?.setItem(RECOVERY_PENDING_KEY, '1') } catch { /* Storage is optional. */ }
+  try { persistentStorage()?.setItem(RECOVERY_PENDING_KEY, '1') } catch { /* Storage is optional. */ }
 }
 
 export function isRecoveryPending() {
-  try { return storage()?.getItem(RECOVERY_PENDING_KEY) === '1' } catch { return false }
+  try { return persistentStorage()?.getItem(RECOVERY_PENDING_KEY) === '1' } catch { return false }
 }
 
 export function clearRecoveryPending() {
-  try { storage()?.removeItem(RECOVERY_PENDING_KEY) } catch { /* Storage is optional. */ }
+  try { persistentStorage()?.removeItem(RECOVERY_PENDING_KEY) } catch { /* Storage is optional. */ }
 }

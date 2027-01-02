@@ -1,5 +1,6 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../../app/useAuth'
+import { consumeAuthReturnTo, safeAuthReturnTo } from '../../lib/authReturnTo'
 import { LoadingError } from '../ui/LoadingError'
 import { LoadingOverlaySignal } from '../ui/LoadingOverlay'
 
@@ -44,9 +45,12 @@ export function RequireOnboarding() {
 
 export function RedirectIfAuthed() {
   const { session, profile, loading, profileLoading } = useAuth()
+  const location = useLocation()
 
   if (loading) return <FullPageLoader label="Checking your session…" />
   if (!session) return <Outlet />
   if (profileLoading) return <FullPageLoader label="Loading your workspace…" />
-  return <Navigate to={profile?.onboarded ? '/today' : '/onboarding'} replace />
+  if (!profile?.onboarded) return <Navigate to="/onboarding" replace />
+  const destination = safeAuthReturnTo(location.state?.from) || consumeAuthReturnTo()
+  return <Navigate to={destination || '/today'} replace />
 }

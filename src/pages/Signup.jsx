@@ -74,8 +74,7 @@ export default function Signup() {
         if (/already registered|already exists|user exists/i.test(signupError.message || '')) {
           // Keep the response neutral, but actually request a signup confirmation
           // code so the code screen is not shown without sending anything.
-          const { error: resendError } = await supabase.auth.resend({ type: 'signup', email: cleanEmail })
-          if (resendError) throw resendError
+          await supabase.auth.resend({ type: 'signup', email: cleanEmail })
           const timestamp = Date.now()
           setEmail(cleanEmail); setSentAt(timestamp); setNow(timestamp); setStep('code')
           saveSignupEmail(cleanEmail, timestamp)
@@ -89,8 +88,7 @@ export default function Signup() {
         throw new Error('Email confirmation is not enabled. Contact support before creating an account.')
       }
       if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
-        const { error: resendError } = await supabase.auth.resend({ type: 'signup', email: cleanEmail })
-        if (resendError) throw resendError
+        await supabase.auth.resend({ type: 'signup', email: cleanEmail })
       }
       const timestamp = Date.now()
       setEmail(cleanEmail); setSentAt(timestamp); setNow(timestamp); setStep('code')
@@ -168,7 +166,7 @@ export default function Signup() {
               <EmailCodeInput value={code} onChange={setCode} disabled={Boolean(busy)} />
               <Button fullWidth size="lg" loading={busy === 'verify'} disabled={code.length !== 6 || Boolean(busy)} onClick={verify}>Verify code</Button>
               <div className="flex items-center justify-between gap-4 text-sm">
-                <button type="button" disabled={resendIn > 0 || Boolean(busy)} onClick={resend} className="min-h-11 text-muted disabled:opacity-60">{resendIn > 0 ? `Resend code · 00:${String(resendIn).padStart(2, '0')}` : 'Resend code'}</button>
+                <button type="button" disabled={resendIn > 0 || Boolean(busy)} onClick={resend} className="min-h-11 text-muted disabled:opacity-60">{resendIn > 0 ? `Resend code · ${String(Math.floor(resendIn / 60)).padStart(2, '0')}:${String(resendIn % 60).padStart(2, '0')}` : 'Resend code'}</button>
                 <button type="button" disabled={Boolean(busy)} onClick={changeEmail} className="min-h-11 text-muted">Change email</button>
               </div>
             </div>

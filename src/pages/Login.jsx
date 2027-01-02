@@ -81,13 +81,13 @@ export default function Login() {
           <h1 id="login-title" className="auth-heading">Welcome back</h1>
           <p className="auth-subtitle">Pick up where you left off.</p>
           <AuthSocialButtons busy={busy} disabled={Boolean(busy)} onGoogle={() => oauth('google')} onGitHub={() => oauth('github')} />
-          <div className="my-6 flex items-center gap-3 text-sm text-muted"><span className="h-px flex-1 bg-border" />or<span className="h-px flex-1 bg-border" /></div>
+          <div className="my-6 flex items-center gap-4 text-sm text-muted"><span className="h-px flex-1 bg-border" />or<span className="h-px flex-1 bg-border" /></div>
           {notice && <p role="status" className="mb-4 text-sm text-muted">{notice}</p>}
           {error && <p role="alert" className="mb-4 text-sm text-danger">{error}</p>}
           <form onSubmit={login} className="space-y-4">
             <Input label="Email" type="email" name="email" autoComplete="username" required value={email} onChange={(event) => setEmail(event.target.value)} />
             <div>
-              <div className="mb-1.5 flex items-center justify-between gap-3">
+              <div className="mb-2 flex items-center justify-between gap-4">
                 <label htmlFor="login-password" className="text-sm font-medium text-ink">Password</label>
                 <Link className="text-sm font-medium text-accent hover:underline" to="/forgot-password">Forgot password?</Link>
               </div>

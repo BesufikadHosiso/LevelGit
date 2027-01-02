@@ -5,7 +5,7 @@ import Button from '../components/ui/Button'
 import Input from '../components/ui/Input'
 import EmailCodeInput from '../components/auth/EmailCodeInput'
 import { supabase } from '../lib/supabase'
-import { clearRecoveryPending, isRecoveryPending, markRecoveryPending } from '../lib/authFlow'
+import { clearRecoveryPending, isRecoveryPending, markRecoveryPending, readAuthStorage, writeAuthStorage, removeAuthStorage } from '../lib/authFlow'
 import { useAuth } from '../app/useAuth'
 import { usePageTitle } from '../lib/usePageTitle'
 
@@ -31,10 +31,10 @@ function allowedAtValue(data) {
 export default function ForgotPassword() {
   usePageTitle('Reset password · LevelGit')
   const navigate = useNavigate()
-  const { session, profile } = useAuth()
-  const [email, setEmail] = useState(() => sessionStorage.getItem('levelgit-recovery-email') || '')
-  const [step, setStep] = useState(() => isRecoveryPending() ? 'password' : sessionStorage.getItem('levelgit-recovery-step') || 'email')
-  const [sentAt, setSentAt] = useState(() => Number(sessionStorage.getItem('levelgit-recovery-sent-at')) || 0)
+  const { session, profile, loading } = useAuth()
+  const [email, setEmail] = useState(() => readAuthStorage('levelgit-recovery-email') || '')
+  const [step, setStep] = useState(() => isRecoveryPending() ? 'password' : readAuthStorage('levelgit-recovery-step') || 'email')
+  const [sentAt, setSentAt] = useState(() => Number(readAuthStorage('levelgit-recovery-sent-at')) || 0)
   const [now, setNow] = useState(Date.now())
   const [code, setCode] = useState('')
   const [password, setPassword] = useState('')
@@ -52,16 +52,16 @@ export default function ForgotPassword() {
   }, [step])
 
   useEffect(() => {
-    if (isRecoveryPending() && !session) {
+    if (!loading && isRecoveryPending() && !session) {
       clearRecoveryPending()
       setStep('email')
     }
-  }, [session])
+  }, [session, loading])
 
   const persist = (nextStep, nextEmail = email, timestamp = sentAt) => {
-    sessionStorage.setItem('levelgit-recovery-step', nextStep)
-    sessionStorage.setItem('levelgit-recovery-email', nextEmail)
-    sessionStorage.setItem('levelgit-recovery-sent-at', String(timestamp))
+    writeAuthStorage('levelgit-recovery-step', nextStep)
+    writeAuthStorage('levelgit-recovery-email', nextEmail)
+    writeAuthStorage('levelgit-recovery-sent-at', timestamp)
   }
 
   const send = async (event) => {
@@ -133,9 +133,9 @@ export default function ForgotPassword() {
       const { error: updateError } = await supabase.auth.updateUser({ password })
       if (updateError) throw updateError
       clearRecoveryPending()
-      sessionStorage.removeItem('levelgit-recovery-step')
-      sessionStorage.removeItem('levelgit-recovery-email')
-      sessionStorage.removeItem('levelgit-recovery-sent-at')
+      removeAuthStorage('levelgit-recovery-step')
+      removeAuthStorage('levelgit-recovery-email')
+      removeAuthStorage('levelgit-recovery-sent-at')
       setNotice('Password saved. Continuing…')
       navigate(profile?.onboarded ? '/today' : '/onboarding', { replace: true })
     } catch (caught) {
@@ -150,9 +150,9 @@ export default function ForgotPassword() {
       clearRecoveryPending()
       await supabase.auth.signOut()
     }
-    sessionStorage.removeItem('levelgit-recovery-step')
-    sessionStorage.removeItem('levelgit-recovery-email')
-    sessionStorage.removeItem('levelgit-recovery-sent-at')
+    removeAuthStorage('levelgit-recovery-step')
+    removeAuthStorage('levelgit-recovery-email')
+    removeAuthStorage('levelgit-recovery-sent-at')
     setStep('email'); setCode(''); setPassword(''); setConfirm(''); setError(''); setNotice('')
   }
 

@@ -8,6 +8,7 @@ import { supabase } from '../lib/supabase'
 import { clearRecoveryPending, isRecoveryPending, markRecoveryPending, readAuthStorage, writeAuthStorage, removeAuthStorage } from '../lib/authFlow'
 import { useAuth } from '../app/useAuth'
 import { usePageTitle } from '../lib/usePageTitle'
+import { passwordChangeBlockedUntil } from '../lib/passwordChange'
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const WAIT = 60_000
@@ -18,15 +19,10 @@ function friendly(error, action) {
   if (/rate.?limit|too many|429/.test(message)) return 'Too many attempts. Wait a little, then try again.'
   if (action === 'verify') return 'That code is wrong or expired.'
   if (/same|different.*password|previous password/.test(message)) return 'Choose a password you have not used before.'
+  if (/weak password|password.*too weak|password.*strength/.test(message)) return 'Choose a stronger password with at least 8 characters.'
   return 'We could not complete that step. Please try again.'
 }
 
-function allowedAtValue(data) {
-  if (typeof data === 'string' || typeof data === 'number') return data
-  if (Array.isArray(data)) return allowedAtValue(data[0])
-  if (data && typeof data === 'object') return data.allowed_at || data.password_change_allowed_at || data.value || null
-  return null
-}
 
 export default function ForgotPassword() {
   usePageTitle('Reset password · LevelGit')
@@ -66,6 +62,7 @@ export default function ForgotPassword() {
 
   const send = async (event) => {
     event.preventDefault()
+    if (busy) return
     const cleanEmail = email.trim().toLowerCase()
     if (!EMAIL.test(cleanEmail)) return setError('Enter a valid email address.')
     setBusy('send'); setError(''); setNotice('')
@@ -124,10 +121,9 @@ export default function ForgotPassword() {
     try {
       const { data: allowedData, error: allowedError } = await supabase.rpc('password_change_allowed_at')
       if (allowedError) throw allowedError
-      const allowedAt = allowedAtValue(allowedData)
-      const allowedTime = allowedAt ? new Date(allowedAt).getTime() : NaN
-      if (Number.isFinite(allowedTime) && allowedTime > Date.now()) {
-        setError(`You can change your password after ${new Date(allowedTime).toLocaleString()}.`)
+      const blockedUntil = passwordChangeBlockedUntil(allowedData)
+      if (blockedUntil) {
+        setError(`You can change your password after ${blockedUntil.toLocaleString()}.`)
         return
       }
       const { error: updateError } = await supabase.auth.updateUser({ password })

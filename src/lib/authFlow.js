@@ -6,6 +6,18 @@ function storage() {
   try { return typeof window !== 'undefined' ? window.sessionStorage : null } catch { return null }
 }
 
+export function readAuthStorage(key) {
+  try { return storage()?.getItem(key) ?? null } catch { return null }
+}
+
+export function writeAuthStorage(key, value) {
+  try { storage()?.setItem(key, String(value)) } catch { /* Storage is optional. */ }
+}
+
+export function removeAuthStorage(key) {
+  try { storage()?.removeItem(key) } catch { /* Storage is optional. */ }
+}
+
 export function saveSignupEmail(email, sentAt = Date.now()) {
   const target = storage()
   if (!target) return

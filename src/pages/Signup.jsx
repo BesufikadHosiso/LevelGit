@@ -4,7 +4,9 @@ import Brand from '../components/layout/Brand'
 import Button from '../components/ui/Button'
 import Input from '../components/ui/Input'
 import EmailCodeInput from '../components/auth/EmailCodeInput'
-import { supabase } from '../lib/supabase'
+import { supabase, APP_URL } from '../lib/supabase'
+import { saveAuthReturnTo } from '../lib/authReturnTo'
+import { readAuthStorage } from '../lib/authFlow'
 import { clearSignupEmail, readSignupEmail, saveSignupEmail } from '../lib/authFlow'
 import { usePageTitle } from '../lib/usePageTitle'
 
@@ -29,7 +31,7 @@ export default function Signup() {
   const [showPassword, setShowPassword] = useState(false)
   const [step, setStep] = useState(location.state?.step === 'code' || readSignupEmail() ? 'code' : 'form')
   const [code, setCode] = useState('')
-  const [sentAt, setSentAt] = useState(() => Number(sessionStorage.getItem('levelgit-signup-sent-at')) || 0)
+  const [sentAt, setSentAt] = useState(() => Number(readAuthStorage('levelgit-signup-sent-at')) || 0)
   const [now, setNow] = useState(Date.now())
   const [busy, setBusy] = useState('')
   const [error, setError] = useState('')
@@ -41,6 +43,23 @@ export default function Signup() {
     const id = window.setInterval(() => setNow(Date.now()), 500)
     return () => window.clearInterval(id)
   }, [step])
+
+  const oauth = async (provider) => {
+    if (busy) return
+    setBusy(provider); setError('')
+    const destination = location.state?.from
+    if (destination) saveAuthReturnTo(destination)
+    try {
+      const { error: oauthError } = await supabase.auth.signInWithOAuth({
+        provider,
+        options: { redirectTo: `${APP_URL}/auth/callback` },
+      })
+      if (oauthError) throw oauthError
+    } catch (caught) {
+      setBusy('')
+      setError(friendly(caught, 'oauth'))
+    }
+  }
 
   const createAccount = async (event) => {
     event.preventDefault()
@@ -66,9 +85,8 @@ export default function Signup() {
         throw signupError
       }
       if (data.session) {
-        clearSignupEmail()
-        navigate('/onboarding', { replace: true })
-        return
+        await supabase.auth.signOut()
+        throw new Error('Email confirmation is not enabled. Contact support before creating an account.')
       }
       const timestamp = Date.now()
       setEmail(cleanEmail); setSentAt(timestamp); setNow(timestamp); setStep('code')
@@ -127,6 +145,12 @@ export default function Signup() {
           {notice && <p role="status" className="mt-5 text-sm text-muted">{notice}</p>}
           {error && <p role="alert" className="mt-5 text-sm text-danger">{error}</p>}
           {step === 'form' ? (
+            <>
+              <div className="mt-8 space-y-3">
+                <Button variant="secondary" fullWidth size="lg" loading={busy === 'google'} disabled={Boolean(busy)} onClick={() => oauth('google')}>Continue with Google</Button>
+                <Button variant="secondary" fullWidth size="lg" loading={busy === 'github'} disabled={Boolean(busy)} onClick={() => oauth('github')}>Continue with GitHub</Button>
+              </div>
+              <div className="my-7 flex items-center gap-3 text-sm text-muted"><span className="h-px flex-1 bg-border" />or<span className="h-px flex-1 bg-border" /></div>
             <form onSubmit={createAccount} className="mt-8 space-y-4">
               <Input label="Email" type="email" name="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} />
               <div>
@@ -138,6 +162,7 @@ export default function Signup() {
               </div>
               <Button type="submit" fullWidth size="lg" loading={busy === 'signup'} disabled={Boolean(busy)}>Create account</Button>
             </form>
+            </>
           ) : (
             <div className="mt-8 space-y-5">
               <p className="text-sm font-medium text-ink">{email}</p>

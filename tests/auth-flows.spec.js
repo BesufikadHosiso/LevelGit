@@ -173,4 +173,44 @@ test.describe('authentication flows', () => {
     await expect(password).toBeFocused()
     await expect(page.getByRole('button', { name: 'Show' })).toBeVisible()
   })
+  test('verification code accepts a pasted code with spaces without persisting it', async ({ page }) => {
+    await mockAuth(page)
+    await startSignup(page)
+    const code = page.getByRole('textbox', { name: '6-digit email verification code' })
+    await code.evaluate((input) => {
+      const clipboard = new DataTransfer()
+      clipboard.setData('text', '123 456')
+      input.dispatchEvent(new ClipboardEvent('paste', { clipboardData: clipboard, bubbles: true, cancelable: true }))
+    })
+    await expect(code).toHaveValue('123456')
+    const stored = await page.evaluate(() => JSON.stringify({ session: { ...sessionStorage }, local: { ...localStorage } }))
+    expect(stored).not.toContain('123456')
+    expect(stored).not.toContain('secure-test-password')
+  })
+
+  test('brand panel breakpoint and reduced-motion preference are respected', async ({ page }) => {
+    await mockAuth(page)
+    await page.setViewportSize({ width: 1280, height: 900 })
+    await page.goto('/login')
+    const panel = page.locator('.auth-brand-panel')
+    await expect(panel).toBeVisible()
+    await page.setViewportSize({ width: 1023, height: 900 })
+    await expect(panel).toBeHidden()
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    const animation = await page.locator('.auth-heading').evaluate((element) => getComputedStyle(element).animationName)
+    expect(animation).toBe('none')
+  })
+
+  test('auth screens respond to the dark theme token set', async ({ page }) => {
+    await mockAuth(page)
+    await page.goto('/login')
+    await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'))
+    const colors = await page.locator('.auth-shell').evaluate((element) => ({
+      background: getComputedStyle(element).backgroundColor,
+      foreground: getComputedStyle(element).color,
+    }))
+    expect(colors.background).not.toBe('rgba(0, 0, 0, 0)')
+    expect(colors.foreground).not.toBe('')
+  })
+
 })

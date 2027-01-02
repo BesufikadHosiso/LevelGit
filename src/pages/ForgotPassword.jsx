@@ -31,7 +31,7 @@ function allowedAtValue(data) {
 export default function ForgotPassword() {
   usePageTitle('Reset password · LevelGit')
   const navigate = useNavigate()
-  const { session, profile, loading } = useAuth()
+  const { session, loading, refreshProfile } = useAuth()
   const [email, setEmail] = useState(() => readAuthStorage('levelgit-recovery-email') || '')
   const [step, setStep] = useState(() => isRecoveryPending() ? 'password' : readAuthStorage('levelgit-recovery-step') || 'email')
   const [sentAt, setSentAt] = useState(() => Number(readAuthStorage('levelgit-recovery-sent-at')) || 0)
@@ -137,7 +137,8 @@ export default function ForgotPassword() {
       removeAuthStorage('levelgit-recovery-email')
       removeAuthStorage('levelgit-recovery-sent-at')
       setNotice('Password saved. Continuing…')
-      navigate(profile?.onboarded ? '/today' : '/onboarding', { replace: true })
+      const updatedProfile = await refreshProfile()
+      navigate(updatedProfile?.onboarded ? '/today' : '/onboarding', { replace: true })
     } catch (caught) {
       setError(friendly(caught, 'save'))
     } finally {

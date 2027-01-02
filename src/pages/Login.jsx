@@ -79,7 +79,7 @@ export default function Login() {
     <AuthLayout>
       <section aria-labelledby="login-title">
           <h1 id="login-title" className="auth-heading">Welcome back</h1>
-          <p className="mt-3 text-base text-muted">Pick up where you left off.</p>
+          <p className="auth-subtitle">Pick up where you left off.</p>
           <AuthSocialButtons busy={busy} disabled={Boolean(busy)} onGoogle={() => oauth('google')} onGitHub={() => oauth('github')} />
           <div className="my-7 flex items-center gap-3 text-sm text-muted"><span className="h-px flex-1 bg-border" />or<span className="h-px flex-1 bg-border" /></div>
           {notice && <p role="status" className="mb-4 text-sm text-muted">{notice}</p>}

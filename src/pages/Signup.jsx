@@ -150,7 +150,7 @@ export default function Signup() {
             <>
               <AuthSocialButtons busy={busy} disabled={Boolean(busy)} onGoogle={() => oauth('google')} onGitHub={() => oauth('github')} />
               <div className="my-7 flex items-center gap-3 text-sm text-muted"><span className="h-px flex-1 bg-border" />or<span className="h-px flex-1 bg-border" /></div>
-            <form onSubmit={createAccount} className="mt-8 space-y-4">
+            <form onSubmit={createAccount} className="mt-0 space-y-4">
               <Input label="Email" type="email" name="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} />
               <div>
                 <label htmlFor="signup-password" className="mb-1.5 block text-sm font-medium text-ink">Password</label>

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { supabase } from '../lib/supabase'
+import { clearRecoveryPending, markRecoveryPending } from '../lib/authFlow'
 import { AuthContext } from './auth-context'
 
 const EMPTY_RECORD = { userId: null, profile: null, error: null }
@@ -26,7 +27,9 @@ export function AuthProvider({ children }) {
 
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+    } = supabase.auth.onAuthStateChange((event, nextSession) => {
+      if (event === 'PASSWORD_RECOVERY') markRecoveryPending()
+      if (event === 'SIGNED_OUT') clearRecoveryPending()
       setSession(nextSession ?? null)
       setAuthLoading(false)
     })
@@ -50,9 +53,7 @@ export function AuthProvider({ children }) {
         if (error) console.error('Failed to load profile:', error)
         setProfileRecord({ userId, profile: error ? null : data, error: error ?? null })
       })
-    return () => {
-      active = false
-    }
+    return () => { active = false }
   }, [userId])
 
   const refreshProfile = useCallback(async () => {
@@ -62,7 +63,6 @@ export function AuthProvider({ children }) {
       .select('*')
       .eq('id', userId)
       .maybeSingle()
-
     if (error) {
       console.error('Failed to refresh profile:', error)
       setProfileRecord({ userId, profile: null, error })
@@ -78,19 +78,16 @@ export function AuthProvider({ children }) {
     setProfileRecord(EMPTY_RECORD)
   }, [])
 
-  const value = useMemo(
-    () => ({
-      session,
-      user: session?.user ?? null,
-      profile,
-      loading: authLoading,
-      profileLoading,
-      profileError,
-      refreshProfile,
-      signOut,
-    }),
-    [session, profile, authLoading, profileLoading, profileError, refreshProfile, signOut],
-  )
+  const value = useMemo(() => ({
+    session,
+    user: session?.user ?? null,
+    profile,
+    loading: authLoading,
+    profileLoading,
+    profileError,
+    refreshProfile,
+    signOut,
+  }), [session, profile, authLoading, profileLoading, profileError, refreshProfile, signOut])
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

@@ -1262,7 +1262,7 @@ progress.progress-track--indigo::-moz-progress-bar {
   flex: 1 0 auto;
   flex-direction: column;
   justify-content: center;
-  margin: 48px auto 24px;
+  margin: 32px auto 24px;
   padding-bottom: 24px;
 }
 
@@ -1329,8 +1329,8 @@ progress.progress-track--indigo::-moz-progress-bar {
 .auth-panel-title {
   position: absolute;
   z-index: 1;
-  top: 56px;
-  left: 56px;
+  top: 32px;
+  left: 32px;
   margin: 0;
   font-family: var(--font-display);
   font-size: 64px;

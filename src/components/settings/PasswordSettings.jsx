@@ -5,6 +5,14 @@ import Button from '../ui/Button'
 import { passwordChangeBlockedUntil } from '../../lib/passwordChange'
 import { supabase } from '../../lib/supabase'
 
+function passwordErrorMessage(error) {
+  const message = String(error?.message || '').toLowerCase()
+  if (/fetch|network|offline/.test(message)) return 'Connection problem. Check your internet and try again.'
+  if (/rate.?limit|too many|429/.test(message)) return 'Too many attempts. Wait a little, then try again.'
+  if (/same|different.*password|previous password/.test(message)) return 'Choose a password you have not used before.'
+  if (/weak password|password.*too weak|password.*strength/.test(message)) return 'Choose a stronger password with at least 8 characters.'
+  return 'Password could not be updated. Try again.'
+}
 
 export default function PasswordSettings() {
   const [password, setPassword] = useState('')
@@ -38,7 +46,7 @@ export default function PasswordSettings() {
       }
       setPassword(''); setConfirm(''); setSuccess('Password updated.')
     } catch (caught) {
-      setError(caught?.message || 'Password could not be updated. Try again.')
+      setError(passwordErrorMessage(caught))
     } finally {
       setBusy(false)
     }

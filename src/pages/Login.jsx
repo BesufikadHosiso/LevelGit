@@ -81,7 +81,7 @@ export default function Login() {
           <h1 id="login-title" className="auth-heading">Welcome back</h1>
           <p className="auth-subtitle">Pick up where you left off.</p>
           <AuthSocialButtons busy={busy} disabled={Boolean(busy)} onGoogle={() => oauth('google')} onGitHub={() => oauth('github')} />
-          <div className="my-7 flex items-center gap-3 text-sm text-muted"><span className="h-px flex-1 bg-border" />or<span className="h-px flex-1 bg-border" /></div>
+          <div className="my-6 flex items-center gap-3 text-sm text-muted"><span className="h-px flex-1 bg-border" />or<span className="h-px flex-1 bg-border" /></div>
           {notice && <p role="status" className="mb-4 text-sm text-muted">{notice}</p>}
           {error && <p role="alert" className="mb-4 text-sm text-danger">{error}</p>}
           <form onSubmit={login} className="space-y-4">
@@ -98,7 +98,7 @@ export default function Login() {
             </div>
             <Button type="submit" fullWidth size="lg" loading={busy === 'password'} disabled={Boolean(busy)}>Log in</Button>
           </form>
-          <p className="mt-7 text-center text-sm text-muted">New here? <Link className="font-semibold text-accent hover:underline" to="/signup">Sign up</Link></p>
+          <p className="mt-6 text-center text-sm text-muted">New here? <Link className="font-semibold text-accent hover:underline" to="/signup">Sign up</Link></p>
         </section>
     </AuthLayout>
   )

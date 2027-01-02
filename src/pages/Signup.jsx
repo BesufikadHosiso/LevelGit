@@ -144,12 +144,12 @@ export default function Signup() {
       <section aria-labelledby="signup-title">
           <h1 id="signup-title" className="auth-heading">{step === 'code' ? 'Check your email.' : 'Create your account.'}</h1>
           <p className="auth-subtitle">{step === 'code' ? 'Enter the 6-digit code to confirm your email.' : 'One commit a day starts here.'}</p>
-          {notice && <p role="status" className="mt-5 text-sm text-muted">{notice}</p>}
-          {error && <p role="alert" className="mt-5 text-sm text-danger">{error}</p>}
+          {notice && <p role="status" className="mt-4 text-sm text-muted">{notice}</p>}
+          {error && <p role="alert" className="mt-4 text-sm text-danger">{error}</p>}
           {step === 'form' ? (
             <>
               <AuthSocialButtons busy={busy} disabled={Boolean(busy)} onGoogle={() => oauth('google')} onGitHub={() => oauth('github')} />
-              <div className="my-7 flex items-center gap-3 text-sm text-muted"><span className="h-px flex-1 bg-border" />or<span className="h-px flex-1 bg-border" /></div>
+              <div className="my-6 flex items-center gap-3 text-sm text-muted"><span className="h-px flex-1 bg-border" />or<span className="h-px flex-1 bg-border" /></div>
             <form onSubmit={createAccount} className="mt-0 space-y-4">
               <Input label="Email" type="email" name="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} />
               <div>
@@ -163,7 +163,7 @@ export default function Signup() {
             </form>
             </>
           ) : (
-            <div className="mt-8 space-y-5">
+            <div className="mt-8 space-y-4">
               <p className="text-sm font-medium text-ink">{email}</p>
               <EmailCodeInput value={code} onChange={setCode} disabled={Boolean(busy)} />
               <Button fullWidth size="lg" loading={busy === 'verify'} disabled={code.length !== 6 || Boolean(busy)} onClick={verify}>Verify code</Button>
@@ -173,7 +173,7 @@ export default function Signup() {
               </div>
             </div>
           )}
-          <p className="mt-7 text-center text-sm text-muted">Already have an account? <Link className="font-semibold text-accent hover:underline" to="/login">Log in</Link></p>
+          <p className="mt-6 text-center text-sm text-muted">Already have an account? <Link className="font-semibold text-accent hover:underline" to="/login">Log in</Link></p>
         </section>
     </AuthLayout>
   )

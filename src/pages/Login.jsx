@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
-import { MailCheck } from 'lucide-react'
 import PublicShell from '../components/layout/PublicShell'
 import Card from '../components/ui/Card'
 import Input from '../components/ui/Input'
@@ -103,6 +102,7 @@ const Login = () => {
     const token = candidate.replace(/\s/g, '')
     if (token.length !== 6 || verifyLock.current) return
     verifyLock.current = true
+    lastAutoAttemptRef.current = token
     setStatus('verifying')
     setError('')
     setMessage('')

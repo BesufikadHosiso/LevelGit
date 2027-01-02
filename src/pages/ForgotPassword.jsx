@@ -75,7 +75,7 @@ export default function ForgotPassword() {
       const timestamp = Date.now()
       setEmail(cleanEmail); setSentAt(timestamp); setNow(timestamp); setStep('code')
       persist('code', cleanEmail, timestamp)
-      setNotice('If an account can be recovered with this email, a code will be sent. Check your inbox.')
+      setNotice('If this email can be used, we’ll send instructions. Check your inbox.')
     } catch (caught) {
       setError(friendly(caught, 'send'))
     } finally {
@@ -91,7 +91,7 @@ export default function ForgotPassword() {
       if (sendError) throw sendError
       const timestamp = Date.now()
       setSentAt(timestamp); setNow(timestamp); setCode(''); persist('code', email, timestamp)
-      setNotice('If an account can be recovered with this email, a new code will be sent.')
+      setNotice('If this email can be used, we’ll send instructions. Check your inbox.')
     } catch (caught) {
       setError(friendly(caught, 'send'))
     } finally {

@@ -213,4 +213,40 @@ test.describe('authentication flows', () => {
     expect(colors.foreground).not.toBe('')
   })
 
+  test('recovery resend observes the wait and lets the user change email', async ({ page }) => {
+    const calls = await mockAuth(page)
+    await page.goto('/forgot-password')
+    await page.getByLabel('Email').fill('someone@example.com')
+    await page.getByRole('button', { name: 'Send code' }).click()
+    await expect(page.getByRole('heading', { name: 'Check your email.' })).toBeVisible()
+    await expect(page.getByRole('button', { name: /Resend code/ })).toBeDisabled()
+    await page.evaluate(() => sessionStorage.setItem('levelgit-recovery-sent-at', '0'))
+    await page.reload()
+    await page.getByRole('button', { name: 'Resend code' }).click()
+    await expect.poll(() => calls.recover.length).toBe(2)
+    await page.getByRole('button', { name: 'Change email' }).click()
+    await expect(page.getByRole('heading', { name: 'Reset your password.' })).toBeVisible()
+  })
+
+  test('rate-limited login displays a retry message', async ({ page }) => {
+    await mockAuth(page, {
+      passwordResponse: { status: 429, body: { error: 'over_request_rate_limit', error_description: 'Too many requests' } },
+    })
+    await page.goto('/login')
+    await page.getByLabel('Email').fill('known@example.com')
+    await page.getByLabel('Password').fill('wrong-password')
+    await page.getByRole('button', { name: 'Log in' }).click()
+    await expect(page.getByRole('alert')).toContainText('Too many attempts')
+  })
+
+  test('network failure displays a connection message', async ({ page }) => {
+    await mockAuth(page)
+    await page.route(`${SUPABASE_ORIGIN}/auth/v1/token`, (route) => route.abort('failed'))
+    await page.goto('/login')
+    await page.getByLabel('Email').fill('known@example.com')
+    await page.getByLabel('Password').fill('wrong-password')
+    await page.getByRole('button', { name: 'Log in' }).click()
+    await expect(page.getByRole('alert')).toContainText('Connection problem')
+  })
+
 })

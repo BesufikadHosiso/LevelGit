@@ -78,7 +78,7 @@ export default function Signup() {
           const timestamp = Date.now()
           setEmail(cleanEmail); setSentAt(timestamp); setNow(timestamp); setStep('code')
           saveSignupEmail(cleanEmail, timestamp)
-          setNotice('If this email can be used, a confirmation code will be sent. Check your inbox.')
+          setNotice('If this email can be used, we’ll send instructions. Check your inbox.')
           return
         }
         throw signupError
@@ -93,7 +93,7 @@ export default function Signup() {
       const timestamp = Date.now()
       setEmail(cleanEmail); setSentAt(timestamp); setNow(timestamp); setStep('code')
       saveSignupEmail(cleanEmail, timestamp)
-      setNotice('If this email can be used, a confirmation code will be sent. Check your inbox.')
+      setNotice('If this email can be used, we’ll send instructions. Check your inbox.')
     } catch (caught) {
       setError(friendly(caught, 'signup'))
     } finally {
@@ -124,7 +124,7 @@ export default function Signup() {
       if (resendError) throw resendError
       const timestamp = Date.now()
       setSentAt(timestamp); setNow(timestamp); saveSignupEmail(email, timestamp)
-      setCode(''); setNotice('If this email can be used, a new confirmation code will be sent.')
+      setCode(''); setNotice('If this email can be used, we’ll send instructions. Check your inbox.')
     } catch (caught) {
       setError(friendly(caught, 'send'))
     } finally {

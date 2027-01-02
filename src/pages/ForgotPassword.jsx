@@ -31,7 +31,7 @@ export default function ForgotPassword() {
   const [email, setEmail] = useState(() => readAuthStorage('levelgit-recovery-email') || '')
   const [step, setStep] = useState(() => isRecoveryPending() ? 'password' : readAuthStorage('levelgit-recovery-step') || 'email')
   const [sentAt, setSentAt] = useState(() => Number(readAuthStorage('levelgit-recovery-sent-at')) || 0)
-  const [now, setNow] = useState(Date.now())
+  const [now, setNow] = useState(0)
   const [code, setCode] = useState('')
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
@@ -39,6 +39,7 @@ export default function ForgotPassword() {
   const [busy, setBusy] = useState('')
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
+  const activeStep = !loading && isRecoveryPending() && !session ? 'email' : step
   const resendIn = Math.max(0, Math.ceil((WAIT - (now - sentAt)) / 1000))
 
   useEffect(() => {
@@ -48,10 +49,7 @@ export default function ForgotPassword() {
   }, [step])
 
   useEffect(() => {
-    if (!loading && isRecoveryPending() && !session) {
-      clearRecoveryPending()
-      setStep('email')
-    }
+    if (!loading && isRecoveryPending() && !session) clearRecoveryPending()
   }, [session, loading])
 
   const persist = (nextStep, nextEmail = email, timestamp = sentAt) => {
@@ -157,20 +155,20 @@ export default function ForgotPassword() {
     <AuthLayout>
       <section aria-labelledby="recovery-title">
           <h1 id="recovery-title" className="auth-heading">
-            {step === 'email' ? 'Reset your password.' : step === 'code' ? 'Check your email.' : 'Set a new password.'}
+            {activeStep === 'email' ? 'Reset your password.' : activeStep === 'code' ? 'Check your email.' : 'Set a new password.'}
           </h1>
           <p className="auth-subtitle">
             {step === 'email' ? 'Enter your email address.' : step === 'code' ? 'Enter the 6-digit recovery code.' : 'Choose a new password for your account.'}
           </p>
           {notice && <p role="status" className="mt-4 text-sm text-muted">{notice}</p>}
           {error && <p role="alert" className="mt-4 text-sm text-danger">{error}</p>}
-          {step === 'email' && (
+          {activeStep === 'email' && (
             <form onSubmit={send} className="mt-8 space-y-4">
               <Input label="Email" type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} />
               <Button type="submit" fullWidth size="lg" loading={busy === 'send'} disabled={Boolean(busy)}>Send code</Button>
             </form>
           )}
-          {step === 'code' && (
+          {activeStep === 'code' && (
             <div className="mt-8 space-y-4">
               <p className="text-sm font-medium text-ink">{email}</p>
               <EmailCodeInput value={code} onChange={setCode} disabled={Boolean(busy)} />
@@ -181,7 +179,7 @@ export default function ForgotPassword() {
               </div>
             </div>
           )}
-          {step === 'password' && (
+          {activeStep === 'password' && (
             <form onSubmit={savePassword} className="mt-8 space-y-4">
               <div className="relative">
                 <Input label="New password" type={showPassword ? 'text' : 'password'} autoComplete="new-password" required minLength={8} value={password} onChange={(event) => setPassword(event.target.value)} hint="8 characters or more" className="pr-16" />

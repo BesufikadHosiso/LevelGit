@@ -13,6 +13,11 @@ function withSessionStorage(run) {
   const values = new Map()
   const previousWindow = globalThis.window
   globalThis.window = {
+    localStorage: {
+      getItem: (key) => values.has(`local:${key}`) ? values.get(`local:${key}`) : null,
+      setItem: (key, value) => values.set(`local:${key}`, String(value)),
+      removeItem: (key) => values.delete(`local:${key}`),
+    },
     sessionStorage: {
       getItem: (key) => values.has(key) ? values.get(key) : null,
       setItem: (key, value) => values.set(key, String(value)),
@@ -41,7 +46,7 @@ test('recovery-pending state survives refresh until explicitly cleared', () => {
     assert.equal(isRecoveryPending(), false)
     markRecoveryPending()
     assert.equal(isRecoveryPending(), true)
-    // A second read represents a fresh app mount in the same tab.
+    // The recovery lock uses persistent storage, so it survives a browser restart.
     assert.equal(isRecoveryPending(), true)
     clearRecoveryPending()
     assert.equal(isRecoveryPending(), false)

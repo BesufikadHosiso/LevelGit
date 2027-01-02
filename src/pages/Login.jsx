@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import Brand from '../components/layout/Brand'
+import AuthLayout from '../components/auth/AuthLayout'
+import AuthSocialButtons from '../components/auth/AuthSocialButtons'
 import Button from '../components/ui/Button'
 import Input from '../components/ui/Input'
 import { supabase, APP_URL } from '../lib/supabase'
@@ -75,16 +76,11 @@ export default function Login() {
   }
 
   return (
-    <main className="min-h-dvh bg-bg px-5 py-8 text-ink sm:px-8">
-      <div className="mx-auto flex w-full max-w-[400px] flex-col">
-        <Brand to="/" />
-        <section className="mt-12" aria-labelledby="login-title">
-          <h1 id="login-title" className="font-display text-4xl font-semibold tracking-tight">Welcome back</h1>
+    <AuthLayout>
+      <section aria-labelledby="login-title">
+          <h1 id="login-title" className="auth-heading">Welcome back</h1>
           <p className="mt-3 text-base text-muted">Pick up where you left off.</p>
-          <div className="mt-8 space-y-3">
-            <Button variant="secondary" fullWidth size="lg" loading={busy === 'google'} disabled={Boolean(busy)} onClick={() => oauth('google')}>Continue with Google</Button>
-            <Button variant="secondary" fullWidth size="lg" loading={busy === 'github'} disabled={Boolean(busy)} onClick={() => oauth('github')}>Continue with GitHub</Button>
-          </div>
+          <AuthSocialButtons busy={busy} disabled={Boolean(busy)} onGoogle={() => oauth('google')} onGitHub={() => oauth('github')} />
           <div className="my-7 flex items-center gap-3 text-sm text-muted"><span className="h-px flex-1 bg-border" />or<span className="h-px flex-1 bg-border" /></div>
           {notice && <p role="status" className="mb-4 text-sm text-muted">{notice}</p>}
           {error && <p role="alert" className="mb-4 text-sm text-danger">{error}</p>}
@@ -104,7 +100,6 @@ export default function Login() {
           </form>
           <p className="mt-7 text-center text-sm text-muted">New here? <Link className="font-semibold text-accent hover:underline" to="/signup">Sign up</Link></p>
         </section>
-      </div>
-    </main>
+    </AuthLayout>
   )
 }

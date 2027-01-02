@@ -28,6 +28,7 @@ export default function Login() {
   const [notice, setNotice] = useState(location.state?.notice || '')
 
   const oauth = async (provider) => {
+    if (busy) return
     setError('')
     setBusy(provider)
     const destination = location.state?.from
@@ -59,11 +60,19 @@ export default function Login() {
         if (/email not confirmed/i.test(loginError.message || '')) {
           const cleanEmail = email.trim().toLowerCase()
           const { error: resendError } = await supabase.auth.resend({ type: 'signup', email: cleanEmail })
-          if (!resendError) {
-            saveSignupEmail(cleanEmail)
-            navigate('/signup', { replace: true, state: { email: cleanEmail, step: 'code', notice: 'Check your email for a confirmation code.' } })
-            return
-          }
+          const retryAfter = /rate.?limit|too many|429/i.test(resendError?.message || '')
+          saveSignupEmail(cleanEmail, resendError && !retryAfter ? 0 : Date.now())
+          navigate('/signup', {
+            replace: true,
+            state: {
+              email: cleanEmail,
+              step: 'code',
+              notice: resendError
+                ? authMessage(resendError)
+                : 'If this email can be used, we’ll send instructions. Check your inbox.',
+            },
+          })
+          return
         }
         throw loginError
       }

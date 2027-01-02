@@ -5,6 +5,7 @@ import { useAuth } from '../app/useAuth'
 import { LoadingError } from '../components/ui/LoadingError'
 import { LoadingOverlaySignal } from '../components/ui/LoadingOverlay'
 import { usePageTitle } from '../lib/usePageTitle'
+import { consumeAuthReturnTo } from '../lib/authReturnTo'
 
 const AuthCallback = () => {
   usePageTitle('Signing in · LevelGit')
@@ -58,7 +59,8 @@ const AuthCallback = () => {
       return
     }
 
-    navigate(profile.onboarded ? '/today' : '/onboarding', { replace: true })
+    const destination = profile.onboarded ? consumeAuthReturnTo() : null
+    navigate(destination || (profile.onboarded ? '/today' : '/onboarding'), { replace: true })
   }, [
     loading,
     exchangePending,

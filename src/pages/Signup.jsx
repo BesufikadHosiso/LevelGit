@@ -149,11 +149,11 @@ export default function Signup() {
           {step === 'form' ? (
             <>
               <AuthSocialButtons busy={busy} disabled={Boolean(busy)} onGoogle={() => oauth('google')} onGitHub={() => oauth('github')} />
-              <div className="my-6 flex items-center gap-3 text-sm text-muted"><span className="h-px flex-1 bg-border" />or<span className="h-px flex-1 bg-border" /></div>
+              <div className="my-6 flex items-center gap-4 text-sm text-muted"><span className="h-px flex-1 bg-border" />or<span className="h-px flex-1 bg-border" /></div>
             <form onSubmit={createAccount} className="mt-0 space-y-4">
               <Input label="Email" type="email" name="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} />
               <div>
-                <label htmlFor="signup-password" className="mb-1.5 block text-sm font-medium text-ink">Password</label>
+                <label htmlFor="signup-password" className="mb-2 block text-sm font-medium text-ink">Password</label>
                 <div className="relative">
                   <Input id="signup-password" type={showPassword ? 'text' : 'password'} name="password" autoComplete="new-password" required minLength={8} value={password} onChange={(event) => setPassword(event.target.value)} hint="8 characters or more" className="pr-16" />
                   <button type="button" onClick={() => setShowPassword((value) => !value)} className="absolute inset-y-0 right-3 min-h-11 text-sm text-muted focus-visible:outline-2 focus-visible:outline-accent">{showPassword ? 'Hide' : 'Show'}</button>
@@ -167,7 +167,7 @@ export default function Signup() {
               <p className="text-sm font-medium text-ink">{email}</p>
               <EmailCodeInput value={code} onChange={setCode} disabled={Boolean(busy)} />
               <Button fullWidth size="lg" loading={busy === 'verify'} disabled={code.length !== 6 || Boolean(busy)} onClick={verify}>Verify code</Button>
-              <div className="flex items-center justify-between gap-3 text-sm">
+              <div className="flex items-center justify-between gap-4 text-sm">
                 <button type="button" disabled={resendIn > 0 || Boolean(busy)} onClick={resend} className="min-h-11 text-muted disabled:opacity-60">{resendIn > 0 ? `Resend code · 00:${String(resendIn).padStart(2, '0')}` : 'Resend code'}</button>
                 <button type="button" disabled={Boolean(busy)} onClick={changeEmail} className="min-h-11 text-muted">Change email</button>
               </div>

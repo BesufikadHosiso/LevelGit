@@ -53,8 +53,14 @@ export default function Signup() {
       const { data, error: signupError } = await supabase.auth.signUp({ email: cleanEmail, password })
       if (signupError) {
         if (/already registered|already exists|user exists/i.test(signupError.message || '')) {
+          // Keep the response neutral, but actually request a signup confirmation
+          // code so the code screen is not shown without sending anything.
+          const { error: resendError } = await supabase.auth.resend({ type: 'signup', email: cleanEmail })
+          if (resendError) throw resendError
+          const timestamp = Date.now()
+          setEmail(cleanEmail); setSentAt(timestamp); setNow(timestamp); setStep('code')
+          saveSignupEmail(cleanEmail, timestamp)
           setNotice('If this email can be used, a confirmation code will be sent. Check your inbox.')
-          setEmail(cleanEmail); setStep('code'); saveSignupEmail(cleanEmail)
           return
         }
         throw signupError

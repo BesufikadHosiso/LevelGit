@@ -39,7 +39,7 @@ export default function ForgotPassword() {
   const [busy, setBusy] = useState('')
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
-  const activeStep = !loading && isRecoveryPending() && !session ? 'email' : step
+  const activeStep = !loading && step === 'password' && (!isRecoveryPending() || !session) ? 'email' : step
   const resendIn = Math.max(0, Math.ceil((WAIT - (now - sentAt)) / 1000))
 
   useEffect(() => {
@@ -158,7 +158,7 @@ export default function ForgotPassword() {
             {activeStep === 'email' ? 'Reset your password.' : activeStep === 'code' ? 'Check your email.' : 'Set a new password.'}
           </h1>
           <p className="auth-subtitle">
-            {step === 'email' ? 'Enter your email address.' : step === 'code' ? 'Enter the 6-digit recovery code.' : 'Choose a new password for your account.'}
+            {activeStep === 'email' ? 'Enter your email address.' : activeStep === 'code' ? 'Enter the 6-digit recovery code.' : 'Choose a new password for your account.'}
           </p>
           {notice && <p role="status" className="mt-4 text-sm text-muted">{notice}</p>}
           {error && <p role="alert" className="mt-4 text-sm text-danger">{error}</p>}

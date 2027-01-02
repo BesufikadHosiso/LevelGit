@@ -1212,6 +1212,11 @@ progress.progress-track--indigo::-moz-progress-bar {
   align-self: flex-start;
 }
 
+.auth-brand span {
+  font-size: 16px;
+  line-height: 24px;
+}
+
 .auth-content {
   display: flex;
   width: 100%;
@@ -1334,11 +1339,6 @@ progress.progress-track--indigo::-moz-progress-bar {
 @media (max-width: 359px) {
   .auth-form-side {
     padding-inline: 16px;
-  }
-
-  .auth-heading {
-    font-size: 42px;
-    line-height: 46px;
   }
 
   .auth-content {

@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../app/useAuth'
 import { LoadingError } from '../components/ui/LoadingError'
 import { LoadingOverlaySignal } from '../components/ui/LoadingOverlay'
 import { usePageTitle } from '../lib/usePageTitle'
+import { consumeAuthReturnTo } from '../lib/authReturnTo'
 
 const AuthCallback = () => {
   usePageTitle('Signing in · LevelGit')
@@ -15,6 +16,7 @@ const AuthCallback = () => {
   const errorDescription = searchParams.get('error_description') || searchParams.get('error')
   const [exchanging, setExchanging] = useState(() => Boolean(code))
   const [exchangeError, setExchangeError] = useState(false)
+  const navigationHandled = useRef(false)
 
   useEffect(() => {
     if (!code || session) return undefined
@@ -41,7 +43,7 @@ const AuthCallback = () => {
   const exchangePending = Boolean(code) && !session && exchanging
 
   useEffect(() => {
-    if (loading || exchangePending || exchangeError) return
+    if (loading || exchangePending || exchangeError || navigationHandled.current) return
 
     if (!session) {
       navigate('/login', {
@@ -54,11 +56,14 @@ const AuthCallback = () => {
     if (profileLoading && !profile && !profileError) return
 
     if (!profile) {
+      navigationHandled.current = true
       navigate('/onboarding', { replace: true })
       return
     }
 
-    navigate(profile.onboarded ? '/today' : '/onboarding', { replace: true })
+    navigationHandled.current = true
+    const destination = profile.onboarded ? consumeAuthReturnTo() : null
+    navigate(destination || (profile.onboarded ? '/today' : '/onboarding'), { replace: true })
   }, [
     loading,
     exchangePending,

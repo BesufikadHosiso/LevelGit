@@ -32,7 +32,7 @@ export default function Signup() {
   const [step, setStep] = useState(location.state?.step === 'code' || readSignupEmail() ? 'code' : 'form')
   const [code, setCode] = useState('')
   const [sentAt, setSentAt] = useState(() => Number(readAuthStorage('levelgit-signup-sent-at')) || 0)
-  const [now, setNow] = useState(Date.now())
+  const [now, setNow] = useState(0)
   const [busy, setBusy] = useState('')
   const [error, setError] = useState('')
   const [notice, setNotice] = useState(location.state?.notice || '')

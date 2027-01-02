@@ -2,14 +2,9 @@ import { useState } from 'react'
 import Card from '../ui/Card'
 import Input from '../ui/Input'
 import Button from '../ui/Button'
+import { passwordChangeBlockedUntil } from '../../lib/passwordChange'
 import { supabase } from '../../lib/supabase'
 
-function readAllowedAt(data) {
-  if (typeof data === 'string' || typeof data === 'number') return data
-  if (Array.isArray(data)) return readAllowedAt(data[0])
-  if (data && typeof data === 'object') return data.allowed_at || data.password_change_allowed_at || data.value || null
-  return null
-}
 
 export default function PasswordSettings() {
   const [password, setPassword] = useState('')
@@ -29,10 +24,9 @@ export default function PasswordSettings() {
     try {
       const { data, error: rpcError } = await supabase.rpc('password_change_allowed_at')
       if (rpcError) throw rpcError
-      const allowedAt = readAllowedAt(data)
-      const allowedTime = allowedAt ? new Date(allowedAt).getTime() : NaN
-      if (Number.isFinite(allowedTime) && allowedTime > Date.now()) {
-        setError(`You can change your password after ${new Date(allowedTime).toLocaleString()}.`)
+      const blockedUntil = passwordChangeBlockedUntil(data)
+      if (blockedUntil) {
+        setError(`You can change your password after ${blockedUntil.toLocaleString()}.`)
         return
       }
       const { error: updateError } = await supabase.auth.updateUser({ password })

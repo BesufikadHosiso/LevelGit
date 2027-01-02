@@ -179,7 +179,7 @@ export default function ForgotPassword() {
               <p className="text-sm font-medium text-ink">{email}</p>
               <EmailCodeInput value={code} onChange={setCode} disabled={Boolean(busy)} />
               <Button fullWidth size="lg" loading={busy === 'verify'} disabled={code.length !== 6 || Boolean(busy)} onClick={verify}>Verify code</Button>
-              <div className="flex items-center justify-between gap-3 text-sm">
+              <div className="flex items-center justify-between gap-4 text-sm">
                 <button type="button" disabled={resendIn > 0 || Boolean(busy)} onClick={resend} className="min-h-11 text-muted disabled:opacity-60">{resendIn > 0 ? `Resend code · 00:${String(resendIn).padStart(2, '0')}` : 'Resend code'}</button>
                 <button type="button" disabled={Boolean(busy)} onClick={changeEmail} className="min-h-11 text-muted">Change email</button>
               </div>

@@ -52,7 +52,15 @@ test.describe('email code sign-in', () => {
     await page.getByLabel('Email address').fill('builder@example.com')
     await page.getByRole('button', { name: 'Send code' }).click()
     const codeInput = page.getByRole('textbox', { name: '6-digit email verification code' })
-    await codeInput.fill('123 456')
+    await codeInput.evaluate((input) => {
+      const clipboard = new DataTransfer()
+      clipboard.setData('text/plain', '123 456')
+      input.dispatchEvent(new ClipboardEvent('paste', {
+        clipboardData: clipboard,
+        bubbles: true,
+        cancelable: true,
+      }))
+    })
 
     await expect(page.getByRole('alert')).toHaveText('That code is wrong or expired.')
     expect(calls.verify).toBe(1)

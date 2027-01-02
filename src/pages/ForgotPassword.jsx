@@ -1,0 +1,196 @@
+import { useEffect, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import AuthLayout from '../components/auth/AuthLayout'
+import Button from '../components/ui/Button'
+import Input from '../components/ui/Input'
+import EmailCodeInput from '../components/auth/EmailCodeInput'
+import { supabase } from '../lib/supabase'
+import { clearRecoveryPending, isRecoveryPending, markRecoveryPending, readAuthStorage, writeAuthStorage, removeAuthStorage } from '../lib/authFlow'
+import { useAuth } from '../app/useAuth'
+import { usePageTitle } from '../lib/usePageTitle'
+import { passwordChangeBlockedUntil } from '../lib/passwordChange'
+
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const WAIT = 60_000
+
+function friendly(error, action) {
+  const message = String(error?.message || '').toLowerCase()
+  if (/fetch|network|offline/.test(message)) return 'Connection problem. Check your internet and try again.'
+  if (/rate.?limit|too many|429/.test(message)) return 'Too many attempts. Wait a little, then try again.'
+  if (action === 'verify') return 'That code is wrong or expired.'
+  if (/same|different.*password|previous password/.test(message)) return 'Choose a password you have not used before.'
+  if (/weak password|password.*too weak|password.*strength/.test(message)) return 'Choose a stronger password with at least 8 characters.'
+  return 'We could not complete that step. Please try again.'
+}
+
+
+export default function ForgotPassword() {
+  usePageTitle('Reset password · LevelGit')
+  const navigate = useNavigate()
+  const { session, loading, refreshProfile } = useAuth()
+  const [email, setEmail] = useState(() => readAuthStorage('levelgit-recovery-email') || '')
+  const [step, setStep] = useState(() => isRecoveryPending() ? 'password' : readAuthStorage('levelgit-recovery-step') || 'email')
+  const [sentAt, setSentAt] = useState(() => Number(readAuthStorage('levelgit-recovery-sent-at')) || 0)
+  const [now, setNow] = useState(0)
+  const [code, setCode] = useState('')
+  const [password, setPassword] = useState('')
+  const [confirm, setConfirm] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
+  const [busy, setBusy] = useState('')
+  const [error, setError] = useState('')
+  const [notice, setNotice] = useState('')
+  const activeStep = !loading && step === 'password' && (!isRecoveryPending() || !session) ? 'email' : step
+  const resendIn = Math.max(0, Math.ceil((WAIT - (now - sentAt)) / 1000))
+
+  useEffect(() => {
+    if (step !== 'code') return undefined
+    const id = window.setInterval(() => setNow(Date.now()), 500)
+    return () => window.clearInterval(id)
+  }, [step])
+
+  useEffect(() => {
+    if (!loading && isRecoveryPending() && !session) clearRecoveryPending()
+  }, [session, loading])
+
+  const persist = (nextStep, nextEmail = email, timestamp = sentAt) => {
+    writeAuthStorage('levelgit-recovery-step', nextStep)
+    writeAuthStorage('levelgit-recovery-email', nextEmail)
+    writeAuthStorage('levelgit-recovery-sent-at', timestamp)
+  }
+
+  const send = async (event) => {
+    event.preventDefault()
+    if (busy) return
+    const cleanEmail = email.trim().toLowerCase()
+    if (!EMAIL.test(cleanEmail)) return setError('Enter a valid email address.')
+    setBusy('send'); setError(''); setNotice('')
+    try {
+      const { error: sendError } = await supabase.auth.resetPasswordForEmail(cleanEmail)
+      if (sendError) throw sendError
+      const timestamp = Date.now()
+      setEmail(cleanEmail); setSentAt(timestamp); setNow(timestamp); setStep('code')
+      persist('code', cleanEmail, timestamp)
+      setNotice('If this email can be used, we’ll send instructions. Check your inbox.')
+    } catch (caught) {
+      setError(friendly(caught, 'send'))
+    } finally {
+      setBusy('')
+    }
+  }
+
+  const resend = async () => {
+    if (resendIn > 0 || busy) return
+    setBusy('send'); setError('')
+    try {
+      const { error: sendError } = await supabase.auth.resetPasswordForEmail(email)
+      if (sendError) throw sendError
+      const timestamp = Date.now()
+      setSentAt(timestamp); setNow(timestamp); setCode(''); persist('code', email, timestamp)
+      setNotice('If this email can be used, we’ll send instructions. Check your inbox.')
+    } catch (caught) {
+      setError(friendly(caught, 'send'))
+    } finally {
+      setBusy('')
+    }
+  }
+
+  const verify = async () => {
+    if (code.length !== 6 || busy) return
+    setBusy('verify'); setError('')
+    try {
+      const { error: verifyError } = await supabase.auth.verifyOtp({ email, token: code, type: 'recovery' })
+      if (verifyError) throw verifyError
+      markRecoveryPending()
+      setStep('password'); persist('password')
+      setNotice('Code verified. Set a new password to continue.')
+    } catch (caught) {
+      setError(friendly(caught, 'verify'))
+    } finally {
+      setBusy('')
+    }
+  }
+
+  const savePassword = async (event) => {
+    event.preventDefault()
+    if (busy) return
+    if (password.length < 8) return setError('Choose a password with at least 8 characters.')
+    if (password !== confirm) return setError('Passwords do not match.')
+    setBusy('save'); setError(''); setNotice('')
+    try {
+      const { data: allowedData, error: allowedError } = await supabase.rpc('password_change_allowed_at')
+      if (allowedError) throw allowedError
+      const blockedUntil = passwordChangeBlockedUntil(allowedData)
+      if (blockedUntil) {
+        setError(`You can change your password after ${blockedUntil.toLocaleString()}.`)
+        return
+      }
+      const { error: updateError } = await supabase.auth.updateUser({ password })
+      if (updateError) throw updateError
+      clearRecoveryPending()
+      removeAuthStorage('levelgit-recovery-step')
+      removeAuthStorage('levelgit-recovery-email')
+      removeAuthStorage('levelgit-recovery-sent-at')
+      setNotice('Password saved. Continuing…')
+      const updatedProfile = await refreshProfile()
+      navigate(updatedProfile?.onboarded ? '/today' : '/onboarding', { replace: true })
+    } catch (caught) {
+      setError(friendly(caught, 'save'))
+    } finally {
+      setBusy('')
+    }
+  }
+
+  const changeEmail = async () => {
+    if (isRecoveryPending()) {
+      clearRecoveryPending()
+      await supabase.auth.signOut()
+    }
+    removeAuthStorage('levelgit-recovery-step')
+    removeAuthStorage('levelgit-recovery-email')
+    removeAuthStorage('levelgit-recovery-sent-at')
+    setStep('email'); setCode(''); setPassword(''); setConfirm(''); setError(''); setNotice('')
+  }
+
+  return (
+    <AuthLayout>
+      <section aria-labelledby="recovery-title">
+          <h1 id="recovery-title" className="auth-heading">
+            {activeStep === 'email' ? 'Reset your password.' : activeStep === 'code' ? 'Check your email.' : 'Set a new password.'}
+          </h1>
+          <p className="auth-subtitle">
+            {activeStep === 'email' ? 'Enter your email address.' : activeStep === 'code' ? 'Enter the 6-digit recovery code.' : 'Choose a new password for your account.'}
+          </p>
+          {notice && <p role="status" className="mt-4 text-sm text-muted">{notice}</p>}
+          {error && <p role="alert" className="mt-4 text-sm text-danger">{error}</p>}
+          {activeStep === 'email' && (
+            <form onSubmit={send} className="mt-8 space-y-4">
+              <Input label="Email" type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} />
+              <Button type="submit" fullWidth size="lg" loading={busy === 'send'} disabled={Boolean(busy)}>Send code</Button>
+            </form>
+          )}
+          {activeStep === 'code' && (
+            <div className="mt-8 space-y-4">
+              <p className="text-sm font-medium text-ink">{email}</p>
+              <EmailCodeInput value={code} onChange={setCode} disabled={Boolean(busy)} />
+              <Button fullWidth size="lg" loading={busy === 'verify'} disabled={code.length !== 6 || Boolean(busy)} onClick={verify}>Verify code</Button>
+              <div className="flex items-center justify-between gap-4 text-sm">
+                <button type="button" disabled={resendIn > 0 || Boolean(busy)} onClick={resend} className="min-h-11 text-muted disabled:opacity-60">{resendIn > 0 ? `Resend code · ${String(Math.floor(resendIn / 60)).padStart(2, '0')}:${String(resendIn % 60).padStart(2, '0')}` : 'Resend code'}</button>
+                <button type="button" disabled={Boolean(busy)} onClick={changeEmail} className="min-h-11 text-muted">Change email</button>
+              </div>
+            </div>
+          )}
+          {activeStep === 'password' && (
+            <form onSubmit={savePassword} className="mt-8 space-y-4">
+              <div className="relative">
+                <Input label="New password" type={showPassword ? 'text' : 'password'} autoComplete="new-password" required minLength={8} value={password} onChange={(event) => setPassword(event.target.value)} hint="8 characters or more" className="pr-16" />
+                <button type="button" onClick={() => setShowPassword((value) => !value)} className="absolute bottom-0 right-3 min-h-11 text-sm text-muted focus-visible:outline-2 focus-visible:outline-accent">{showPassword ? 'Hide' : 'Show'}</button>
+              </div>
+              <Input label="Confirm password" type={showPassword ? 'text' : 'password'} autoComplete="new-password" required value={confirm} onChange={(event) => setConfirm(event.target.value)} />
+              <Button type="submit" fullWidth size="lg" loading={busy === 'save'} disabled={Boolean(busy)}>Save password</Button>
+            </form>
+          )}
+          <p className="mt-6 text-center text-sm text-muted"><Link className="font-semibold text-accent hover:underline" to="/login">Back to log in</Link></p>
+        </section>
+    </AuthLayout>
+  )
+}

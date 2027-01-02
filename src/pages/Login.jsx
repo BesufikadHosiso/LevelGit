@@ -251,7 +251,10 @@ const Login = () => {
 
       <main id="login-main" className="relative z-10 mx-auto flex w-full max-w-[440px] flex-1 flex-col px-5 pb-[max(2rem,env(safe-area-inset-bottom))] pt-8 sm:px-8 sm:pt-12 lg:justify-center lg:py-16">
         <div className="login-enter login-enter-1 flex justify-center">
-          <Brand to="/login" className="gap-3" />
+          <div className="inline-flex items-center gap-3" aria-label="LevelGit">
+            <LogoMark className="h-11 w-11" />
+            <span className="font-display text-3xl font-semibold leading-none tracking-[-0.04em] text-ink">LevelGit</span>
+          </div>
         </div>
 
         <section key={step} className="login-step mt-10 w-full sm:mt-12" aria-labelledby="login-heading">

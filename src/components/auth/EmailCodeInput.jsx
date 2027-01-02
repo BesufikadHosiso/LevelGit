@@ -5,10 +5,10 @@ const EmailCodeInput = forwardRef(function EmailCodeInput(
   ref,
 ) {
   const generatedId = useId()
-  const digits = String(value || '').replace(/\\D/g, '').slice(0, 6)
+  const digits = String(value || '').replace(/\D/g, '').slice(0, 6)
 
   const update = (raw) => {
-    const next = raw.replace(/\\D/g, '').slice(0, 6)
+    const next = raw.replace(/\D/g, '').slice(0, 6)
     onChange(next)
     onClearError?.()
     if (next.length === 6) onComplete?.(next)
